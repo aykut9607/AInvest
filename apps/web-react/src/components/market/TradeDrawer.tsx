@@ -8,7 +8,7 @@ import ErrorBox from "../ErrorBox";
 import Spinner from "../Spinner";
 import { PlanLine } from "./charts";
 import { ScoreBars, Stat, Tabs } from "./parts";
-import { FRAMES, assetName, percent, plain, price, rule, setupName, signed, signedUsd, usd, zone } from "./text";
+import { FRAMES, assetName, percent, plain, price, rule, signed, signedUsd, usd, zone } from "./text";
 
 // one virtual (or backtest) trade: plan, fills, why it was opened, the two analyses and every confirmation
 export default function TradeDrawer({ id, source, onClose }: { id: string; source: TradeSource; onClose: () => void }) {
@@ -34,7 +34,7 @@ export default function TradeDrawer({ id, source, onClose }: { id: string; sourc
       >
         <div className="cluster-between">
           <h2 className="market-drawer-title">
-            {t ? `${assetName(t.asset)} ${t.direction}` : "İşlem"} {t?.setup ? <Badge tone="info">{setupName(t.setup)}</Badge> : null}
+            {t ? `${assetName(t.asset)} ${t.direction}` : "İşlem"}
           </h2>
           <button type="button" className="market-close" onClick={onClose} aria-label="Kapat" autoFocus>
             ×

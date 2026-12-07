@@ -245,6 +245,29 @@ def test_a_missed_trade_is_only_noted_and_followed(db):
     assert (a["missed"], a["won"], a["balance"]) == (1, 0, 1000)
 
 
+def test_a_missed_trade_keeps_the_money_a_real_one_would_have_put_to_work(db):
+    """So that, once the engine runs around the clock, the missed trades can be counted into the account (Aykut, 8 Dec 2026)."""
+    bars = [candle(0, 100.5, 97.8, 98), candle(1, 100.2, 98, 99)]
+    m = market.note_missed(db, plan(), bars)
+    market.follow_missed(db, "BTCUSDT", bars)
+    real = market.open_trade(db, plan(1))          # the same plan opened for real: the reference for the sizing
+    out, sizing = market.missed_out(m), market.missed_out(m)["sizing"]
+    assert sizing == real.plan["sizing"] | {"balance": 1000.0, "leverage": real.leverage, "marginUsd": real.margin_usd, "notionalUsd": round(real.notional_usd, 2)}
+    would = out["wouldBe"]
+    assert would["pnlUsd"] == round(sizing["notionalUsd"] * would["netPercent"] / 100, 2) and would["pnlUsd"] > 0
+    assert would["closedAt"] and would["followedUntil"] and would["lastPrice"] == 99 and would["maxLossPercent"] <= 0
+    assert market.account(db).balance < 1000          # only the real trade's fee: the missed one never touches the account
+
+
+def test_a_note_made_before_the_sizing_existed_gets_it_when_followed(db):
+    m = market.note_missed(db, plan(), [])
+    m.plan = {k: v for k, v in m.plan.items() if k != "sizing"}
+    db.flush()
+    assert market.missed_out(m)["sizing"] is None and market.missed_out(m)["wouldBe"]["pnlUsd"] is None
+    market.follow_missed(db, "BTCUSDT", [])
+    assert market.missed_out(m)["sizing"]["balance"] == 1000.0
+
+
 def test_nothing_is_missed_while_a_real_trade_is_open(db):
     market.open_trade(db, plan())
     assert market.note_missed(db, plan(), []) is None and market.note_missed(db, plan(1), []) is not None

@@ -8,7 +8,6 @@ import type {
   MarketPerformance,
   MarketPlan,
   MarketSetup,
-  MarketStats,
   MarketTrade,
   MarketViewItem,
 } from "../../types/market";
@@ -17,7 +16,7 @@ import Card from "../Card";
 import EmptyState from "../EmptyState";
 import { BalanceChart } from "./charts";
 import { Stat } from "./parts";
-import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, setupName, signed, signedUsd, usd, zone } from "./text";
+import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, signed, signedUsd, usd, zone } from "./text";
 
 // The 4.4 screens (the live engine of signals/live/algo.py on Binance BTCUSDT perp). Presentational only: the page loads the data.
 
@@ -80,47 +79,38 @@ export function Overview({ data, plan, onOpen }: { data: MarketOverview; plan: M
   );
 }
 
-// the IQ, the most one trade may risk at it, and every setup's normal risk (1R)
+// the IQ, the most one trade may risk at it, and what a trade normally risks (1R)
 export function RiskCard({ account, setups }: { account: MarketAccount; setups: MarketSetup[] }) {
   return (
     <Card
       title="Finansal IQ ve işlem başı risk (1R)"
       subtitle={`IQ ${account.iqScore}: tek işlemde en çok kasanın ${percent(account.maxRiskPercent ?? 0, 2)}'si = ${usd(account.maxRiskUsd ?? 0)}. IQ 0 → %1, IQ 100 → %3.`}
     >
-      <SetupTable setups={setups} />
+      <RiskSummary setups={setups} />
     </Card>
   );
 }
 
-function SetupTable({ setups }: { setups: MarketSetup[] }) {
+const span = (low: string, high: string) => (low === high ? low : `${low} – ${high}`);
+
+// The user sees how much a trade may lose, not the algorithm's internal setups: the normal risk over all of them
+// (a range when they differ) and the most a strong signal may take.
+export function RiskSummary({ setups }: { setups: MarketSetup[] }) {
+  if (!setups.length) return null;
+  const normal = setups.map((s) => s.riskPercent);
+  const normalUsd = setups.map((s) => s.riskUsd);
+  const most = setups.reduce((a, s) => (s.mostRiskPercent > a.mostRiskPercent ? s : a));
   return (
-    <div className="table-wrap">
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Kurulum</th>
-            <th className="num">Normal 1R</th>
-            <th className="num">En çok</th>
-          </tr>
-        </thead>
-        <tbody>
-          {setups.map((s) => (
-            <tr key={s.setup}>
-              <td>
-                {setupName(s.setup)}
-                <small className="market-sub">{s.text}</small>
-              </td>
-              <td className="num">
-                {percent(s.riskPercent, 2)} · {usd(s.riskUsd)}
-              </td>
-              <td className="num">
-                {percent(s.mostRiskPercent, 2)} · {usd(s.mostRiskUsd)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="text-secondary text-sm">"En çok": M1 ve M2'de 15m uyumsuzluğu varsa ×2, sinyal mumunun gövdesi küçükse ×1,5; tavanı geçmez.</p>
+    <div className="stack-sm">
+      <div className="market-stats">
+        <Stat
+          label="Bir işlemin riski (1R)"
+          value={span(percent(Math.min(...normal), 2), percent(Math.max(...normal), 2))}
+          hint={span(usd(Math.min(...normalUsd)), usd(Math.max(...normalUsd)))}
+        />
+        <Stat label="Güçlü sinyalde en çok" value={percent(most.mostRiskPercent, 2)} hint={usd(most.mostRiskUsd)} />
+      </div>
+      <p className="text-secondary text-sm">Risk: işlem stop olursa kaybedilecek para, kasanın yüzdesi olarak. IQ tavanını hiçbir işlem geçmez.</p>
     </div>
   );
 }
@@ -148,9 +138,7 @@ export function EngineCard({ v }: { v: MarketViewItem }) {
           <div className="cluster">
             <Badge tone="info">Son taramada sinyal</Badge>
             <Badge tone={trigger.direction === "LONG" ? "good" : "critical"}>{trigger.direction}</Badge>
-            <span className="text-sm">
-              {setupName(trigger.setup)} · giriş {price(trigger.price)}
-            </span>
+            <span className="text-sm">giriş {price(trigger.price)}</span>
           </div>
         ) : v.scan ? (
           <p className="text-sm">Son taramada sinyal yok; motor bekliyor.</p>
@@ -178,7 +166,6 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
             <table className="table">
               <thead>
                 <tr>
-                  <th>Kurulum</th>
                   <th>Yön</th>
                   <th className="num">Giriş</th>
                   <th className="num">Teminat</th>
@@ -190,7 +177,6 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
               <tbody>
                 {plan.items.map((t) => (
                   <tr key={t.id}>
-                    <td>{setupName(t.setup)}</td>
                     <td>{t.direction}</td>
                     <td className="num">{price(t.entry)}</td>
                     <td className="num">kasanın {percent(t.size.marginPercent, 2)}</td>
@@ -205,7 +191,7 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
             </table>
           </div>
         ) : null}
-        {plan.setups?.length && !same ? <SetupTable setups={plan.setups} /> : null}
+        {plan.setups?.length && !same ? <RiskSummary setups={plan.setups} /> : null}
       </div>
     </Card>
   );
@@ -234,7 +220,6 @@ export function TradeTable({
         <thead>
           <tr>
             <th>Giriş (TSİ)</th>
-            <th>Kurulum</th>
             <th>Yön</th>
             <th className="num">Giriş</th>
             <th className="num">Stop (ilk → şimdi)</th>
@@ -257,14 +242,13 @@ export function TradeTable({
               <tr
                 key={t.id}
                 tabIndex={0}
-                aria-label={`${setupName(t.setup)} ${t.direction} ${t.openedAtTsi}: ayrıntı`}
+                aria-label={`${t.direction} ${t.openedAtTsi}: ayrıntı`}
                 onClick={() => onOpen(t.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") onOpen(t.id);
                 }}
               >
                 <td>{t.openedAtTsi}</td>
-                <td>{setupName(t.setup)}</td>
                 <td>
                   <Badge tone={t.direction === "LONG" ? "good" : "critical"}>{t.direction}</Badge>
                 </td>
@@ -309,7 +293,6 @@ export function MissedList({ items }: { items: MarketMissed[] }) {
             <thead>
               <tr>
                 <th>Zaman (TSİ)</th>
-                <th>Kurulum</th>
                 <th>Yön</th>
                 <th className="num">Giriş</th>
                 <th className="num">Stop</th>
@@ -321,7 +304,6 @@ export function MissedList({ items }: { items: MarketMissed[] }) {
               {items.map((m) => (
                 <tr key={m.id}>
                   <td>{m.atTsi}</td>
-                  <td>{setupName(m.setup)}</td>
                   <td>{m.direction}</td>
                   <td className="num">{price(m.entry)}</td>
                   <td className="num">{price(m.stop)}</td>
@@ -403,45 +385,6 @@ function Groups({ title, groups, name }: { title: string; groups: Record<string,
 
 const BACKTEST_ORDER = ["BTC", "GOLD", "SPX", "ALL"];
 
-// the same replay split by setup (keys "setup v1", "setup H", ...)
-function SetupResults({ part }: { part: Record<string, unknown> }) {
-  const rows = Object.entries(part)
-    .filter(([k]) => k.startsWith("setup "))
-    .map(([k, v]) => [k.slice(6), v as MarketStats] as const)
-    .filter(([, s]) => s.n > 0);
-  if (!rows.length) return null;
-  return (
-    <Card title="Kuruluma göre" subtitle="Aynı test, kurulum kurulum. R = stopta kaybedilen paraya göre sonuç.">
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Kurulum</th>
-              <th className="num">İşlem</th>
-              <th className="num">Başarı</th>
-              <th className="num">Ortalama R</th>
-              <th className="num">Kâr faktörü</th>
-              <th className="num">En uzun kayıp serisi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([name, s]) => (
-              <tr key={name}>
-                <td>{setupName(name)}</td>
-                <td className="num">{s.n}</td>
-                <td className="num">{s.winRate === undefined ? "–" : percent(100 * s.winRate, 1)}</td>
-                <td className={`num ${textTone(s.averageR)}`}>{s.averageR === undefined ? "–" : signed(s.averageR)}</td>
-                <td className="num">{s.profitFactor === undefined || s.profitFactor === null ? "–" : plain(s.profitFactor, 2)}</td>
-                <td className="num">{s.longestLosingStreak ?? "–"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
-  );
-}
-
 // the last year replayed with the live rules (and, when stored, the same run with shuffled entries)
 export function BacktestView({ backtest, onOpen }: { backtest: MarketBacktest | null; onOpen: OpenTrade }) {
   if (!backtest)
@@ -503,7 +446,6 @@ export function BacktestView({ backtest, onOpen }: { backtest: MarketBacktest | 
         </div>
         {common ? <BalanceChart points={backtest.curve} start={common.start} /> : null}
       </Card>
-      {assets.length === 1 ? <SetupResults part={backtest.real[assets[0]]} /> : null}
       <Card title="Testteki işlemler" subtitle="Satıra tıkla: plan, kâr hedefleri, stop ve yorum.">
         <TradeTable trades={backtest.trades} onOpen={onOpen} emptyTitle="İşlem yok" emptyText="Bu testte işlem açılmadı." />
       </Card>
