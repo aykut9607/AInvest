@@ -1,6 +1,6 @@
 # AInvest: 7 Aralık durumu ve görev dağılımı
 
-**Kimden:** Aykut · **Kime:** Ahmet · **Tarih:** 7 Aralık 2026 · **Teslim:** 26 Aralık 2026
+**Kimden:** Aykut · **Kime:** Ahmet · **Tarih:** 7 Aralık 2026 (8 Aralık'ta güncellendi) · **Teslim:** 26 Aralık 2026
 
 Bu belge üç şeyi anlatıyor:
 - 14 Ekim planına göre neredeyiz,
@@ -19,12 +19,12 @@ Dağılımın tek amacı **aynı klasörde iki kişinin çalışmaması**. Her k
   - Notification Service.
   - Portföy 4.1–4.4 (planda yoktu, eklendi; 4.4 motoru canlı çalışıyor).
   - Identity'de cihaz başına oturum.
+  - Faz 7'nin çoğu (7 Ara): her serviste Dockerfile, `docker-compose.apps.yml`, GitHub Actions CI, `main`'de dal koruması. Eksik: compose smoke testi.
 - **Hiç başlamadı:**
   - Faz 4: Kafka, outbox, saga, idempotency, Redis.
   - Faz 6: OpenTelemetry, Grafana.
-  - Faz 7: Dockerfile, CI.
 
-  Repoda Kafka, Redis, Couchbase ve OpenTelemetry kodu yok; `contracts/events/` boş; Dockerfile ve `.github/workflows` yok.
+  Repoda Kafka, Redis, Couchbase ve OpenTelemetry kodu yok; `contracts/events/` boş.
 - **Kalan süre:** 19 gün, ikimiz için toplam ~125 saat. Kalan iş bu süreye ancak sığıyor. Bu yüzden **Faz 8 (Django Ops, MMR, LoRA) yapılmıyor**: planın kırpma sırası bu üçünü zaten ilk sıraya koyuyor.
 - **Dağılım:**
   - **Ahmet:** Kafka (Faz 4) ve ön yüzlerin tamamı (web + mobil). Kafka'nın en çok dokunduğu iki servis olan Finance Profile ve Financial IQ de bu sürede senin. AI servisi zaten senin.
@@ -32,30 +32,30 @@ Dağılımın tek amacı **aynı klasörde iki kişinin çalışmaması**. Her k
 
 ---
 
-## 2. Son iki haftada eklenenler (hepsi `faz5/portfolio-service` dalında)
+## 2. Son iki haftada eklenenler (hepsi `main`'de)
 
-Bu dal `main`'in 13 commit önünde. **İlk iş bu dalın `main`'e PR'ı; review senden** (Bölüm 6, adım 1).
+7 Aralık'ta üç PR ile `main`'e girdi: #5 (`faz5/portfolio-service`, aşağıdakilerin hepsi), #6 (Docker + CI, Bölüm 4) ve #7 (4.4 ekranı sadeleşti). Yeni bir şey yapmadan önce `main`'i çek ve Bölüm 7'deki adımları uygula.
 
 | Ne | Nerede | Not |
 |---|---|---|
 | **Notification Service** (Spring Boot, :8083) | `services/notification-service/` | Uyarıları üretiyor: yaklaşan ödeme, limit aşımı, büyük harcama, açık oluşması. "Böyle giderse X tarihinde kredi taksitini ödeyemeyebilirsin" uyarısı nakdin 3 ay ileriye gün gün tahmininden çıkıyor. Ayrıca gelen kutusu ve her sabah 08:00'de çalışan iş var. 40 test. |
 | Finance'te aylık ödemeler + maaş günü | `finance-profile-service` (`MonthlyPayment`, migration `AddMonthlyPayments`) | Kategoriler: kira, ev, araba, fatura, kredi, diğer. Her kalemin tutarı ve ödeme günü var. Kalem girilirse gider ve taksit toplamları kalemlerden hesaplanır. **PUT bütün profili değiştirir:** istemci düzenlemediği alanları geri göndermezse kayıtlı kalemler silinir. |
 | Web: bildirim ekranları | `apps/web-react` (Profil'deki ödeme kartı, "Ekstra harcama yaptın mı?", `/bildirimler`, menüde okunmamış sayacı) | Senin klasörün; ekranları Aykut yazdı, artık senin. e2e: `e2e/notifications.spec.ts`. |
-| Web: 4.4 ekranı | `/piyasa` (sanal hesap, işlem tablosu, IQ'ya göre risk) | Eski ayrı uygulama `portfolio.html` güncellenmedi (Bölüm 3, Ahmet F). |
+| Web: 4.4 ekranı | `/piyasa` (sanal hesap, işlem tablosu, IQ'ya göre risk) | Algoritmanın iç kurulum adları (v1, H, M2…) ekranda yok; kullanıcı yalnız bir işlemin riskini (1R, kasanın %'si ve $) görüyor. Kaçırılan işlemler de pozisyon büyüklüğü ve "açılsaydı" $ sonucuyla saklanıyor. Eski ayrı uygulama `portfolio.html` güncellenmedi (Bölüm 3, Ahmet D). |
 | AI değişiklikleri | `services/ai-rag-service` | Yapılanlar:<br>• Portföy açıklaması artık kullanıcının gerçek önerisini okuyor (`PORTFOLIO_SOURCE=gateway`).<br>• Varlık ve gerekçe kodları Türkçeye çevriliyor.<br>• Önerinin eski olup olmadığına Portfolio'nun kendi `stale` alanıyla karar veriliyor.<br>• v3 rezervinde 2.000 TL tabanı kullanılıyor.<br>• Aylık açık uyarısı tarihini Notification'ın tahmininden alıyor.<br>• `test_iq_rule_sync.py`, AI'daki eşikler IQ'nunkilerden ayrılırsa kırmızı olur.<br>177 test. |
 | Identity: cihaz başına oturum | `identity-service` (`refresh_sessions`) | Telefonda giriş yapınca web oturumu artık düşmüyor. Kullanıcı başına en çok 10 oturum açık kalıyor. |
 | IQ: tarihler UTC ve `Z` ile | `financial-iq-service` (`UtcDateTimeConverter`) | Tarayıcı hesaplama saatini 3 saat erken gösteriyordu; düzeldi. |
 
-Testler (7 Ara):
+Testler (8 Ara, `main`; CI'da da hepsi yeşil):
 
 | Proje | Sonuç |
 |---|---|
-| .NET | 411 |
+| .NET | 417 (IQ 299, Finance 70, Gateway 48) |
 | Identity | 31 |
 | Notification | 40 |
-| AI | 177 |
-| Portfolio | 780 |
-| Web | vitest 162, build ve lint temiz |
+| AI | 189 |
+| Portfolio | 782 |
+| Web | vitest 163, build ve lint temiz |
 
 Ayrıntı: CLAUDE.md 5.6, 5.7, 5.8c. Yeni hali ayrıca gönderiyorum.
 
@@ -103,10 +103,11 @@ Saatler kaba tahmin. **Ahmet ≈ %60, Aykut ≈ %40.**
 3. Enjeksiyon filtresi "şifremi nasıl değiştiririm", "token nedir" gibi soruları da engelliyor.
 
 **D. Ön yüz: web (~10 sa)**
-1. 4.4 ekranındaki kanıt paneli: Aykut `/market/view`'i yeni algoritmaya göre güncelleyince (Aykut G), ekran da güncellenir.
-2. `portfolio.html` + `src/portfolio/` (eski ayrı uygulama): ana uygulamada karşılığı var. Kaldır ya da bırak, karar senin.
-3. Notification için AI anlatımı geldiğinde ekranda gösterilmesi.
-4. Demo öncesi bütün sayfalarda e2e.
+1. `portfolio.html` + `src/portfolio/` (eski ayrı uygulama): ana uygulamada karşılığı var. Kaldır ya da bırak, karar senin.
+2. Notification için AI anlatımı geldiğinde ekranda gösterilmesi.
+3. Demo öncesi bütün sayfalarda e2e.
+
+(4.4 ekranı `/market/view`'in yeni hâline 7 Ara'da uyarlandı; orada senden beklenen bir iş yok.)
 
 **E. Ön yüz: mobil (~12 sa)**
 1. Profilde ödeme kalemleri + maaş günü (bugün mobil bu alanları yalnız geri gönderiyor, `financeApi.ts` `keptFields`).
@@ -122,24 +123,16 @@ Saatler kaba tahmin. **Ahmet ≈ %60, Aykut ≈ %40.**
 - OpenAPI: kendi servislerin (Finance, IQ, AI) için `contracts/openapi/<servis>.yaml`'ı Swagger'dan üret.
 - İstersen RAG (pgvector + HNSW, SSS için), ancak A–F bittiyse. Takvim sıkışırsa ilk kırpılan bu.
 
-### Aykut (~65 sa)
+### Aykut (~65 sa; ~20 saati 7 Ara'da bitti)
 
-**A. GitHub (hemen, ~3 sa)**
-- `faz5/portfolio-service` → `main` PR'ı.
-- Birleşmiş dalların temizliği.
-- `main`'de dal koruması.
-- `.github/CODEOWNERS` (klasör sahipliği) ve PR şablonu.
+**A. GitHub: ✅ bitti (7 Ara)**
+- PR #5 merge edildi; `main`'de dal koruması; `.github/CODEOWNERS` ve PR şablonu.
 
-**B. Faz 7: Docker + CI (~20 sa)**
-- Her servise `Dockerfile` + `.dockerignore`. Senin servislerinde de, **yalnız bu iki dosya**: kod ve ayar dosyasına dokunmadan.
-- Uygulama servisleri ayrı bir compose dosyasında: `docker-compose.apps.yml`.
-- GitHub Actions:
-  - path-filtered (yalnız değişen servisin job'ı),
-  - `dotnet test`, `mvnw test`, `pytest`, `npm run build/lint/test`,
-  - sözleşme şemalarının doğrulanması,
-  - image etiketi = git SHA,
-  - compose smoke testi.
-- CI kırmızıyken merge yok.
+**B. Faz 7: Docker + CI: ✅ büyük kısmı bitti (7 Ara, PR #6), kalan ~5 sa**
+- ✅ Her servise `Dockerfile` + `.dockerignore` (senin servislerinde de, yalnız bu iki dosya; kod ve ayar dosyasına dokunulmadı).
+- ✅ Uygulama servisleri ayrı compose dosyasında: `docker-compose.apps.yml`.
+- ✅ GitHub Actions (`.github/workflows/ci.yml`): yalnız değişen servisin job'ı; `dotnet test`, `mvnw test`, `pytest`, `npm run test/lint/build`, mobil typecheck, sözleşme şemalarının doğrulanması, image etiketi = git SHA.
+- ☐ Compose smoke testi (CI'da uygulamaları ayağa kaldırıp uçtan uca deneme).
 
 **C. Notification'ın kalanı (~10 sa)**
 1. `finance.profile.updated.v1` consumer'ı. Profil değişince uyarılar hemen yeniden hesaplanır; Finance kapalıyken son bilinen profille çalışılır.
@@ -157,12 +150,13 @@ Saatler kaba tahmin. **Ahmet ≈ %60, Aykut ≈ %40.**
 
 **F. Kendi servislerinin OpenAPI'si, ADR-0010 (gözlemlenebilirlik), ADR-0011 (Docker + CI)** (~3 sa)
 
-**G. Portfolio/4.4 (~4 sa)**
-- `/market/view`'deki sınırlar ve kanıt paneli bugün eski puan tablosundan geliyor; yeni algoritmaya göre güncellenecek. Yanıt biçimi değişirse önce sana yazarım.
+**G. Portfolio/4.4 (~6 sa)**
+- 4.4 motoru bir sunucuda (Hetzner) 7/24 çalışacak; bugün bilgisayar kapalıyken işlemler "kaçırılan" diye ayrı tutuluyor. Taşıma 8 Ara'da başlıyor; motor sürekli çalışınca kaçırılanlar da kasaya katılacak.
+- Yanıt biçimi değişirse önce sana yazarım.
 
 **H. Entegrasyon (birlikte, 14–19 Ara)**
 - Uçtan uca smoke senaryosu, kontrol listesi, kök README, demo videosu.
-- Play Store için sunucu kararı.
+- Play Store için backend'in internete açılması: aynı Hetzner sunucusu aday.
 
 ### Yapılmayanlar (öneri; itirazın varsa söyle)
 | İş | Neden |
@@ -205,8 +199,11 @@ Saatler kaba tahmin. **Ahmet ≈ %60, Aykut ≈ %40.**
 
 **Çalışma düzeni**
 - Dal adı `faz<N>/<konu>`. Örnekler: `faz4/kafka-outbox`, `faz4/iq-consumer-saga`, `faz7/docker-ci`, `faz5/notification-kafka`.
-- `main`'e doğrudan push yok. Her PR'ı diğerimiz onaylar (dal koruması bunu zorunlu yapacak).
+- `main`'e doğrudan push yok; her iş PR ile girer. Dal koruması: PR zorunlu, **CI yeşil olmadan merge yok** (zorunlu kontrolün adı "CI passed"), force-push ve `main`'i silme kapalı.
+- Onay sistemde zorunlu değil (iki kişiyle biri yokken iş kilitlenmesin diye), ama kural aynı: diğerimizin klasörüne dokunan PR'ı o kişi onaylamadan merge etmiyoruz.
 - `.github/CODEOWNERS`: başkasının klasörüne dokunan PR otomatik olarak o kişiden review ister.
+- CI yalnız değişen klasörün testlerini koşar (ör. yalnız `apps/web-react` değiştiyse yalnız web job'ı). Kırmızıysa PR'ın "Checks" sekmesinden hangi adımın düştüğünü görürsün; aynı komutlar CLAUDE.md 6.8'de, yerelde de çalışır.
+- Web'de `package-lock.json`'u yeniden üretirsen (`npm install`) Linux'ta da çalıştığından emin ol: CI `npm ci` kullanıyor, Windows'ta üretilen kilit dosyası Linux'a özgü paketleri atlayabiliyor (7 Ara'da `@emnapi/*` yüzünden oldu; çözüm `npm install --package-lock-only`).
 - Başkasının klasörüne dokunman gerekirse **önce mesaj**.
 - PR'ları küçük tut ve aynı gün merge et. Uzun yaşayan dal çakışma demek.
 
@@ -245,9 +242,9 @@ Deneme: `services/notification-service/src/main/resources/requests.http`. Web'de
 
 | Tarih | Ahmet | Aykut |
 |---|---|---|
-| **Pzt 8 Ara** | `faz5/portfolio-service` PR'ını review et; `git pull`, migration'lar (Bölüm 7) | PR'ı aç, dal koruması + CODEOWNERS |
-| **Salı 9 Ara** | **Event şemaları v1** (birlikte, 1–2 sa), sonra outbox | **Event şemaları v1**, sonra Dockerfile'lar |
-| 10–13 Ara | Outbox → IQ consumer + `processed_events` → Testcontainers | CI (Actions) + compose smoke, Notification consumer |
+| **Pzt 8 Ara** | `git pull`, migration'lar (Bölüm 7); bu belgeyi oku, itirazın varsa yaz | ✅ PR'lar, dal koruması, CODEOWNERS, Dockerfile'lar, CI (7 Ara); 4.4 motoru sunucuya |
+| **Salı 9 Ara** | **Event şemaları v1** (birlikte, 1–2 sa), sonra outbox | **Event şemaları v1**, sonra compose smoke testi |
+| 10–13 Ara | Outbox → IQ consumer + `processed_events` → Testcontainers | Notification consumer + min-heap, compose smoke |
 | 14–17 Ara | Saga + AI ↔ Kafka, Redis; LLM'in Notification'a bağlanması | OTel + Grafana, Market Data |
 | 18–19 Ara | Mobil bildirimler, web düzeltmeleri, OTel kaydın | Uçtan uca smoke senaryosu, README |
 | 21–23 Ara | ADR'ler, OpenAPI, e2e | ADR'ler, OpenAPI, demo videosu |
@@ -258,11 +255,12 @@ Haftalık senkron: Cumartesi akşamı 30 dk. Bir iş gecikecekse en geç bir gü
 
 ---
 
-## 7. PR merge olunca senin makinede
+## 7. Senin makinede (PR'lar merge edildi, bir kez yap)
 
 ```powershell
 git checkout main
 git pull
+cd apps\web-react;  npm install;  cd ..\..                                                # package-lock değişti
 cd services\finance-profile-service\src\FinanceProfile.Api;  dotnet ef database update   # AddMonthlyPayments
 cd ..\..\..\financial-iq-service\src\FinancialIQ.Api;         dotnet ef database update
 cd ..\..\..\portfolio-service;  .\venv\Scripts\python.exe -m alembic upgrade head        # 0006
