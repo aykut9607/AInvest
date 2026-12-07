@@ -214,3 +214,83 @@ henüz bağlı değil.
 | Elliott eğitimi 1–10 | metin, sorular, bütün gizli cevaplar | M10'daki 24 soru dahil |
 | TraderLex Elliott rehberi | 14 bölüm metni + 8 grafiğin hepsi (3/5/1 uzayan, zigzag, üçgen, yassı, diyagonal, W-X-Y) | Grafik dosyaları kopyalanmadı; kendi çizimlerimiz var |
 | TraderLex "Understanding the Elliott Wave Chart" (4:03) | kareler | Ses dinlenemedi, altyazı yok; altındaki 2 yorum bilgi içermiyor |
+| Aynı kaynağın ikinci Elliott videosu (MRNA, 6:42, 5 Ara) | yanık altyazının tamamı + 7 analiz kartı | Yeni kural yok. Videoda kullanılanların hepsi listede: 2 = 0,382 (E-10), 2 yassı, C bitiş diyagonali (E-20), 4 = 0,236 / 0,382 (E-12), geçersizlik + mikro geçersizlik + key level (E-97), 5'te 3 günlük RSI N.U uyarısı (E-19). Rehber ve 4:03'lük video 23 Kas'ta okunanla aynı |
+
+### MRNA videosundan iki aday: eklenmeden önce test edildi (5 Ara, `signals/sources/ev_elliott.py` → `signals/reports/ev-elliott.md`)
+
+BTC perp 1h / 4h (son 3 yıl ve son 1 yıl), spot 1d. Swing eşiği ATR × 3; her şey giriş kapanışında biliniyor. Kontrol: rastgele
+yürüyüşte hedefin stoptan önce gelme olasılığı. Komisyon %0,11.
+
+| Aday | Sonuç | Karar |
+|---|---|---|
+| 3. dalga hedef bandı 1,0 / 1,382 / 1,618 × [1] (2'nin sonundan; stop 1'in başlangıcı) | 1h son 3 yıl: 1,0 %58 (beklenen %59), 1,382 %44 (%47), 1,618 %37 (%42, z −2,4); 4h ve 1d aynı, R eksi. 2'nin 0,382–0,618'de bitmesi fark yaratmıyor | **Eklenmedi.** E-10 ve E-11 kılavuz olarak kalır; ikisi de tek başına işlem kenarı değil (E-96'nın "2'nin sonu" girişi de burada ölçüldü: şans) |
+| 4. dalganın bittiği teyidi = düzeltmenin iç b tepesinin kapanışla kırılması (videodaki 154,9 tetiği) | 1h son 3 yıl 48 işlem, 3'ü aşma %58 (%55) z +0,5, −0,05R; son yıl 12 işlem +0,28R. 4h 11, 1d 5 işlem | **Eklenmedi** (şans / az örnek). E-98'deki giriş koşuluyla aynı fikir |
+
+### BTC haftalık sayım (5 Ara, `btc_weekly_count.py` → `btc-weekly-elliott.html`, `signals/reports/btc-haftalik-elliott.md`)
+
+15.476 (21.11.2022) → 126.200 (06.10.2025). Bütün yerleşimler arandı (her dalga ≥ 6 hafta, iki ölçek ayrı). Ana sayım (aritmetik):
+1 = 31.000 · 2 = 24.901 (kaçan yassı, 0,393) · 3 = 109.588 (uzayan) · 4 = 74.508 (zigzag, 0,414) · 5 = 126.200 = 0,610 × [3]
+(hedef 126.845). Zayıf yer: 5'in içi itki değil, diyagonal çizgileri yakınsamıyor. Alternatif (log): 3 = 73.777, 4 = 49.000 (log 0,377).
+Düzeltme okuması (5 = 109.588, 126.200 = yassı B): aritmetikte B = 1,47 × A (E-42 sınırı 1,38), en zayıfı.
+
+### Kod düzeltmeleri (5 Ara, Aykut onayı: 1-2-3)
+
+- `patterns/elliott.py`: E-33 artık eleme değil; B ≥ 0,786 olan zigzag tutulur, `notes`'a uyarı düşer (23 Kas kararı).
+- E-14 sırası: [1] ≈ [3] (%20 içinde) ise "5 uzar", 1'in biraz uzun olmasına bakılmaz; tamamlanmış sayımda uzayan dalga 1/3/5'in
+  açıkça en uzunu (≥ 1,15 × ikincisi), yoksa "yok".
+- Log ölçek (E-G7): `impulse_counts(..., log=True)`, `abc_counts(..., log=True)`, `elliott_check.*(..., log=True)`, `judge(..., log=True)`.
+  Oranlar log fiyatla ölçülür, hedefler fiyata döner. Gerçek örnek (test): BTC 2023-25 3. dalganın içi aritmetikte geçerli, logda E-03'ü bozar.
+
+### Aday: "hangi yoldayız" teyidi (PATH, Aykut 5 Ara) — **eklenmedi, backtest bekliyor**
+
+Elle yapılan işin kurala dönüşmüş hâli. Her an ana sayım ve alternatifleri (senaryolar) ayrı tutulur; her senaryonun hedef bölgesi
+(Fibonacci kesişimi), teyit seviyesi (key level) ve geçersizlik seviyesi vardır (E-91, E-97). 1h ve üstü dilimlerde bir tepe/dip
+oluşurken fiyatın **o an** hangi senaryonun hedef bölgesinde olduğu bakılır:
+1. Dönüş, geçerli bir senaryonun hedef bölgesinde ise "yol üzerinde" sayılır → onay.
+2. Ana senaryonun geçersizlik seviyesi kırılırsa, fiyatın hangi alternatife geçtiği yazılır; yeni hedef o alternatifin bölgesidir.
+3. Hedef bölgesinde dönüş + teyit seviyesinin kapanışla geçilmesi = senaryonun teyidi.
+Örnek (BTC, 5 Ara): ana C bölgesi 52,9–57,8k kırıldı → W-X-Y-X-Z alternatifine geçildi (Z = W aritmetik 41.796) → dip 41.690.
+Ölçüm (`signals/sources/elliott_guides.py`, PATH satırları): o an bilinen 4h/1d sayımlarının 5. dalga ve C bölgelerine ilk dokunuşta
+Aykut'un teyit kuralı (4h kapanış %3 tepki, %3 aşmadan), kontrol = aynı uzaklıkta rastgele seviye; son 3 yıl ve son 1 yıl.
+Tutarsa ana motora **onay** olarak girer; sonra çalışma oranına bakılır.
+
+### G5–G7 ve PATH: test sonuçları (5 Ara, `signals/sources/elliott_guides.py` → `signals/reports/elliott-kilavuz-testi.md`)
+
+BTC spot, swing ATR × 3 (1h, 4h, 1d). Dönüşlerde Aykut'un teyit kuralı (ilk dokunuşta %3 aşmadan %3'lük 4h kapanış tepkisi);
+kontrol = aynı yapı rastgele oranla (0,5–1,6) ya da aynı bantta rastgele seviye.
+
+| Aday | Son 3 yıl | Son 1 yıl | Karar |
+|---|---|---|---|
+| G5a Y = W (= C = A) | aritm. %46 vs %42 (n 405, z +1,0); log %46 vs %46 | aritm. %53 vs %44 (z +1,4); log %53 vs %43 (z +1,7) | Umut, kanıt değil; **eklenmedi** |
+| G5b Z = W | aritm. %42 vs %43; log %46 vs %39 (n 160, z +1,2) | aritm. %46 vs %36 (n 46, z +0,9) | Şans; **eklenmedi** (5 Ara'daki 41.796 tek örnek) |
+| G6 beşliden sonra küçük dereceli 4'ün bölgesi | %41 vs %53 (n 59, z −1,3) | %47 vs %46 (n 17) | Şans / ters; **eklenmedi** |
+| G7 üçgen itmesi = en geniş bacak | hedefe stoptan önce %38 (beklenen %43, n 101) | %45 (%45, n 40) | Şans; **eklenmedi** |
+| PATH: C bölgesine dokunuşta dönüş | %46 vs %41 (n 135, z +0,6) | %54 vs %29 (n 46, z +1,7) | Umut; **eklenmedi**, ayrıntılı backtest gerekli |
+| PATH: 5. dalga bölgesine dokunuşta dönüş | %32 vs %36 (n 22) | %57 vs %20 (n 7) | Az örnek |
+
+Not: bu PATH ölçümü kaba bir sürüm (dedektörün o an en iyi sayımının bölgesi). Aykut'un tarif ettiği gerçek hâli (ana + alternatif
+senaryolar, geçersizlikte alternatife geçiş, teyit seviyesi) için senaryo takibinin kodu yazılmalı; o yazılınca aynı ölçümle tekrar.
+
+### PATH, senaryo takibiyle yeniden (5 Ara, `rules/scenario_track.py`, `sources/scenario_test.py` → `reports/senaryo-takibi.md`)
+
+Senaryolar 4h ve 1d swing'lerinden, o an bilinenle: süren itki → 5 bölgesi, S-A-B → C bölgesi, biten beşli → 0,382–0,618 düzeltme,
+W-X-Y-X → Z = W. Geçersizlikte ölür, sıradaki ana olur. 988 senaryo: 531 bölgeye ulaştı, 391 geçersiz, 64 süresi doldu.
+
+| | Son 3 yıl | Son 1 yıl |
+|---|---|---|
+| bölgede dönüş, hepsi | %42 vs kontrol %42 (n 224) | %51 vs %35 (n 74, z +1,7) |
+| ana yol | %44 vs %38 (n 112, z +0,7) | **%61 vs %26 (n 33, z +2,4)** |
+| alternatif yol | %41 vs %45 | %44 vs %42 |
+| tek başına işlem | yılda ~75, %42, −23,8R | %51, +7,8R |
+
+Algoritmaya (Adım 18) etkisi: onaylı işlem (12 saat içinde senaryo bölgesinde dönüş, aynı yönde) 3 yılda yalnız 17 (%52,9, +12,1R);
+onaylılar 2 kat → 3 yıl +126,7 → +138,8R, son yıl +45,1 → +48,4R, kazanma değişmez. Algoritmanın işlemlerinin 307 / 414'ü
+o anki ana senaryoya **karşı** (algoritma tepe/dip avcısı); bunları çıkarmak algoritmayı bozar (3 yıl +27,2R).
+**Karar: eklenmedi** (3 yılda kontrolden ayrılmıyor; son yıldaki ana yol farkı tek dönemde). Kayıt: ADIMLAR.md Adım 20 adayı.
+
+### Düzeltme (5 Ara akşam): senaryo testinde zaman sızıntısı ve hatalı kontrol
+
+Senaryonun doğuşu/dokunuşu mumun açılışıyla işaretlenmişti ve "ters" sayımı iki dereceyi birleştiriyordu; ikiz kontrol bölgesi
+çoğunlukla uzağa kayıyordu. Düzeltilmiş sonuçlar ve bütün analiz: `signals/reports/ELLIOTT-ANALIZ.md`. Özet: senaryo bölgelerine
+ulaşma = rastgele (%53 / %54); ana yol ölünce yerine geçen alternatif kontrolden kötü (%28 / %47); "algoritma senaryolara ters"
+iddiası yanlıştı (derece farkı). Elliott motora onay olarak girmiyor; ön şart iç yapı tespiti.

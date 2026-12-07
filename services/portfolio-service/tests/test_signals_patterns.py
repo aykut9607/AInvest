@@ -83,8 +83,36 @@ def test_zigzag_abc_and_c_zone():
     assert any(abs(m.price - 170) < 1e-9 for m in counts[0].c_zone.members)
 
 
-def test_b_at_0786_is_not_a_zigzag():
-    assert [c for c in abc_counts(swings([200, 180, 196], start_kind=HIGH)) if c.kind == ZIGZAG] == []
+def test_b_at_0786_zigzag_is_kept_with_a_note():
+    # E-33 is a guideline (decision 23 Nov): a deep B makes the zigzag questionable, it does not remove it
+    zz = [c for c in abc_counts(swings([200, 180, 196], start_kind=HIGH)) if c.kind == ZIGZAG]
+    assert len(zz) == 1 and any("E-33" in n for n in zz[0].notes)
+    assert all(not c.notes for c in abc_counts(swings([200, 180, 188], start_kind=HIGH)) if c.kind == ZIGZAG)
+
+
+def test_wave_1_close_to_wave_3_means_the_5th_extends_even_if_1_is_a_bit_longer():
+    # E-14 order: [1] = 30, [3] = 28 (within 20 %) -> 5th expected to extend, not "1st extended"
+    running = [c for c in impulse_counts(swings([100, 130, 115, 143, 135])) if not c.complete]
+    assert running and running[0].extension == "5th"
+
+
+def test_complete_count_names_the_clearly_longest_wave():
+    done = [c for c in impulse_counts(swings([100, 110, 105, 140, 130, 145])) if c.complete]
+    assert done and done[0].extension == EXT_3RD
+
+
+def test_log_scale_measures_ratios_on_log_prices():
+    import math
+    pts = swings([10, 30, 20, 100, 70, 150])
+    arith = [c for c in impulse_counts(pts) if c.complete][0]
+    logc = [c for c in impulse_counts(pts, log=True) if c.complete][0]
+    assert abs(arith.ratios["r2"] - 0.5) < 1e-9
+    assert abs(logc.ratios["r2"] - math.log(30 / 20) / math.log(30 / 10)) < 1e-9
+
+
+def test_log_scale_zones_come_back_as_prices():
+    running = [c for c in impulse_counts(swings([10, 30, 20, 100, 70]), log=True) if not c.complete]
+    assert running and running[0].wave5_zone is not None and 70 < running[0].wave5_zone.low < 1000
 
 
 # ---------- harmonic ----------

@@ -1,4 +1,4 @@
-"""EXT bands (MENTOR_VIEW.md, MB-20): 1.114-1.214 of a closed reference range (Monday, previous week, previous month), above the
+"""EXT bands (PORTAL_VIEW.md, MB-20): 1.114-1.214 of a closed reference range (Monday, previous week, previous month), above the
 high and below the low. Price that enters the band and closes back inside the range = sweep; a close beyond the band = real break.
 """
 

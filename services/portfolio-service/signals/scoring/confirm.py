@@ -203,7 +203,11 @@ class Frame:
                     self.ended[v[i].index] = min(self.ended.get(v[i].index, 10**9), v[i].confirmed_at)
                     self.impulse[v[i].index] = v[i - 5:i + 1]
         kid = Context(asset, CHILD[f], cache) if f in CHILD and len(cache.get((asset, CHILD[f]), ())) > 60 else None
-        self.child = np.array([ts(kid.times[p.index]) for p in zigzag(kid.candles, multiple=2.0)]) if kid else None
+        kid_pts = zigzag(kid.candles, multiple=2.0) if kid else []
+        self.child = np.array([ts(kid.times[p.index]) for p in kid_pts]) if kid else None
+        # audit 5 Dec 2026: when each child swing became known (the close of its confirming child candle); inner() may count only those
+        self.child_known = (np.array([ts(kid.times[p.confirmed_at]) + SPAN[CHILD[f]].total_seconds() for p in kid_pts])
+                            if kid else None)
         self.sfp: dict[int, list] = {1: [], -1: []}
         for s in find_open_sfps(x.candles):
             self.sfp[1 if s.direction == "bullish" else -1].append((s.sweep_index, s.confirmed_at, s.pivot_index, s.extreme))
@@ -260,12 +264,14 @@ class Frame:
         further = b.high[i + 1:j].max(initial=-np.inf) > price if kind == HIGH else b.low[i + 1:j].min(initial=np.inf) < price
         return [] if further else pts + [SwingPoint(kind, j, price, j)]
 
-    def inner(self, pts: list[SwingPoint]) -> bool:
-        """5-3-5-3-5 / 5-3-5 inside, counted on the child frame: motive legs need at least 5 inner swings, corrective legs 3."""
+    def inner(self, pts: list[SwingPoint], when: float = float("inf")) -> bool:
+        """5-3-5-3-5 / 5-3-5 inside, counted on the child frame: motive legs need at least 5 inner swings, corrective legs 3.
+        Only child swings confirmed by `when` count (before 5 Dec 2026 they were counted by when they formed: a look-ahead)."""
         if self.child is None:
             return False
         for k, (a, z) in enumerate(zip(pts, pts[1:])):
-            inside = bisect_right(self.child, self.t[z.index]) - bisect_left(self.child, self.t[a.index])
+            m = (self.child >= self.t[a.index]) & (self.child <= self.t[z.index]) & (self.child_known <= when)
+            inside = int(m.sum())
             if inside + 1 < (5 if k % 2 == 0 else 3):
                 return False
         return True
@@ -338,9 +344,9 @@ class Frame:
                 continue
             for n in elliott(pts, self.ended, conf):
                 out.add(f"Elliott|{n}")
-                if n.startswith("12345") and self.inner(pts[-6:]):
+                if n.startswith("12345") and self.inner(pts[-6:], when):
                     out.add("Elliott|12345 sonu|iç yapı 5-3-5-3-5 tutuyor")
-                if n.startswith("ABC sonu") and self.inner(pts[-4:]):
+                if n.startswith("ABC sonu") and self.inner(pts[-4:], when):
                     out.add("Elliott|ABC sonu|iç yapı 5-3-5 tutuyor")
             for n in harmonics(pts):
                 out.add(f"Harmonik|{n}|")

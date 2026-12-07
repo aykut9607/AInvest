@@ -1,0 +1,151 @@
+{
+ "title": "Piyasanın ruh hali ve fiyat",
+ "generated": "2026-12-07",
+ "not_advice": "Bu bir yatırım tavsiyesi ya da al-sat sinyali değildir; geçmişte olanı anlatır, geleceği garanti etmez.",
+ "statements": [
+  {
+   "id": "fear_dip_spx",
+   "strength": "güçlü",
+   "text": "S&P 500'ün büyük düşüşlerinin (%10 ve üstü) diplerinin %79'u, son bir yılın en korkulu haftalarına denk geldi. Rastgele olsaydı bu oran yaklaşık %22 olurdu."
+  },
+  {
+   "id": "fear_dip_btc",
+   "strength": "güçlü",
+   "text": "Bitcoin'in büyük düşüşlerinin (%30 ve üstü) diplerinin %60'ı son bir yılın en korkulu haftalarına denk geldi (rastgele yaklaşık %24)."
+  },
+  {
+   "id": "fear_level",
+   "strength": "güçlü",
+   "text": "Dip haftalarında VIX ortalaması 33,9, diğer haftalarda 18,9. Bitcoin'de Korku-Açgözlülük endeksi diplerde 27, tepelerde 56, diğer haftalarda 48 (0 = aşırı korku, 100 = aşırı açgözlülük)."
+  },
+  {
+   "id": "fear_top",
+   "strength": "orta",
+   "text": "Tepelerde piyasa kendi çevresindeki haftalardan biraz daha rahat: S&P 500 tepelerinin %78'inde VIX çevresinden düşüktü, ama fark küçük (tipik olarak 3,3 puan). Bitcoin tepelerinin %94'ünde piyasa çevresinden daha açgözlüydü. Tepeden sonraki düşüş korkuyu artırdığı için bu karşılaştırma rahatlığı biraz büyütüyor."
+  },
+  {
+   "id": "fear_top_before",
+   "strength": "zayıf",
+   "text": "Yalnız tepeden önceki haftalarla (o gün bilinen) karşılaştırınca rahatlık daha zayıf: S&P 500 tepelerinin %65'i, Bitcoin tepelerinin %69'u öncesinden daha rahattı. Korku göstergesi tepede uyarı vermiyor, ama tepeyi önceden haber de vermiyor."
+  },
+  {
+   "id": "news_dip_btc",
+   "strength": "güçlü",
+   "text": "Son 3 yılda Bitcoin dip bölgelerinde kripto ve ekonomi haberlerinin %53'ü olumsuzdu; diğer haftalarda %40. 9 dipten 7'sinde haberler çevresindeki haftalardan daha olumsuzdu."
+  },
+  {
+   "id": "news_top_btc",
+   "strength": "yok",
+   "text": "Bitcoin tepelerinde olumlu haber fazlalığı yok: olumlu haber payı tepelerde %58, diğer haftalarda %60."
+  },
+  {
+   "id": "news_spx",
+   "strength": "yok",
+   "text": "S&P 500'de ekonomi haberlerinin tonu dip ve tepe bölgelerinde diğer haftalardan farklı değil (diplerde olumsuz %56, diğer haftalarda %54; tepelerde olumlu %46, diğer haftalarda %46). 9 tepenin 7'sinde haberler çevresinden biraz daha olumluydu, ama sayı az."
+  },
+  {
+   "id": "after_fear",
+   "strength": "betimleyici",
+   "text": "En korkulu haftalarda alım yapan, 26 hafta sonra medyan olarak S&P 500'de %7,2, Bitcoin'de %20,7 getiri gördü; en sakin haftalarda alan sırasıyla %5,5 ve %33,5. Ama S&P 500'de korkulu haftalarda alanların %13'ü sonraki 13 hafta içinde %10'dan fazla düşüş de gördü: korku tek başına zamanlama aracı değil."
+  }
+ ],
+ "lessons": [
+  "Korkunun zirvesinde panikle satmayın. Büyük dipler tarihsel olarak herkesin en çok korktuğu haftalarda oluştu; Bitcoin'de haberler de o haftalarda en olumsuzdu.",
+  "Herkes rahatken ve fiyat hızla yükselirken \"kaçırıyorum\" diye plansız alım yapmayın (FOMO). Tepeler, korku göstergesinin uyarı vermediği, piyasanın rahat olduğu haftalarda oluşuyor.",
+  "Haberlerin tonu fiyatın yönünü söylemiyor. Kötü haber dipte de olur, düşüşün ortasında da. Karar haberle değil, plan ve risk sınırıyla verilmeli.",
+  "Korku göstergesi bir uyarı ışığıdır, al-sat düğmesi değildir. Korkulu bir hafta daha büyük bir düşüşün ortası da olabilir."
+ ],
+ "limits": [
+  "Bu bir yatırım tavsiyesi ya da al-sat sinyali değildir; geçmişte olanı anlatır, geleceği garanti etmez.",
+  "Tepe ve dip, sonradan bakınca bellidir. O hafta yaşarken \"tepe burası\" demek mümkün değildir.",
+  "Haber çalışması tek bir Türkçe haber kanalına ve son 3 yıla dayanıyor; haberler elle, tek etiketleyiciyle (yapay zekâ) olumlu/olumsuz diye işaretlendi.",
+  "Bulgular ilişkidir: haberin fiyatı mı, fiyatın haberi mi etkilediği bu veriyle ayrılamaz."
+ ],
+ "method": [
+  "Tepe ve dip tek bir gün değil, bir süreçtir: fiyat haftalık kapanışla uç seviyeye yakın kaldığı sürece o haftaların hepsi bir bölge sayıldı (tepede dağıtım, dipte birikim). Büyük hareket: S&P 500'de en az %10, Bitcoin'de en az %30; metindeki haber sonuçları daha sık hareketlerle (S&P %5, Bitcoin %20) ölçüldü.",
+  "Korku: S&P 500 için VIX (1991'den), Bitcoin için Kripto Korku-Açgözlülük endeksi (2018'den). Her hafta, yalnız kendinden önceki 52 haftayla karşılaştırıldı; yani o gün bilinen bilgiyle.",
+  "Haber: bir Türkçe kripto ve piyasa haber kanalının son 3 yıllık mesajları. Tepe ve dip haftalarının bütün mesajları, diğer haftalardan bir örnek, tarih gizlenerek okundu ve olumlu/olumsuz diye işaretlendi. Fiyatın kendisini bildiren mesajlar (\"BTC 60 binin altına indi\") hesaba katılmadı.",
+  "\"Rastgele olsaydı\": aynı bölgeler takvimde kaydırılıp aynı ölçü yeniden hesaplandı. Gerçek sonuç bu kaydırmaların çok azından daha uçsa, şansla açıklanması zor demektir."
+ ],
+ "numbers": {
+  "SPX": {
+   "since": "1991",
+   "zones": {
+    "dip": 39,
+    "tepe": 40
+   },
+   "dip_in_top_fear": 0.7948717948717948,
+   "dip_in_top_fear_random": 0.21766668082650453,
+   "p_dip": 0.0005189413596263622,
+   "gauge_dip": 33.87947829287986,
+   "gauge_top": 19.17741600875855,
+   "gauge_other": 18.945391334772854,
+   "top_calmer_share": 0.775,
+   "top_calmer_diff": -3.264331592378163,
+   "top_calmer_before_share": 0.65,
+   "top_calmer_before_diff": -1.6912081897258764,
+   "dip_fearful_share": 0.9487179487179487,
+   "p_top_local": 0.00033977412749663927,
+   "calm_26w": 0.05529675530310563,
+   "fear_26w": 0.07247731220141973,
+   "calm_in_top": 0.04936014625228519,
+   "fear_in_dip": 0.08505154639175258,
+   "fear_dd10": 0.13144329896907217,
+   "news": {
+    "dip_neg": 0.55893536121673,
+    "top_pos": 0.4620938628158845,
+    "other_neg": 0.5441135205940412,
+    "other_pos": 0.45588647940595883,
+    "p_dip": 0.3924050632911392,
+    "p_top": 0.4430379746835443,
+    "dip_zones": 8,
+    "dip_expected": 4,
+    "dip_p": 0.35215823920880396,
+    "top_zones": 9,
+    "top_expected": 7,
+    "top_p": 0.02354488227558862
+   }
+  },
+  "BTC": {
+   "since": "2019",
+   "zones": {
+    "dip": 15,
+    "tepe": 16
+   },
+   "dip_in_top_fear": 0.6,
+   "dip_in_top_fear_random": 0.24317277083003763,
+   "p_dip": 0.004329004329004329,
+   "gauge_dip": 27.317972350230413,
+   "gauge_top": 56.47826086956522,
+   "gauge_other": 47.89375089375089,
+   "top_calmer_share": 0.9375,
+   "top_calmer_diff": -15.717282717282714,
+   "top_calmer_before_share": 0.6875,
+   "top_calmer_before_diff": -10.82321428571429,
+   "dip_fearful_share": 0.8666666666666667,
+   "p_top_local": 0.0002593994140625,
+   "calm_26w": 0.3350219959097751,
+   "fear_26w": 0.20705325018148535,
+   "calm_in_top": 0.09,
+   "fear_in_dip": 0.15,
+   "fear_dd10": 0.45,
+   "news": {
+    "dip_neg": 0.5252293577981652,
+    "top_pos": 0.5809659090909092,
+    "other_neg": 0.39714025029113864,
+    "other_pos": 0.6028597497088614,
+    "p_dip": 0.0189873417721519,
+    "p_top": 0.6772151898734177,
+    "dip_zones": 9,
+    "dip_expected": 7,
+    "dip_p": 0.014024929875350624,
+    "top_zones": 10,
+    "top_expected": 5,
+    "top_p": 0.267038664806676
+   }
+  },
+  "news_period": "27.11.2023 – 06.12.2026",
+  "news_read": 10826,
+  "news_total": 19009
+ }
+}

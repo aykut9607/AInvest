@@ -1,4 +1,4 @@
-"""EXT bands of MENTOR_VIEW.md; the levels must equal the ones the training panel showed on 24 Nov 2026."""
+"""EXT bands of PORTAL_VIEW.md; the levels must equal the ones the training panel showed on 24 Nov 2026."""
 
 from datetime import datetime, timedelta, timezone
 

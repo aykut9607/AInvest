@@ -4,10 +4,12 @@ Input: the prices of the labelled turning points, start point first (0-1-2-3-4-5
 Output: findings with the rule number, the numbers that break or support it, and what could NOT be checked.
 Prices alone can prove a count wrong; they can never prove it right (inner structure, position and the path inside a
 wave are missing), so the best verdict here is "possible".
+log=True measures every length and ratio in the log scale (E-G7: one scale per count; use it for moves of several times the price).
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -42,10 +44,19 @@ def _n(value: float) -> str:
     return f"{value:,.2f}".rstrip("0").rstrip(".").replace(",", " ")
 
 
-def _normalise(prices: Sequence[float]) -> tuple[int, list[float]]:
-    """(sign, prices mirrored so that the first wave rises)"""
+def _normalise(prices: Sequence[float], log: bool = False) -> tuple[int, list[float]]:
+    """(sign, prices mirrored so that the first wave rises; in the log scale ln(price) is mirrored)"""
     sign = 1 if prices[1] > prices[0] else -1
-    return sign, [sign * p for p in prices]
+    return sign, [sign * (math.log(p) if log else p) for p in prices]
+
+
+def _back(v: float, sign: int, log: bool) -> float:
+    """A value of the mirrored space back to a price."""
+    return math.exp(sign * v) if log else sign * v
+
+
+def _len(w: float, log: bool) -> str:
+    return f"%{100 * (math.exp(w) - 1):.1f}" if log else _n(w)
 
 
 def _alternates(prices: Sequence[float]) -> bool:
@@ -61,10 +72,10 @@ def _start(model: str, prices: Sequence[float], allowed: Sequence[int]) -> Verdi
     return Verdict(model, list(prices))
 
 
-def check_impulse(prices: Sequence[float], wave4_path_extreme: float | None = None) -> Verdict:
+def check_impulse(prices: Sequence[float], wave4_path_extreme: float | None = None, log: bool = False) -> Verdict:
     """0-1-2 up to 0-1-2-3-4-5. wave4_path_extreme: the deepest wick inside wave 4 if it is not the end of wave 4."""
     v = _start("impulse", prices, (3, 4, 5, 6))
-    sign, p = _normalise(prices)
+    sign, p = _normalise(prices, log)
     add = v.findings.append
     w1, w2 = p[1] - p[0], p[1] - p[2]
     if p[2] <= p[0]:
@@ -80,15 +91,15 @@ def check_impulse(prices: Sequence[float], wave4_path_extreme: float | None = No
         else:
             add(Finding("E-02", OK, "3. dalga 1'in sonunu geçti"))
     if len(p) >= 5:
-        deepest = p[4] if wave4_path_extreme is None else min(p[4], sign * wave4_path_extreme)
+        deepest = p[4] if wave4_path_extreme is None else min(p[4], sign * (math.log(wave4_path_extreme) if log else wave4_path_extreme))
         if deepest <= p[1]:
-            add(Finding("E-04", VIOLATION, f"4. dalga {_n(sign * deepest)} ile 1'in alanına ({_n(prices[1])}) girdi",
+            add(Finding("E-04", VIOLATION, f"4. dalga {_n(_back(deepest, sign, log))} ile 1'in alanına ({_n(prices[1])}) girdi",
                         prices[1], 4))
         else:
             add(Finding("E-04", OK, f"4. dalga 1'in sonuna ({_n(prices[1])}) değmedi"))
     if len(p) == 6:
         w5 = p[5] - p[4]
-        lengths = f"[1]={_n(w1)}, [3]={_n(w3)}, [5]={_n(w5)}"
+        lengths = f"[1]={_len(w1, log)}, [3]={_len(w3, log)}, [5]={_len(w5, log)}"
         if w3 < w1 and w3 < w5:
             add(Finding("E-03", VIOLATION, f"3. dalga en kısa: {lengths}", None, 3))
         else:
@@ -96,18 +107,18 @@ def check_impulse(prices: Sequence[float], wave4_path_extreme: float | None = No
         if p[5] <= p[3]:
             add(Finding("E-17", GUIDE, "güdük 5: 3'ün sonunu geçmedi; içi tamamlanmış beşli olmalı", prices[3], 5))
     elif len(p) == 5 and w3 < w1:
-        add(Finding("E-03", GUIDE, f"[3] < [1]: 5. dalga {_n(w3)} boyunu geçerse 3 en kısa kalır", sign * (p[4] + w3)))
+        add(Finding("E-03", GUIDE, f"[3] < [1]: 5. dalga {_len(w3, log)} boyunu geçerse 3 en kısa kalır", _back(p[4] + w3, sign, log)))
     add(Finding("E-05", UNKNOWN, "iç yapı (1-3-5 beşli, 2-4 düzeltici, 3 mutlaka itki) uç fiyatlardan bilinmez"))
     if len(p) >= 5 and wave4_path_extreme is None:
         add(Finding("E-04", UNKNOWN, "4'ün yolundaki fitiller verilmedi; yalnız bitişi kontrol edildi"))
     return v
 
 
-def check_diagonal(prices: Sequence[float], times: Sequence[float] | None = None) -> Verdict:
+def check_diagonal(prices: Sequence[float], times: Sequence[float] | None = None, log: bool = False) -> Verdict:
     """Complete contracting diagonal 0-5 (without times the points are taken as equally spaced)."""
     v = _start("diagonal", prices, (6,))
     t = list(times) if times is not None else list(range(6))
-    sign, p = _normalise(prices)
+    sign, p = _normalise(prices, log)
     add = v.findings.append
     w1, w3, w5 = p[1] - p[0], p[3] - p[2], p[5] - p[4]
     if p[2] <= p[0]:
@@ -118,10 +129,10 @@ def check_diagonal(prices: Sequence[float], times: Sequence[float] | None = None
         add(Finding("E-23", VIOLATION, f"4 ({_n(prices[4])}) 2'nin sonunu ({_n(prices[2])}) aştı: 3'ü tamamen geri aldı",
                     prices[2], 4))
     if w3 >= w1:
-        add(Finding("E-24", VIOLATION, f"daralan modelde [3] < [1] olmalı: [1]={_n(w1)}, [3]={_n(w3)}", None, 3))
+        add(Finding("E-24", VIOLATION, f"daralan modelde [3] < [1] olmalı: [1]={_len(w1, log)}, [3]={_len(w3, log)}", None, 3))
     if w5 >= w3:
-        add(Finding("E-24", VIOLATION, f"daralan modelde [5] < [3] olmalı: [3]={_n(w3)}, [5]={_n(w5)}",
-                    sign * (p[4] + w3), 5))
+        add(Finding("E-24", VIOLATION, f"daralan modelde [5] < [3] olmalı: [3]={_len(w3, log)}, [5]={_len(w5, log)}",
+                    _back(p[4] + w3, sign, log), 5))
     if p[4] > p[1]:
         add(Finding("E-25", GUIDE, "4 ile 1 örtüşmüyor: diyagonalin alışılmış özelliği yok, önce itki olarak sına"))
     slope13, slope24 = (p[3] - p[1]) / (t[3] - t[1]), (p[4] - p[2]) / (t[4] - t[2])
@@ -138,10 +149,10 @@ def check_diagonal(prices: Sequence[float], times: Sequence[float] | None = None
     return v
 
 
-def check_zigzag(prices: Sequence[float]) -> Verdict:
+def check_zigzag(prices: Sequence[float], log: bool = False) -> Verdict:
     """S-A-B or S-A-B-C."""
     v = _start("zigzag", prices, (3, 4))
-    _, p = _normalise(prices)                # A "rises" in this space
+    _, p = _normalise(prices, log)               # A "rises" in this space
     add = v.findings.append
     a = p[1] - p[0]
     rb = (p[1] - p[2]) / a
@@ -160,10 +171,10 @@ def check_zigzag(prices: Sequence[float]) -> Verdict:
     return v
 
 
-def check_flat(prices: Sequence[float]) -> Verdict:
+def check_flat(prices: Sequence[float], log: bool = False) -> Verdict:
     """S-A-B-C. Prices cannot rule a flat out (its defining rule is the inner 3-3-5); they only name its kind."""
     v = _start("flat", prices, (4,))
-    _, p = _normalise(prices)
+    _, p = _normalise(prices, log)
     add = v.findings.append
     a = p[1] - p[0]
     rb, rc = (p[1] - p[2]) / a, (p[3] - p[2]) / a
@@ -182,11 +193,11 @@ def check_flat(prices: Sequence[float]) -> Verdict:
     return v
 
 
-def check_triangle(prices: Sequence[float], times: Sequence[float] | None = None) -> Verdict:
+def check_triangle(prices: Sequence[float], times: Sequence[float] | None = None, log: bool = False) -> Verdict:
     """Complete contracting triangle S-A-B-C-D-E."""
     v = _start("triangle", prices, (6,))
     t = list(times) if times is not None else list(range(6))
-    _, p = _normalise(prices)                # A "rises" in this space
+    _, p = _normalise(prices, log)               # A "rises" in this space
     add = v.findings.append
     if p[2] < p[0]:
         add(Finding("E-55", GUIDE, f"B ({_n(prices[2])}) A'nın başlangıcını ({_n(prices[0])}) geçti: kaçan üçgen olabilir",
@@ -204,10 +215,10 @@ def check_triangle(prices: Sequence[float], times: Sequence[float] | None = None
     return v
 
 
-def judge(prices: Sequence[float]) -> list[Verdict]:
+def judge(prices: Sequence[float], log: bool = False) -> list[Verdict]:
     """Every model the number of points allows, the possible ones first."""
     checks = {3: (check_impulse, check_zigzag), 4: (check_impulse, check_zigzag, check_flat), 5: (check_impulse,),
               6: (check_impulse, check_diagonal, check_triangle)}
     if len(prices) not in checks:
         raise ValueError("give 3 to 6 turning points, start point first")
-    return sorted((check(prices) for check in checks[len(prices)]), key=lambda v: len(v.violations))
+    return sorted((check(prices, log=log) for check in checks[len(prices)]), key=lambda v: len(v.violations))

@@ -4,6 +4,7 @@ import pytest
 
 from signals.rules.elliott_check import (
     GUIDE, UNKNOWN, check_diagonal, check_flat, check_impulse, check_triangle, check_zigzag, judge)
+from signals.rules import elliott_check as ec
 from signals.rules.elliott_draw import handbook
 
 VALID = [50, 70, 60, 98, 82, 104]
@@ -101,3 +102,16 @@ def test_judge_puts_possible_models_first_and_rejects_bad_input():
 def test_handbook_draws_without_external_resources():
     page = handbook()
     assert page.count("<svg") > 20 and "http" not in page
+
+
+def test_log_scale_can_change_the_verdict_of_rule_e03():
+    # BTC 2023-25, wave 3's inner count: in price (iii) is not the shortest, in the log scale it is
+    prices = [24901, 48969, 38555, 73777, 49000, 109588]
+    assert ec.check_impulse(prices).possible
+    log = ec.check_impulse(prices, log=True)
+    assert not log.possible and [f.rule for f in log.violations] == ["E-03"]
+
+
+def test_log_scale_keeps_order_rules_and_prints_lengths_in_percent():
+    v = ec.check_impulse([100, 300, 200, 1000, 700, 1500], log=True)
+    assert v.possible and "%" in next(f.text for f in v.findings if f.rule == "E-03")
