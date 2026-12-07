@@ -1,4 +1,4 @@
-# Folder ownership (docs/ekip/AINVEST-DURUM-VE-GOREV-DAGILIMI-2026-12-07.md, section 4).
+# Folder ownership: each folder has one owner; touching another owner's folder needs a message first.
 # A pull request that touches a folder asks its owner for a review automatically, so nobody edits
 # the other's service unnoticed. The last matching line wins.
 
