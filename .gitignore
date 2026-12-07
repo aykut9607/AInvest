@@ -42,3 +42,8 @@ evaluation/out/*
 !evaluation/out/iq_model_summary.json
 !evaluation/out/assistant_outputs.md
 !evaluation/out/realism_clean.json
+
+# Portfolio Service: research caches (pickles, rebuilt by their scripts), the live ledger page (rewritten every 15 minutes), scratch files
+services/portfolio-service/signals/reports/*.pkl
+services/portfolio-service/signals/reports/canli-defter.html
+services/portfolio-service/signals/reports/_eg_err.txt

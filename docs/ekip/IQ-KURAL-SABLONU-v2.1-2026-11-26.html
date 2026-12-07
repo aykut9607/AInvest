@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finansal IQ Kuralları</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5a6470; --line:#d9dee4; --soft:#f3f5f7; --accent:#2457a6; --good:#1f7a4d; --warn:#9a6a00; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 16px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:30px 0 8px; padding-top:10px; border-top:2px solid var(--ink); }
+  h3 { font-size:15px; margin:16px 0 6px; }
+  p { margin:6px 0; }
+  .sub { color:var(--muted); margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:600; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  code { font-family:Consolas, monospace; font-size:12.5px; background:var(--soft); padding:0 3px; border-radius:3px; }
+  .flow { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin:10px 0; }
+  .flow div { border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--soft); font-size:12.5px; }
+  .flow b { display:block; font-size:13px; margin-bottom:2px; }
+  .flow .k { color:var(--accent); font-weight:700; }
+  .note { border-left:4px solid var(--accent); background:#f2f6fc; padding:8px 12px; margin:10px 0; }
+  .warn { border-left-color:var(--warn); background:#fbf6ea; }
+  .tag { display:inline-block; padding:0 6px; border-radius:10px; font-size:12px; font-weight:600; }
+  .HIGH { background:#e3f3ea; color:var(--good); } .MEDIUM { background:#f8efd9; color:var(--warn); } .LOW { background:#f9e2e0; color:var(--bad); }
+  .bar { display:flex; height:22px; border-radius:4px; overflow:hidden; margin:6px 0; font-size:11.5px; color:#fff; font-weight:600; }
+  .bar span { display:flex; align-items:center; justify-content:center; border-right:2px solid #fff; }
+  ul { margin:4px 0 4px 20px; padding:0; }
+  .small { font-size:12px; color:var(--muted); }
+  @media (max-width:720px) { .flow { grid-template-columns:repeat(2, 1fr); } table { font-size:12px; } }
+  @media print { main { padding:0; } h2 { break-after:avoid; } table, .note { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Finansal IQ kuralları: v2.1</h1>
+<p class="sub">AInvest · 26 Kasım 2026 · Kaynak: <code>ScoringRules.cs</code>, <code>FinancialIqCommandManager.cs</code>, veritabanında <code>scoring_rule_versions</code> (aktif sürüm v2.1). Örneklerdeki skorların hepsi gerçek koddan alındı, elle hesaplanmadı.</p>
+
+<h2>1. Skor nasıl oluşuyor</h2>
+<div class="flow">
+  <div><span class="k">1</span><b>Girdiler</b>7 tutar ve sabırsızlık (1–5). Eksi tutar yok; 0 geçerli.</div>
+  <div><span class="k">2</span><b>Özel kurallar</b>Sırayla bakılır; uyan ilk kural skoru 100 ya da 0 yapar.</div>
+  <div><span class="k">3</span><b>5 faktör</b>Kural yoksa puanlar toplanır (en çok 100).</div>
+  <div><span class="k">4</span><b>Ayarlar (v2.1)</b>Taban skoru yükseltir, tavan düşürür. Uçurum yok.</div>
+  <div><span class="k">5</span><b>Segment</b>LOW 0–40 · MEDIUM 41–70 · HIGH 71–100</div>
+  <div><span class="k">6</span><b>Portföy</b>Risk tavanı ve yatırılabilir pay IQ'dan gelir (bölüm 7).</div>
+</div>
+<p>Kullanıcıya risk sorulmaz. Kendi beyan ettiği risk v2'den beri skora girmiyor (bölüm 8).</p>
+
+<h2>2. Girdiler ve ara ölçüler</h2>
+<table>
+  <tr><th>Girdi</th><th>Kural</th></tr>
+  <tr><td>Aylık gelir, aylık gider, aylık taksit, toplam borç, nakit birikim, yatırımlar</td><td>0 ya da artı. Eksi tutar 400 hatası verir. Üst sınır yok; yalnız teknik kolon sınırı var (en çok 15 hane). <b>v2.1'de gelir 0 da kabul</b> (öğrenci, emekli, işsiz).</td></tr>
+  <tr><td>Sabırsızlık</td><td>1 (yıllarca bekleyebilirim) … 5 (hemen sonuç isterim)</td></tr>
+  <tr><td>Risk tercihi</td><td>Skora girmez. Risk portföyde, IQ'nun izin verdiği tavana kadar seçilir.</td></tr>
+</table>
+<table>
+  <tr><th>Ara ölçü</th><th>Formül</th></tr>
+  <tr><td>Rezerv</td><td>nakit + yatırımların %50'si (yatırımın yarısı acil durumda paraya çevrilebilir sayılır)</td></tr>
+  <tr><td>Net borç</td><td>toplam borç − nakit − yatırımlar</td></tr>
+  <tr><td>Net servet</td><td>nakit + yatırımlar − toplam borç</td></tr>
+  <tr><td>Net borç yılı</td><td>net borç / (12 × aylık gelir); gelir 0 ve net borç varsa sonsuz sayılır</td></tr>
+  <tr><td>Yıllık çıkış</td><td>12 × (aylık gider + aylık taksit)</td></tr>
+</table>
+
+<h2>3. Özel kurallar (faktörlerden önce bakılır)</h2>
+<table>
+  <tr><th>Sıra</th><th>Kural</th><th>Koşul</th><th class="n">Skor</th></tr>
+  <tr><td>1</td><td><code>VERY_HIGH_INCOME</code></td><td>aylık gelir ≥ 1.000.000 ve net borç ≤ 1 yıllık gelir</td><td class="n">100</td></tr>
+  <tr><td>2</td><td><code>VERY_HIGH_WEALTH</code></td><td>net servet ≥ 10.000.000</td><td class="n">100</td></tr>
+  <tr><td>3</td><td><code>EXTREME_DEBT</code></td><td>net borç ≥ 100.000.000 ve aylık gelir &lt; 1.000.000</td><td class="n">0</td></tr>
+</table>
+<p>Kural uygulanınca bütün faktörler tam puan ya da 0 yazılır; böylece ekrandaki çubukların toplamı skora eşit kalır. Kuralın adı <code>factorBreakdown.appliedRule</code> alanına yazılır.</p>
+
+<h2>4. Beş faktör (toplam 100)</h2>
+<div class="bar"><span style="flex:25;background:#2457a6">Rezerv 25</span><span style="flex:25;background:#3a6fbf">Borç 25</span><span style="flex:25;background:#5286d1">Tasarruf 25</span><span style="flex:15;background:#6f9bdc">Gider 15</span><span style="flex:10;background:#8fb1e4">Sabır 10</span></div>
+<table>
+  <tr><th>Faktör</th><th>Ölçü</th><th>Basamaklar → puan</th><th>Uyarı</th></tr>
+  <tr><td><b>Nakit rezervi</b><br><span class="small">CashReserveMonths, 25</span></td><td>rezerv / aylık gider (ay)</td><td>≥ 6 → 25 · ≥ 3 → 15 · ≥ 1 → 8 · altı → 0</td><td>&lt; 3 ay: <i>Low cash reserve</i></td></tr>
+  <tr><td><b>Borç</b><br><span class="small">DebtToIncomeRatio, 25</span></td><td>İki ölçüden <b>kötüsü</b>:<br>a) taksit / gelir<br>b) net borç yılı</td><td>a) ≤ %10 → 25 · ≤ %20 → 15 · ≤ %36 → 8 · üstü → 0<br>b) ≤ 0,5 → 25 · ≤ 1 → 15 · ≤ 3 → 8 · üstü → 0</td><td>a) &gt; %36: <i>High debt burden</i><br>b) &gt; 3 yıl: <i>High total debt</i></td></tr>
+  <tr><td><b>Tasarruf oranı</b><br><span class="small">SavingsRate, 25</span></td><td>(gelir − gider − taksit) / gelir</td><td>≥ %20 → 25 · ≥ %10 → 15 · ≥ 0 → 8 · eksi → 0<br><span class="small">Gelir 0 ise oran −1 sayılır (0 puan).</span></td><td>&lt; 0: <i>Negative savings rate</i></td></tr>
+  <tr><td><b>Gider oranı</b><br><span class="small">ExpenseRatio, 15</span></td><td>gider / gelir</td><td>≤ %40 → 15 · ≤ %60 → 9 · ≤ %80 → 5 · üstü → 0</td><td>&gt; %80: <i>Overspending relative to income</i></td></tr>
+  <tr><td><b>Sabır</b><br><span class="small">Impatience, 10</span></td><td>sabırsızlık 1–5</td><td>1 → 10 · 2 → 8 · 3 → 5 · 4 → 2 · 5 → 0</td><td>≥ 4: <i>High impatience</i></td></tr>
+</table>
+
+<h2>5. Ayarlar: v2.1 ile uçurumlar kalktı</h2>
+<p><b>Sorun (v2):</b> kuralın bir kuruş altında skor birden düşüyordu. Örneğin 9.999.999 servet 58 alırken 10.000.000 servet 100 alıyordu; 999.999 gelir 33, 1.000.000 gelir 100 alıyordu. 99 milyon borç da 50 alıyordu, çünkü borç faktörü 0'ın altına inemiyordu.</p>
+<p><b>Çözüm:</b> faktörler hesaplandıktan sonra, yalnızca özel kural uygulanmadıysa, iki taban ve bir tavan devreye girer. Faktör puanları değişmez; skor bunların toplamından farklı olursa <code>factorBreakdown.adjustment = { rule, fromFactors, score }</code> alanı yazılır (isteğe bağlı alan).</p>
+<table>
+  <tr><th>Ayar</th><th>Tür</th><th>Formül</th><th>Neden</th></tr>
+  <tr><td><code>WEALTH_FLOOR</code></td><td>taban</td><td>100 × net servet / (25 × yıllık çıkış), en çok 100</td><td>Servet 25 yıllık çıkışı karşılıyorsa güvenli sayılır. Bu %4 çekme kuralıdır (Bengen 1994; Trinity çalışması 1998).</td></tr>
+  <tr><td><code>INCOME_FLOOR</code></td><td>taban</td><td>100 × aylık gelir / 1.000.000; yalnız net borç ≤ 1 yıllık gelirken</td><td>Gelir 1 milyona yaklaştıkça skor da 100'e yaklaşır; 1.000.000'daki kurala atlama olmaz.</td></tr>
+  <tr><td><code>DEBT_CAP</code></td><td>tavan</td><td>net borç &gt; 3 yıllık gelir → skor en çok 40 − 2 × (yıl − 3), 0'ın altına inmez. Gelir 0 ve net borç varsa → 0.</td><td>3 yıl, faktörün <i>High total debt</i> eşiğiyle aynı. 3 yılı aşan borçlu HIGH ya da MEDIUM olamaz; borç arttıkça skor 0'a iner. 100 milyondaki kurala atlama olmaz.</td></tr>
+</table>
+<p>Sıra: önce yüksek olan taban skoru yükseltir, sonra tavan düşürür.</p>
+
+<h2>6. Örnekler (gerçek kodun sonucu)</h2>
+<p class="small">Sütunlar: gelir / gider / taksit / borç / nakit / yatırım / sabırsızlık. "Faktörler" sütunu beş faktörün toplamıdır.</p>
+<table>
+  <tr><th>Durum</th><th>Girdiler</th><th class="n">Faktörler</th><th>Kural / ayar</th><th class="n">Skor</th></tr>
+  <tr><td>Dengeli çalışan</td><td>60.000 / 30.000 / 5.000 / 100.000 / 150.000 / 200.000 / 2</td><td class="n">92</td><td>—</td><td class="n">92 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>Orta</td><td>30.000 / 18.000 / 4.000 / 60.000 / 20.000 / 10.000 / 2</td><td class="n">65</td><td>—</td><td class="n">65 <span class="tag MEDIUM">MEDIUM</span></td></tr>
+  <tr><td>Zayıf</td><td>30.000 / 25.000 / 7.000 / 90.000 / 3.000 / 10.000 / 5</td><td class="n">8</td><td>—</td><td class="n">8 <span class="tag LOW">LOW</span></td></tr>
+  <tr><td>1 milyon yatırım, az nakit</td><td>40.000 / 20.000 / 0 / 0 / 5.000 / 1.000.000 / 2</td><td class="n">92</td><td>—</td><td class="n">92 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>9,9 milyon servet</td><td>20.000 / 19.000 / 0 / 0 / 0 / 9.900.000 / 5</td><td class="n">58</td><td>WEALTH_FLOOR</td><td class="n">100 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>10 milyon servet</td><td>20.000 / 19.000 / 0 / 0 / 0 / 10.000.000 / 5</td><td class="n">100</td><td>VERY_HIGH_WEALTH</td><td class="n">100 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>Emekli: gelir 0, 6 milyon varlık</td><td>0 / 15.000 / 0 / 0 / 1.000.000 / 5.000.000 / 3</td><td class="n">55</td><td>WEALTH_FLOOR</td><td class="n">100 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>999.999 gelir, nakit yok</td><td>999.999 / 989.999 / 0 / 0 / 0 / 0 / 5</td><td class="n">33</td><td>INCOME_FLOOR</td><td class="n">99 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>1.000.000 gelir</td><td>1.000.000 / 900.000 / 0 / 0 / 0 / 0 / 3</td><td class="n">100</td><td>VERY_HIGH_INCOME</td><td class="n">100 <span class="tag HIGH">HIGH</span></td></tr>
+  <tr><td>50 bin gelir, 2 milyon borç</td><td>50.000 / 20.000 / 10.000 / 2.000.000 / 20.000 / 0 / 3</td><td class="n">53</td><td>DEBT_CAP</td><td class="n">39 <span class="tag LOW">LOW</span></td></tr>
+  <tr><td>99 milyon borç</td><td>40.000 / 16.000 / 4.000 / 99.000.000 / 96.000 / 0 / 1</td><td class="n">75</td><td>DEBT_CAP</td><td class="n">0 <span class="tag LOW">LOW</span></td></tr>
+  <tr><td>120 milyon borç</td><td>40.000 / 16.000 / 4.000 / 120.000.000 / 96.000 / 10.000.000 / 1</td><td class="n">0</td><td>EXTREME_DEBT</td><td class="n">0 <span class="tag LOW">LOW</span></td></tr>
+  <tr><td>Yalnız borç</td><td>0 / 0 / 0 / 500.000 / 0 / 0 / 3</td><td class="n">5</td><td>DEBT_CAP</td><td class="n">0 <span class="tag LOW">LOW</span></td></tr>
+  <tr><td>Her şey 0</td><td>0 / 0 / 0 / 0 / 0 / 0 / 3</td><td class="n">30</td><td>—</td><td class="n">30 <span class="tag LOW">LOW</span></td></tr>
+</table>
+<div class="note warn"><b>Açık nokta:</b> "Her şey 0" profili 30 alıyor. Borç olmadığı için borç faktörünün 25 puanı ve sabrın 5 puanı geliyor. LOW segmentte kalıyor ama ileride "veri yok" olarak ayrıca ele alınabilir.</div>
+
+<h2>7. IQ'dan portföye: risk tavanı ve yatırılabilir pay</h2>
+<p>Portföy servisi IQ'yu okur, dağılımı kendisi hesaplar. Yapay zekâ yalnızca açıklar, rakam üretmez.</p>
+<h3>Risk tavanı (danışman notu 2: risk verilerden çapraz hesaplanır)</h3>
+<p>Başlangıç IQ segmentidir: LOW → en çok düşük risk, MEDIUM → orta, HIGH → yüksek. Ardından en zayıf halka tavanı düşürür. Bütün eşikler IQ'nun kendi eşikleri:</p>
+<table>
+  <tr><th>Kapı</th><th>Koşul</th><th>Tavan</th></tr>
+  <tr><td>Rezerv</td><td>rezerv &lt; 3 aylık gider</td><td>LOW</td></tr>
+  <tr><td>Aylık artı</td><td>gelir − gider − taksit ≤ 0</td><td>LOW</td></tr>
+  <tr><td>Borç</td><td>taksit &gt; gelirin %36'sı ya da net borç &gt; 3 yıllık gelir</td><td>en çok MEDIUM</td></tr>
+  <tr><td>Sabırsızlık</td><td>sabırsızlık ≥ 4</td><td>bir basamak aşağı</td></tr>
+</table>
+<p>Kural (VERY_HIGH_INCOME / VERY_HIGH_WEALTH) ya da taban (WEALTH_FLOOR / INCOME_FLOOR) skoru belirlediyse rezerv ve aylık artı kapıları uygulanmaz. Örneğin 6 milyonla yaşayan emeklinin maaşı yoktur ama bundan doğan bir riski de yoktur. Tavanın neden düştüğü ekranda gerekçe koduyla gösterilir.</p>
+<h3>Yatırılabilir pay</h3>
+<p>pay = IQ − 30, en az %0, en çok %70. Bu oran aylık artıya ve 3 aylık acil fonun üstündeki nakde uygulanır. Rezerv 3 ayın altındaysa pay 0 olur; kural ya da taban skoru belirlediyse bu kısıt da uygulanmaz.</p>
+
+<h2>8. Sürümler: risk segmenti neden kalktı</h2>
+<table>
+  <tr><th>Sürüm</th><th>Tarih</th><th>Değişiklik</th></tr>
+  <tr><td>v1</td><td>Eki 2026</td><td>6 faktör: 5 faktöre ek olarak <code>RiskAlignment</code> (kullanıcının beyan ettiği risk ile kapasitesinin uyumu), <code>riskProfile</code> nesnesi ve "beyan kapasiteyi aşıyor" uyarısı.</td></tr>
+  <tr><td>v2</td><td>22 Kas</td><td>Danışman notu 2 üzerine beyan edilen risk skordan çıktı. Puanları ilk üç faktöre dağıtıldı (25/25/25/15/10). <code>VERY_HIGH_WEALTH</code> eklendi, <code>factorBreakdown</code> nesne olarak döndü ve <code>riskPreference</code> isteğe bağlı oldu. Risk artık portföyde seçiliyor.</td></tr>
+  <tr><td>v2.1</td><td>26 Kas</td><td>Uçurumlar kalktı (bölüm 5); gelir 0 kabul ediliyor, yalnız eksi tutar reddediliyor. Portföyün risk tavanı ve yatırılabilir payı tabanları tanıyor.</td></tr>
+</table>
+<p class="small">Her sürümün tam kural seti veritabanında JSON olarak saklanır (<code>scoring_rule_versions</code>, <code>GET /api/financial-iq/scoring-rules/{v1|v2|v2.1|current}</code>). Her sonuç hangi sürümle hesaplandığını <code>scoring_version</code> alanında taşır.</p>
+
+<h2>9. Eşiklerin dayanağı</h2>
+<ul>
+  <li><b>Dayanağı olanlar:</b> 3 aylık acil fon, %10/%20 taksit/gelir, %10 tasarruf (YÖK tez karşılaştırması, Ahmet, 23 Kas), 25 yıllık servet (%4 kuralı).</li>
+  <li><b>Dayanağı zayıf olanlar:</b> gider oranının %40/%60 eşikleri, net borcun 0,5/1/3 yıllık eşikleri ve HIGH'ın 71'den başlaması (FinHealth 80'den başlatıyor). Bunlar açıkça belirtiliyor; sentetik nüfusla değil, gerçek veriyle (TÜİK mikroverisi) ayarlanmaları gerekir.</li>
+</ul>
+</main>
+</body>
+</html>
