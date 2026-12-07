@@ -46,8 +46,9 @@ class FakeUserData:
     """UserData without a gateway; raise_unavailable simulates the gateway being down."""
 
     def __init__(self, profile=None, latest_iq=None, history=None, portfolio=None, source="sample",
-                 raise_unavailable=False):
+                 raise_unavailable=False, cash_forecast=None):
         self._profile, self._latest, self._history = profile, latest_iq, history or []
+        self._forecast = cash_forecast
         self._portfolio, self._source = portfolio, source
         self._down = raise_unavailable
 
@@ -70,6 +71,10 @@ class FakeUserData:
     def portfolio(self):
         self._check()
         return self._portfolio, self._source
+
+    def cash_forecast(self):
+        # like GatewayUserData: optional, a gateway that is down gives None here instead of an error
+        return None if self._down else self._forecast
 
 
 # --- IQ results (scoring v2: 5 factors, 25/25/25/15/10) ---------------------------------------------------------------

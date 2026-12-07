@@ -191,7 +191,7 @@ def gather(intent: str, data: UserData, question: str) -> Gathered:
         return Gathered(lines=trend_lines(history))
 
     if intent == "WARNINGS":
-        alerts = alerts_for(data.profile(), data.history(), data.latest_iq())
+        alerts = alerts_for(data.profile(), data.history(), data.latest_iq(), data.cash_forecast())
         return Gathered(lines=[f"Uyarı: {a.message}" for a in alerts] or ["Şu an bir uyarı yok"])
 
     if intent == "PORTFOLIO":

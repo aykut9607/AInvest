@@ -347,7 +347,8 @@ def test_short_runway_without_the_label_is_a_plain_critical_deficit():
     # L1: 100,000 cash is under half a year of expenses; the lift added a point but the IQ writes no label
     deficit = alerts_for(L1_PROFILE, [], latest(V3_L1))[0]
     assert deficit.code == "MONTHLY_DEFICIT" and deficit.severity == "CRITICAL"
-    assert "yıl karşılar" not in deficit.message and "5 ayda tükenir" in deficit.message
+    # no runway in years (no label) and no own guess of when the cash runs out (that is the Notification Service's)
+    assert "yıl karşılar" not in deficit.message and "tükenir" not in deficit.message
     request = ExplainRequest.model_validate(V3_L1)
     lines = iq_lines(request.score, request.segment, request.factor_breakdown)
     assert not any(line.startswith("Skoru etkileyen durum") for line in lines)
