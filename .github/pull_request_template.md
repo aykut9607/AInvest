@@ -9,7 +9,7 @@
 
 ## Ownership and contracts
 
-- [ ] Only my own folders, or the owner was told first (docs/ekip/AINVEST-DURUM-VE-GOREV-DAGILIMI-2026-12-07.md, section 4)
+- [ ] Only my own folders, or the owner was told first
 - [ ] `contracts/` unchanged, or both of us approved the change
 - [ ] Existing response fields unchanged; new fields are optional
 - [ ] New migration listed here, if any: <!-- e.g. Finance AddOutbox -->
