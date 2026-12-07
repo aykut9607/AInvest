@@ -51,7 +51,7 @@ export const OPTIONS: OptionInfo[] = [
   {
     value: "AINVEST",
     code: "4.4",
-    description: "Geçmiş verilerle test edilen kural tabanlı piyasa planları (Bitcoin, altın, S&P 500).",
+    description: "Geçmiş verilerle test edilen kural tabanlı algoritmanın Bitcoin'deki sanal işlemleri; işlem başı risk Finansal IQ'na göre.",
   },
 ];
 

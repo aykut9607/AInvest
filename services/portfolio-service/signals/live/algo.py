@@ -248,3 +248,28 @@ def rehearse(days: int | None = None, iq: int = 100) -> tuple[list[dict], pd.Tim
     m = t >= begin.timestamp() - 900
     series = {v1.ASSET: (t[m], *(D[c].to_numpy()[m] for c in ("open", "high", "low", "close")))}
     return play(plans, series, iq=iq), D.index[-1]
+
+
+def year(days: int = 365, iq: int = 50) -> None:
+    """year.json (the 4.4 screen's "last year"): the live algorithm replayed on the stored data from one 1,000 USD account at the live
+    account's IQ (services.market.ACCOUNT_IQ), each setup in its own slot. Replaces the older v1 + H file (signals/live/v1.year)."""
+    import json
+
+    from signals.live.replay import YEAR, curve, stats
+
+    trades, end = rehearse(days, iq=iq)
+    part = {"all": stats(trades), **{f"setup {s}": stats([x for x in trades if x.get("rule") == s]) for s in WEIGHT}, "account": curve(trades)}
+    names: dict[str, int] = {}
+    rows = [x | {"confirmations": {f: [names.setdefault(c, len(names)) for c in v] for f, v in x["confirmations"].items()}} for x in trades]
+    out = {"from": int((end - pd.Timedelta(days=days)).timestamp()), "to": {v1.ASSET: int(end.timestamp())}, "real": {v1.ASSET: part}, "shuffled": {},
+           "trades": rows, "names": list(names), "rule": " + ".join(WEIGHT), "iq": iq}
+    YEAR.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=float), encoding="utf-8", newline="\n")
+    print(YEAR, part["all"], part["account"])
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    if "year" in sys.argv:
+        year()

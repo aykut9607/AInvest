@@ -24,8 +24,31 @@ export interface MarketFill {
   pnlUsd: number;
 }
 
+// how the engine sized a trade when it opened it (the live account's IQ caps the risk: 1 % at IQ 0 ... 3 % at IQ 100)
+export interface MarketSizing {
+  iq?: number;
+  maxRiskPercent?: number;
+  maxRiskUsd?: number;
+  riskPercent?: number;
+  // 1R: what the trade loses at its stop, USD
+  riskUsd?: number;
+}
+
+// one setup of the algorithm with its risk at an IQ
+export interface MarketSetup {
+  setup: string;
+  text: string;
+  riskPercent: number;
+  riskUsd: number;
+  mostRiskPercent: number;
+  mostRiskUsd: number;
+}
+
 export interface MarketTrade {
   id: string;
+  // the algorithm's setup (v1, H, HL, M2 golden, M1 Pazartesi); missing on older trades
+  setup?: string | null;
+  sizing?: MarketSizing | null;
   asset: string;
   direction: MarketDirection;
   kind: MarketKind;
@@ -70,6 +93,7 @@ export interface MarketTradeDetail extends MarketTrade {
 // a trade the engine would have opened while it was off; never touches the account
 export interface MarketMissed {
   id: string;
+  setup?: string | null;
   asset: string;
   direction: MarketDirection;
   kind: MarketKind;
@@ -95,6 +119,11 @@ export interface MarketMissed {
 // the virtual account (USD); every trade is opened from the current balance
 export interface MarketAccount {
   iqScore: number;
+  // the most one trade may lose at this IQ (1R ceiling)
+  maxRiskPercent?: number;
+  maxRiskUsd?: number;
+  // equity - start
+  pnlUsd?: number;
   startBalance: number;
   balance: number;
   openPnlUsd: number;
@@ -129,6 +158,7 @@ export interface MarketPerformance {
 
 export interface MarketTrigger {
   time: number;
+  setup?: string;
   direction: MarketDirection;
   triggerFrame: string;
   price: number;
@@ -144,11 +174,15 @@ export interface MarketViewItem {
   asset: string;
   status: "NO_VIEW" | "CONFIRMED";
   scannedAt: string | null;
-  scan: { problem: string | null; dataUntil: number; triggers: MarketTrigger[] } | null;
-  // category -> points it can give
-  weights: Record<string, number>;
-  // the score a trigger needs for each kind
-  limits: Record<MarketKind, number>;
+  scan: {
+    problem: string | null;
+    dataUntil: number;
+    triggers: MarketTrigger[];
+    last?: { close: number; rsi: number };
+  } | null;
+  // the older score table (before the 5 Dec 2026 algorithm); not sent any more
+  weights?: Record<string, number>;
+  limits?: Record<MarketKind, number>;
 }
 
 export interface MarketStats {
@@ -174,8 +208,11 @@ export interface MarketBacktestAccount {
 export interface MarketBacktest {
   // epoch seconds
   from: number;
+  // the IQ the replay was sized with (the live account's)
+  iq?: number;
   to: Record<string, number>;
-  real: Record<string, { all: MarketStats; account: MarketBacktestAccount }>;
+  // per asset; the live algorithm's file also has "setup v1", "setup H", ... next to "all"
+  real: Record<string, { all: MarketStats; account: MarketBacktestAccount } & Record<string, MarketStats | MarketBacktestAccount>>;
   control: Record<string, { all: MarketStats; account: MarketBacktestAccount }>;
   // the common account after every closed trade
   curve: { time: number; balance: number }[];
@@ -190,12 +227,17 @@ export interface MarketPlanItem extends MarketTrade {
 
 export interface MarketPlan {
   iqScore: number;
+  maxRiskPercent?: number;
+  // the setups' risk at this user's IQ on a 1,000 USD account
+  setups?: MarketSetup[];
   items: MarketPlanItem[];
 }
 
 export interface MarketOverview {
   account: MarketAccount | null;
   view: MarketViewItem[];
+  // the setups with their risk at the live account's IQ
+  setups: MarketSetup[];
   trades: MarketTrade[];
   missed: MarketMissed[];
   performance: MarketPerformance | null;

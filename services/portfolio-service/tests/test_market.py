@@ -282,7 +282,6 @@ def test_a_late_start_never_opens_a_trade(monkeypatch):
 
 @pytest.fixture
 def web(client, db, monkeypatch):
-    monkeypatch.setattr(market_router, "tables", lambda: {"BTCUSDT": TABLE})
     app.dependency_overrides[get_session] = lambda: db
     body = {"success": True, "message": "", "data": {"score": 50, "segment": "MEDIUM", "resultVersion": 1, "createdAt": "x", "updatedAt": "x", "factorBreakdown": {"version": "v2", "appliedRule": None}}}
     app.dependency_overrides[get_upstream] = lambda: Upstream(get_settings(), httpx.MockTransport(lambda request: httpx.Response(200, json=body)))
@@ -298,6 +297,10 @@ def test_view_without_and_with_a_trade(web, db):
     d = web.get("/api/portfolio/market/view", headers=ME).json()["data"]
     assert d["items"][0]["status"] == "CONFIRMED" and d["items"][0]["openTrades"][0]["evidence"]["proven"] is False
     assert "Sanal işlem" in d["disclaimer"]
+    assert (d["iqScore"], d["maxRiskPercent"], d["maxRiskUsd"]) == (50, 2.0, 20.0)
+    s = {r["setup"]: r for r in d["setups"]}
+    assert set(s) == {"v1", "H", "HL", "M2 golden", "M1 Pazartesi"}
+    assert s["v1"]["riskPercent"] == pytest.approx(planning.ALGO_RISK * 1.5 * 2 / 3, abs=1e-3) and all(r["mostRiskPercent"] <= 2.0 + 1e-9 for r in d["setups"])
 
 
 def test_the_size_depends_on_the_users_score(web, db):
@@ -305,6 +308,15 @@ def test_the_size_depends_on_the_users_score(web, db):
     d = web.get("/api/portfolio/u1/market-plan", headers=ME).json()["data"]
     assert d["iqScore"] == 50
     assert d["items"][0]["size"] == {"marginPercent": 1.0, "leverage": 25, "notionalPercent": 25.0, "riskPercent": 1.0}          # 1 % / 4 % stop, at 25x
+    assert d["maxRiskPercent"] == 2.0 and len(d["setups"]) == 5
+
+
+def test_an_algorithm_trade_is_sized_by_the_users_iq(web, db):
+    p = plan()
+    p = planning.Plan(**(p.as_dict() | {"evidence": p.evidence | {"rule": "v1", "risk_percent": p.stop_percent, "size": 1.5}}))
+    market.open_trade(db, p)
+    size = web.get("/api/portfolio/u1/market-plan", headers=ME).json()["data"]["items"][0]["size"]
+    assert size["riskPercent"] == pytest.approx(planning.ALGO_RISK * 1.5 * 2 / 3, abs=1e-3)          # IQ 50: 2/3 of the research risk
     assert web.get("/api/portfolio/u1/market-plan", headers={"X-User-Id": "u2"}).status_code == 403
 
 

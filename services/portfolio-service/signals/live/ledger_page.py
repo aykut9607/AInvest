@@ -23,7 +23,6 @@ from db.models import MarketScan, VirtualMissedTrade, VirtualTrade
 from services import market
 from services.trade_story import num, signed, zone
 from signals.live import plan as planning
-from signals.live.algo import WEIGHT
 
 OUT = Path(__file__).resolve().parents[1] / "reports" / "canli-defter.html"
 ASSET = "BTCUSDT"
@@ -62,15 +61,8 @@ def setup_name(plan: dict) -> str:
 
 
 def risk_rows(iq: int, balance: float) -> list[tuple[str, float, float]]:
-    """Per setup: (name, normal risk %, the most it can be % with the doublings), at this IQ."""
-    rows = []
-    for name, w in WEIGHT.items():
-        share = 0.5 if name == "M2 golden" else 1.0          # golden opens as two halves; the risk shown is the whole trade's
-        top = (2.0 if name in ("M2 golden", "M1 Pazartesi") else 1.0) * 1.5          # x2 with our divergence, x1.5 small body (N-54)
-        normal = planning.size(iq, 1.0, "SCALP", 1.0, w * share, share).risk_percent / share
-        most = planning.size(iq, 1.0, "SCALP", 1.0, w * share * top, share).risk_percent / share
-        rows.append((SETUP_TEXT.get(name, name), normal, most))
-    return rows
+    """Per setup: (name, normal risk %, the most it can be % with the doublings), at this IQ (services.market.setups_out)."""
+    return [(SETUP_TEXT.get(r["setup"], r["setup"]), r["riskPercent"], r["mostRiskPercent"]) for r in market.setups_out(iq, balance)]
 
 
 def steps_cell(t: dict, taken: set[str]) -> str:

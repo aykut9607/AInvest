@@ -140,7 +140,7 @@ function PortfolioContent({ latestIq, userId }: { latestIq: IqResult; userId: st
           {sample
             ? "Seçimlerin şimdilik yalnızca bu sekmede saklanıyor; Portföy servisi hazır olduğunda ona gönderilecek ve önerin onlara göre hesaplanacak."
             : preferences.option === "AINVEST"
-              ? "AInvest önerisi koşullu piyasa planlarıdır; Piyasa (4.4) sayfasında."
+              ? "AInvest önerisi bir dağılım değil; algoritmanın sanal işlemleri Piyasa (4.4) sayfasında."
               : "Öneriyi hesapla dediğinde seçimin Portföy servisine kaydedilir ve dağılımı servis hesaplar."}
         </p>
         {sample || preferences.option === "AINVEST" ? null : (

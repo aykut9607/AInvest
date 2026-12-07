@@ -17,6 +17,14 @@ BAR = timedelta(minutes=15)
 TSI = timezone(timedelta(hours=3), "TSİ")
 ACCOUNT = "algo-2026-12-07"          # a fresh 1000 USD ledger for the 5 Dec algorithm (Aykut, 7 Dec 2026); the older "demo" rows stay, unread
 ACCOUNT_IQ, ACCOUNT_START = 50, 1000.0          # an average user with 1000 USD
+ASSETS = ("BTCUSDT",)          # what the engine (signals/live/run_v1.py) scans
+SETUPS = {          # the setups of the algorithm (signals/live/algo.py), for the screen
+    "v1": "15m short · RSI + CVD uyumsuzluğu ve kırılmış 15m desteğine fitille dönüş",
+    "H": "1h short · 1h, 30m, 15m RSI ve 15m + 30m CVD uyumsuzluğu, funding %0–0,01",
+    "HL": "1h long · dipte RSI + CVD uyumsuzluğu, funding ≤ 0, OI fiyatla birlikte düştü",
+    "M2 golden": "4h bacak ≥ %8,7 · golden ve 0,786'da iki kademe limit emir",
+    "M1 Pazartesi": "Pazartesi aralığı ≥ %3 · aralık dışına sapma ve geri dönüş (Salı–Perşembe)",
+}
 
 
 def utc(value: datetime) -> datetime:
@@ -167,7 +175,7 @@ def missed_out(m: VirtualMissedTrade) -> dict:
     side = 1 if m.direction == "LONG" else -1
     s, lev = m.state, m.plan["leverage"]
     away = lambda price: 100 * side * (price - m.entry) / m.entry
-    return {"id": m.id, "direction": m.direction, "kind": m.kind, "status": "MISSED", "reason": m.reason, "at": utc(m.at).isoformat(), "atTsi": tsi(m.at), "notedAtTsi": tsi(m.noted_at), "entry": m.entry,
+    return {"id": m.id, "setup": (m.plan.get("evidence") or {}).get("rule"), "direction": m.direction, "kind": m.kind, "status": "MISSED", "reason": m.reason, "at": utc(m.at).isoformat(), "atTsi": tsi(m.at), "notedAtTsi": tsi(m.noted_at), "entry": m.entry,
             "stop": m.stop, "stopPercent": m.plan["stop_percent"], "leverage": lev, "steps": m.plan["steps"], "fib": m.plan["fib"], "score": m.plan["score"], "triggerFrame": m.plan["trigger_frame"],
             "trigger": m.plan["trigger"], "categories": m.plan["categories"], "confirmations": m.plan["confirmations"],
             "wouldBe": {"status": "CLOSED" if m.closed_at else "OPEN", "closedAtTsi": tsi(m.closed_at), "exitReason": m.exit_reason, "resultR": m.result_r, "netPercent": round(s["netPercent"], 3),
@@ -181,6 +189,22 @@ def _position(db: Session, t: VirtualTrade) -> Position:
 
 
 # ---------- what the screen shows
+
+def setups_out(iq_score: int, balance: float) -> list[dict]:
+    """Per setup at this IQ: its normal risk (1R) and the most it can be with the doublings (x2 with our divergence for M1 / M2, x1.5 for a
+    small body), in % of the account and in USD of `balance`. M2 golden opens as two halves; the risk shown is the whole trade's."""
+    from signals.live.algo import WEIGHT
+
+    rows = []
+    for name, w in WEIGHT.items():
+        share = 0.5 if name == "M2 golden" else 1.0
+        top = (2.0 if name in ("M2 golden", "M1 Pazartesi") else 1.0) * 1.5
+        normal = planning.size(iq_score, 1.0, "SCALP", 1.0, w * share, share).risk_percent / share
+        most = planning.size(iq_score, 1.0, "SCALP", 1.0, w * share * top, share).risk_percent / share
+        rows.append({"setup": name, "text": SETUPS.get(name, ""), "riskPercent": round(normal, 3), "riskUsd": round(balance * normal / 100, 2),
+                     "mostRiskPercent": round(most, 3), "mostRiskUsd": round(balance * most / 100, 2)})
+    return rows
+
 
 def record(t: VirtualTrade, events: list[VirtualTradeEvent]) -> dict:
     """Everything about one trade; times also in Turkish time (TSİ)."""
@@ -207,7 +231,7 @@ def record(t: VirtualTrade, events: list[VirtualTradeEvent]) -> dict:
         "maxProfit": {"price": t.best_price, "percent": round(away(t.best_price), 2), "roiPercent": round(away(t.best_price) * t.leverage, 1), "usd": money(t.notional_usd * away(t.best_price) / 100)},
         "maxLoss": {"price": t.worst_price, "percent": round(away(t.worst_price), 2), "roiPercent": round(away(t.worst_price) * t.leverage, 1)},
         "score": t.plan["score"], "triggerFrame": t.plan["trigger_frame"], "trigger": t.plan["trigger"], "categories": t.plan["categories"], "confirmations": t.plan["confirmations"],
-        "evidence": t.plan["evidence"], "source": "FORWARD", "setup": slot(t.plan), "sizing": t.plan.get("sizing"),
+        "evidence": t.plan["evidence"], "source": "FORWARD", "setup": (t.plan.get("evidence") or {}).get("rule"), "sizing": t.plan.get("sizing"),
     }
 
 

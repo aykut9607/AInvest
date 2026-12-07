@@ -6,6 +6,7 @@ import type {
   MarketOverview,
   MarketPerformance,
   MarketPlan,
+  MarketSetup,
   MarketTrade,
   MarketTradeDetail,
   MarketViewItem,
@@ -36,12 +37,13 @@ const itemsOf = <T>(data: { items?: T[] } | null): T[] => (Array.isArray(data?.i
 export async function getMarketOverview(options: CallOptions = {}): Promise<MarketOverview> {
   const [account, view, trades, missed, performance] = await Promise.all([
     getData<MarketAccount>(`${MARKET}/account`, "Sanal kasa yüklenemedi.", options),
-    getData<{ items: MarketViewItem[] }>(`${MARKET}/view`, "Piyasa görüşü yüklenemedi.", options),
+    getData<{ items: MarketViewItem[]; setups?: MarketSetup[] }>(`${MARKET}/view`, "Piyasa görüşü yüklenemedi.", options),
     getData<{ items: MarketTrade[] }>(`${MARKET}/trades?limit=200`, "Sanal işlemler yüklenemedi.", options),
     getData<{ items: MarketMissed[] }>(`${MARKET}/missed`, "Kaçırılan işlemler yüklenemedi.", options),
     getData<MarketPerformance>(`${MARKET}/performance`, "İstatistik yüklenemedi.", options),
   ]);
-  return { account, view: itemsOf(view), trades: itemsOf(trades), missed: itemsOf(missed), performance };
+  const setups = Array.isArray(view?.setups) ? view.setups : [];
+  return { account, view: itemsOf(view), setups, trades: itemsOf(trades), missed: itemsOf(missed), performance };
 }
 
 export type TradeSource = "live" | "backtest";
@@ -65,5 +67,5 @@ export async function getMarketPlan(options: CallOptions = {}): Promise<MarketPl
     "Kişisel plan yüklenemedi.",
     options
   );
-  return data ? { iqScore: data.iqScore, items: data.items ?? [] } : null;
+  return data ? { iqScore: data.iqScore, maxRiskPercent: data.maxRiskPercent, setups: data.setups ?? [], items: data.items ?? [] } : null;
 }
