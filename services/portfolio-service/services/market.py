@@ -133,6 +133,19 @@ def open_missed(db: Session, asset: str) -> list[VirtualMissedTrade]:
     return list(db.scalars(select(VirtualMissedTrade).where(VirtualMissedTrade.asset == asset, VirtualMissedTrade.closed_at.is_(None), VirtualMissedTrade.account_id == ACCOUNT)))
 
 
+def missed_sizing(a: VirtualAccount, plan: dict) -> dict:
+    """The money a missed trade would have put to work: the same sizing open_trade gives a real one, from the account's realised balance
+    when the note is made. Kept with the note (plan["sizing"]) so that, once the engine runs around the clock, the missed trades can be
+    counted into the account without guessing what they would have risked (Aykut, 8 Dec 2026)."""
+    ev = plan.get("evidence") or {}
+    s = planning.size(a.iq_score, plan["stop_percent"], plan["kind"], ev.get("risk_percent"), ev.get("size", 1.0), ev.get("share", 1.0))
+    before = a.balance
+    return {"iq": a.iq_score, "balance": round(before, 2), "maxRiskPercent": planning.iq_risk_cap(a.iq_score),
+            "maxRiskUsd": round(before * planning.iq_risk_cap(a.iq_score) / 100, 2), "riskPercent": round(s.risk_percent, 4),
+            "riskUsd": round(before * s.risk_percent / 100, 2), "leverage": s.leverage, "marginUsd": round(before * s.margin_percent / 100, 2),
+            "notionalUsd": round(before * s.notional_percent / 100, 2)}
+
+
 def note_missed(db: Session, plan: Plan, candles: list[Candle], reason: str = "ENGINE_OFF") -> VirtualMissedTrade | None:
     """Same rule as a real one: not while a trade (real or noted) of that asset, direction and slot is open at that moment."""
     at = datetime.fromtimestamp(plan.time, timezone.utc)
@@ -145,15 +158,21 @@ def note_missed(db: Session, plan: Plan, candles: list[Candle], reason: str = "E
                                                         VirtualMissedTrade.account_id == ACCOUNT))
     if any(slot(m.plan) == slot(plan) for m in later):
         return None          # this stretch was already looked at
-    account(db)          # the row the note points to
+    a = account(db)          # the row the note points to, and the balance the trade would have been sized from
     m = VirtualMissedTrade(id=str(uuid.uuid4()), account_id=ACCOUNT, asset=plan.asset, direction=plan.direction, kind=plan.kind, at=at, noted_at=datetime.now(timezone.utc), reason=reason, entry=plan.entry, stop=plan.stop,
-                           plan=plan.as_dict(), state={"stopNow": plan.stop, "unitsLeft": 100.0, "best": plan.entry, "worst": plan.entry, "netPercent": -FEE_SIDE, "last": plan.entry, "fills": []}, followed_until=at)
+                           plan=plan.as_dict() | {"sizing": missed_sizing(a, plan.as_dict())}, state={"stopNow": plan.stop, "unitsLeft": 100.0, "best": plan.entry, "worst": plan.entry, "netPercent": -FEE_SIDE, "last": plan.entry, "fills": []}, followed_until=at)
     db.add(m)
     db.flush()
     return m
 
 
 def follow_missed(db: Session, asset: str, candles: list[Candle], until: datetime | None = None) -> None:
+    # notes made before 8 Dec 2026 carry no money yet: sized once from the account as it is now
+    unsized = [m for m in db.scalars(select(VirtualMissedTrade).where(VirtualMissedTrade.asset == asset, VirtualMissedTrade.account_id == ACCOUNT)) if "sizing" not in m.plan]
+    if unsized:
+        a = account(db)
+        for m in unsized:
+            m.plan = m.plan | {"sizing": missed_sizing(a, m.plan)}
     for m in open_missed(db, asset):
         s, start = dict(m.state), utc(m.followed_until)
         p = Position(1 if m.direction == "LONG" else -1, m.entry, m.stop, m.plan["steps"], s["stopNow"], s["unitsLeft"], s["best"], s["worst"], s["netPercent"])
@@ -173,13 +192,17 @@ def follow_missed(db: Session, asset: str, candles: list[Candle], until: datetim
 
 def missed_out(m: VirtualMissedTrade) -> dict:
     side = 1 if m.direction == "LONG" else -1
-    s, lev = m.state, m.plan["leverage"]
+    s, lev, sizing = m.state, m.plan["leverage"], m.plan.get("sizing")
     away = lambda price: 100 * side * (price - m.entry) / m.entry
+    # in USD, fees included, the way a real trade's pnl is kept (net % of the position x the position)
+    pnl = round(sizing["notionalUsd"] * s["netPercent"] / 100, 2) if sizing else None
     return {"id": m.id, "setup": (m.plan.get("evidence") or {}).get("rule"), "direction": m.direction, "kind": m.kind, "status": "MISSED", "reason": m.reason, "at": utc(m.at).isoformat(), "atTsi": tsi(m.at), "notedAtTsi": tsi(m.noted_at), "entry": m.entry,
             "stop": m.stop, "stopPercent": m.plan["stop_percent"], "leverage": lev, "steps": m.plan["steps"], "fib": m.plan["fib"], "score": m.plan["score"], "triggerFrame": m.plan["trigger_frame"],
-            "trigger": m.plan["trigger"], "categories": m.plan["categories"], "confirmations": m.plan["confirmations"],
-            "wouldBe": {"status": "CLOSED" if m.closed_at else "OPEN", "closedAtTsi": tsi(m.closed_at), "exitReason": m.exit_reason, "resultR": m.result_r, "netPercent": round(s["netPercent"], 3),
-                        "roiPercent": round(s["netPercent"] * lev, 1), "unitsLeft": s["unitsLeft"], "fills": s["fills"], "maxProfitPercent": round(away(s["best"]), 2), "maxProfitRoi": round(away(s["best"]) * lev, 1)}}
+            "trigger": m.plan["trigger"], "categories": m.plan["categories"], "confirmations": m.plan["confirmations"], "evidence": m.plan.get("evidence"), "sizing": sizing,
+            "wouldBe": {"status": "CLOSED" if m.closed_at else "OPEN", "closedAt": utc(m.closed_at).isoformat() if m.closed_at else None, "closedAtTsi": tsi(m.closed_at), "exitReason": m.exit_reason,
+                        "resultR": m.result_r, "netPercent": round(s["netPercent"], 3), "roiPercent": round(s["netPercent"] * lev, 1), "pnlUsd": pnl, "unitsLeft": s["unitsLeft"],
+                        "stopNow": s["stopNow"], "lastPrice": s["last"], "followedUntil": utc(m.followed_until).isoformat(), "fills": s["fills"],
+                        "maxProfitPercent": round(away(s["best"]), 2), "maxProfitRoi": round(away(s["best"]) * lev, 1), "maxLossPercent": round(away(s["worst"]), 2)}}
 
 
 def _position(db: Session, t: VirtualTrade) -> Position:

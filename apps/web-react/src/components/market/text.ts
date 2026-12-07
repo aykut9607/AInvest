@@ -30,15 +30,7 @@ export const DIRECTION: Record<string, string> = { LONG: "Uzun (long)", SHORT: "
 
 export const assetName = (code: string) => ASSET[code] ?? code;
 
-// the algorithm's setups (signals/live/algo.py)
-export const SETUP: Record<string, string> = {
-  v1: "v1 · 15m short",
-  H: "H · 1h short",
-  HL: "HL · 1h long",
-  "M2 golden": "M2 golden",
-  "M1 Pazartesi": "M1 Pazartesi",
-};
-export const setupName = (code: string | null | undefined) => (code ? (SETUP[code] ?? code) : "–");
+// The algorithm's setup codes (v1, H, M2, ...) are internal names of the research: the screens never show them.
 export const kindName = (code: string) => KIND[code as MarketKind] ?? code;
 
 // a profit zone or exit reason code as text ("HALF_AT_SCALP_TP", "TREND_5.618", "STOP", ...)
@@ -65,9 +57,11 @@ export function zone(kind: string): string {
   return kind.replace("TREND_", "Trend ").replace(".", ",");
 }
 
-// "Category|rule|variant" -> "rule (variant)"
+// "Category|rule|variant" -> "rule (variant)"; the research's source codes (M1, M2, ...) are left out:
+// "Kaynak|M1 Pazartesi aralığı|sapma" -> "Pazartesi aralığı (sapma)"
 export function rule(tag: string): string {
-  const [, name = "", variant = ""] = tag.split("|");
+  const [, raw = "", variant = ""] = tag.split("|");
+  const name = raw.replace(/^M\d+\s+/, "");
   return variant ? `${name} (${variant})` : name || tag;
 }
 
@@ -75,12 +69,12 @@ export const FRAMES = ["15m", "30m", "45m", "1h", "2h", "4h", "6h", "12h", "1d",
 
 export const TEXT = {
   description:
-    "Kural tabanlı 4.4 algoritmasının BTC'deki sanal işlemleri (Binance BTCUSDT perp): ne zaman, hangi kurulumla, kaç parayla açıldı, nerede kâr aldı ya da stop oldu, kasa ne oldu.",
+    "Kural tabanlı 4.4 algoritmasının BTC'deki sanal işlemleri (Binance BTCUSDT perp): ne zaman, kaç parayla açıldı, nerede kâr aldı ya da stop oldu, kasa ne oldu.",
   loading: "Piyasa verisi yükleniyor…",
   loadError: "Piyasa verisi yüklenemedi",
   refresh: "Yenile",
   noPlanTitle: "Henüz plan yok",
-  noPlanText: "Kurulumlardan birinin bütün koşulları sağlanınca motorun açtığı ilk sanal işlem burada görünecek.",
+  noPlanText: "Algoritmanın bütün koşulları sağlanınca motorun açtığı ilk sanal işlem burada görünecek.",
   noOpenText: "Şu an açık sanal işlem yok. Motor her 15 dakikada bir bakıyor.",
   noMissedTitle: "Kaçırılan işlem yok",
   noMissedText: "Motor kapalıyken uygun bir durum oluşursa açıldığında buraya yazılır.",

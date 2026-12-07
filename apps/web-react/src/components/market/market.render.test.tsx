@@ -24,6 +24,22 @@ const trade: MarketTradeDetail = {
 };
 
 describe("4.4 market view", () => {
+  it("names the rules without the research's source codes (M1, M2)", () => {
+    const group = { n: 2, won: 1, lost: 1, averageR: 0.4 };
+    const html = renderToString(
+      <StatsView
+        p={{
+          n: 2, won: 1, lost: 1, winRate: 0.5, averageR: 0.4, profitFactor: 1.8, longestLosingStreak: 1, byKind: {}, byExit: {},
+          byRule: { "Kaynak|M1 Pazartesi aralığı|sapma": group, "Kaynak|M2 golden + 0,786|iki kademe": group },
+        }}
+      />
+    );
+    expect(html).toContain("Pazartesi aralığı (sapma)");
+    expect(html).toContain("golden + 0,786 (iki kademe)");
+    expect(html).not.toContain("M1");
+    expect(html).not.toContain("M2");
+  });
+
   it("shows the empty state, not an error, when the engine has no trades yet", () => {
     const empty: MarketOverview = { account, view: [], setups: [], trades: [], missed: [], performance: null };
     const html = renderToString(
@@ -42,7 +58,7 @@ describe("4.4 market view", () => {
     expect(html).not.toContain("Örnek veri");
   });
 
-  it("shows the account, the IQ with its 1R ceiling, the setups and each trade with its money and levels", () => {
+  it("shows the account, the IQ with its 1R ceiling, the risk per trade (no setup names) and each trade with its money and levels", () => {
     const live = { ...account, iqScore: 50, maxRiskPercent: 2, maxRiskUsd: 20, equity: 1012.5, balance: 1005, openPnlUsd: 7.5, pnlUsd: 12.5, percent: 1.25, openTrades: 1 };
     const open: MarketTradeDetail = {
       ...trade, id: "t1", status: "PARTIAL", setup: "H", direction: "SHORT", closedAtTsi: null, balanceAfter: null, stopNow: 61897.91, unitsLeft: 70,
@@ -52,7 +68,10 @@ describe("4.4 market view", () => {
     };
     const data: MarketOverview = {
       account: live, view: [], trades: [open], missed: [], performance: null,
-      setups: [{ setup: "v1", text: "15m short", riskPercent: 1.52, riskUsd: 15.39, mostRiskPercent: 2, mostRiskUsd: 20.25 }],
+      setups: [
+        { setup: "v1", text: "15m short", riskPercent: 1.52, riskUsd: 15.39, mostRiskPercent: 2, mostRiskUsd: 20.25 },
+        { setup: "H", text: "1h short", riskPercent: 1.8, riskUsd: 18.23, mostRiskPercent: 2, mostRiskUsd: 20.25 },
+      ],
     };
     const html = renderToString(
       <>
@@ -65,8 +84,12 @@ describe("4.4 market view", () => {
     expect(html).toContain("+1,25 %");
     expect(html).toContain("tek işlemde en çok %2,00 = 20,00 $ (1R)");
     expect(html).toContain("Finansal IQ ve işlem başı risk (1R)");
-    expect(html).toContain("v1 · 15m short");
-    expect(html).toContain("H · 1h short");
+    expect(html).toContain("Bir işlemin riski (1R)");
+    expect(html).toContain("%1,52 – %1,80");
+    expect(html).toContain("15,39 $ – 18,23 $");
+    expect(html).toContain("Güçlü sinyalde en çok");
+    expect(html).toContain("20,25 $");
+    for (const internal of ["v1", "15m short", "1h short", "Kurulum", "M2", "M1"]) expect(html).not.toContain(internal);
     expect(html).toContain("15,20 $");
     expect(html).toContain("15,48 $");
     expect(html).toContain("387,04 $");
@@ -102,8 +125,8 @@ describe("4.4 market view", () => {
     const page = renderToString(<BacktestView backtest={algo} onOpen={() => {}} />);
     expect(page).toContain("(IQ 50)");
     expect(page).toContain("1.833 $ · +83,3 %");
-    expect(page).toContain("Kuruluma göre");
-    expect(page).toContain("H · 1h short");
+    expect(page).not.toContain("Kuruluma göre");
+    expect(page).not.toContain("setup H");
     expect(page).not.toContain("Rastgele giriş");
   });
 
