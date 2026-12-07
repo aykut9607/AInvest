@@ -97,6 +97,7 @@ class VirtualMissedTrade(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     noted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     reason: Mapped[str] = mapped_column(String(16))          # ENGINE_OFF
+    account_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("virtual_accounts.id"), nullable=True)          # None: before 0006
     entry: Mapped[float] = mapped_column(Float)
     stop: Mapped[float] = mapped_column(Float)
     plan: Mapped[dict] = mapped_column(JSON)

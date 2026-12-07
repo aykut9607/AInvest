@@ -48,7 +48,7 @@ def view(caller: Caller, db: Db):
 @router.get("/market/trades", response_model=Envelope[dict])
 def trades(caller: Caller, db: Db, asset: str | None = None, status: str | None = None, limit: int = 100):
     """The ledger, newest first. status = OPEN (also partly closed) or CLOSED."""
-    query = select(VirtualTrade).order_by(VirtualTrade.opened_at.desc()).limit(max(1, min(500, limit)))
+    query = select(VirtualTrade).where(VirtualTrade.account_id == market.ACCOUNT).order_by(VirtualTrade.opened_at.desc()).limit(max(1, min(500, limit)))
     if asset:
         query = query.where(VirtualTrade.asset == next((k for k, v in NAMES.items() if v == asset), asset))
     if status in ("OPEN", "CLOSED"):
@@ -70,7 +70,7 @@ def trade(trade_id: str, caller: Caller, db: Db):
 @router.get("/market/missed", response_model=Envelope[dict])
 def missed(caller: Caller, db: Db, asset: str | None = None, limit: int = 100):
     """Conditions that were met while the engine was off: no trade, no money, only a note and what would have happened."""
-    query = select(VirtualMissedTrade).order_by(VirtualMissedTrade.at.desc()).limit(max(1, min(500, limit)))
+    query = select(VirtualMissedTrade).where(VirtualMissedTrade.account_id == market.ACCOUNT).order_by(VirtualMissedTrade.at.desc()).limit(max(1, min(500, limit)))
     if asset:
         query = query.where(VirtualMissedTrade.asset == next((k for k, v in NAMES.items() if v == asset), asset))
     return Envelope[dict].ok({"items": [{"asset": NAMES.get(m.asset, m.asset), **market.missed_out(m)} for m in db.scalars(query)], "disclaimer": DISCLAIMER}, "Missed trades loaded.")
@@ -83,7 +83,7 @@ def account(caller: Caller, db: Db):
 
 @router.get("/market/performance", response_model=Envelope[dict])
 def performance(caller: Caller, db: Db):
-    return Envelope[dict].ok({"source": "FORWARD", "account": market.account_out(db), **market.performance(list(db.scalars(select(VirtualTrade))))}, "Performance loaded.")
+    return Envelope[dict].ok({"source": "FORWARD", "account": market.account_out(db), **market.performance(list(db.scalars(select(VirtualTrade).where(VirtualTrade.account_id == market.ACCOUNT))))}, "Performance loaded.")
 
 
 @router.get("/market/backtest", response_model=Envelope[dict])

@@ -15,7 +15,7 @@ from signals.live.plan import Plan
 
 BAR = timedelta(minutes=15)
 TSI = timezone(timedelta(hours=3), "TSİ")
-ACCOUNT = "demo"
+ACCOUNT = "algo-2026-12-07"          # a fresh 1000 USD ledger for the 5 Dec algorithm (Aykut, 7 Dec 2026); the older "demo" rows stay, unread
 ACCOUNT_IQ, ACCOUNT_START = 50, 1000.0          # an average user with 1000 USD
 
 
@@ -43,7 +43,7 @@ def account(db: Session) -> VirtualAccount:
 
 
 def open_trades(db: Session, asset: str | None = None) -> list[VirtualTrade]:
-    query = select(VirtualTrade).where(VirtualTrade.closed_at.is_(None))
+    query = select(VirtualTrade).where(VirtualTrade.closed_at.is_(None), VirtualTrade.account_id == ACCOUNT)
     return list(db.scalars(query.where(VirtualTrade.asset == asset) if asset else query))
 
 
@@ -51,18 +51,28 @@ def events_of(db: Session, trade_id: str) -> list[VirtualTradeEvent]:
     return list(db.scalars(select(VirtualTradeEvent).where(VirtualTradeEvent.trade_id == trade_id).order_by(VirtualTradeEvent.seq)))
 
 
+def slot(plan: dict | Plan) -> str | None:
+    """The setup a plan belongs to (v1, H, ...; None for plans before v1). Each setup is its own slot: one open trade per asset,
+    direction and setup (Aykut, 30 Nov 2026: v1 and H as two slots)."""
+    evidence = (plan.get("evidence") if isinstance(plan, dict) else plan.evidence) or {}
+    return evidence.get("slot", evidence.get("rule"))          # M2 golden: one slot per leg (signals/live/algo.py)
+
+
 def open_trade(db: Session, plan: Plan) -> VirtualTrade | None:
-    """One open trade per asset and direction; a second signal in the same direction is the same idea."""
-    if any(t.direction == plan.direction for t in open_trades(db, plan.asset)):
+    """One open trade per asset, direction and slot; a second signal in the same slot is the same idea."""
+    if any(t.direction == plan.direction and slot(t.plan) == slot(plan) for t in open_trades(db, plan.asset)):
         return None
     a = account(db)
-    s = planning.size(a.iq_score, plan.stop_percent, plan.kind)
+    ev = plan.evidence or {}
+    s = planning.size(a.iq_score, plan.stop_percent, plan.kind, ev.get("risk_percent"), ev.get("size", 1.0), ev.get("share", 1.0))
     at = datetime.fromtimestamp(plan.time, timezone.utc)
     notional, before = a.balance * s.notional_percent / 100, a.balance
     fee = notional * FEE_SIDE / 100
     a.balance -= fee
+    sizing = {"iq": a.iq_score, "maxRiskPercent": planning.iq_risk_cap(a.iq_score), "maxRiskUsd": round(before * planning.iq_risk_cap(a.iq_score) / 100, 2),
+              "riskPercent": round(s.risk_percent, 4), "riskUsd": round(before * s.risk_percent / 100, 2)}          # 1R of this trade, in USD
     trade = VirtualTrade(id=str(uuid.uuid4()), asset=plan.asset, direction=plan.direction, kind=plan.kind, opened_at=at, entry=plan.entry, stop=plan.stop, target=plan.final_target,
-                         plan=plan.as_dict(), account_id=a.id, leverage=s.leverage, margin_usd=round(before * s.margin_percent / 100, 2), notional_usd=notional, balance_before=before,
+                         plan=plan.as_dict() | {"sizing": sizing}, account_id=a.id, leverage=s.leverage, margin_usd=round(before * s.margin_percent / 100, 2), notional_usd=notional, balance_before=before,
                          pnl_usd=-fee, net_percent=-FEE_SIDE, stop_now=plan.stop, units_left=100.0, best_price=plan.entry, worst_price=plan.entry, last_price=plan.entry, followed_until=at)
     db.add(trade)
     db.flush()
@@ -86,7 +96,7 @@ def follow(db: Session, asset: str, candles: list[Candle]) -> list[tuple[Virtual
         for k, (t, p, seq) in enumerate(books):
             if p.closed or c.time < utc(t.followed_until):
                 continue
-            for f in p.candle(c.open, c.high, c.low, c.close):
+            for f in p.candle(c.open, c.high, c.low, c.close, end.timestamp()):
                 pnl = t.notional_usd * f.percent / 100
                 a.balance += pnl
                 t.pnl_usd += pnl
@@ -112,19 +122,23 @@ def last_scan(db: Session, asset: str) -> datetime | None:
 
 
 def open_missed(db: Session, asset: str) -> list[VirtualMissedTrade]:
-    return list(db.scalars(select(VirtualMissedTrade).where(VirtualMissedTrade.asset == asset, VirtualMissedTrade.closed_at.is_(None))))
+    return list(db.scalars(select(VirtualMissedTrade).where(VirtualMissedTrade.asset == asset, VirtualMissedTrade.closed_at.is_(None), VirtualMissedTrade.account_id == ACCOUNT)))
 
 
 def note_missed(db: Session, plan: Plan, candles: list[Candle], reason: str = "ENGINE_OFF") -> VirtualMissedTrade | None:
-    """Same rule as a real one: not while a trade (real or noted) of that asset and direction is open at that moment."""
+    """Same rule as a real one: not while a trade (real or noted) of that asset, direction and slot is open at that moment."""
     at = datetime.fromtimestamp(plan.time, timezone.utc)
     follow_missed(db, plan.asset, candles, at)
-    real = db.scalars(select(VirtualTrade).where(VirtualTrade.asset == plan.asset, VirtualTrade.direction == plan.direction, VirtualTrade.opened_at <= at))
-    if any(t.closed_at is None or utc(t.closed_at) > at for t in real) or any(m.direction == plan.direction for m in open_missed(db, plan.asset)):
+    real = db.scalars(select(VirtualTrade).where(VirtualTrade.asset == plan.asset, VirtualTrade.direction == plan.direction, VirtualTrade.opened_at <= at, VirtualTrade.account_id == ACCOUNT))
+    real = [t for t in real if slot(t.plan) == slot(plan)]
+    if any(t.closed_at is None or utc(t.closed_at) > at for t in real) or any(m.direction == plan.direction and slot(m.plan) == slot(plan) for m in open_missed(db, plan.asset)):
         return None
-    if db.scalars(select(VirtualMissedTrade.id).where(VirtualMissedTrade.asset == plan.asset, VirtualMissedTrade.direction == plan.direction, VirtualMissedTrade.at >= at)).first():
+    later = db.scalars(select(VirtualMissedTrade).where(VirtualMissedTrade.asset == plan.asset, VirtualMissedTrade.direction == plan.direction, VirtualMissedTrade.at >= at,
+                                                        VirtualMissedTrade.account_id == ACCOUNT))
+    if any(slot(m.plan) == slot(plan) for m in later):
         return None          # this stretch was already looked at
-    m = VirtualMissedTrade(id=str(uuid.uuid4()), asset=plan.asset, direction=plan.direction, kind=plan.kind, at=at, noted_at=datetime.now(timezone.utc), reason=reason, entry=plan.entry, stop=plan.stop,
+    account(db)          # the row the note points to
+    m = VirtualMissedTrade(id=str(uuid.uuid4()), account_id=ACCOUNT, asset=plan.asset, direction=plan.direction, kind=plan.kind, at=at, noted_at=datetime.now(timezone.utc), reason=reason, entry=plan.entry, stop=plan.stop,
                            plan=plan.as_dict(), state={"stopNow": plan.stop, "unitsLeft": 100.0, "best": plan.entry, "worst": plan.entry, "netPercent": -FEE_SIDE, "last": plan.entry, "fills": []}, followed_until=at)
     db.add(m)
     db.flush()
@@ -140,7 +154,7 @@ def follow_missed(db: Session, asset: str, candles: list[Candle], until: datetim
             end = c.time + BAR
             if c.time < start or (until and end > until):
                 continue
-            fills += [{"zone": f.kind, "price": f.price, "units": f.units, "atTsi": tsi(end)} for f in p.candle(c.open, c.high, c.low, c.close)]
+            fills += [{"zone": f.kind, "price": f.price, "units": f.units, "atTsi": tsi(end)} for f in p.candle(c.open, c.high, c.low, c.close, end.timestamp())]
             m.followed_until, s["last"] = end, c.close
             if p.closed:
                 m.closed_at, m.exit_reason, m.result_r = end, p.exit_reason, round(p.result_r, 3)
@@ -174,9 +188,9 @@ def record(t: VirtualTrade, events: list[VirtualTradeEvent]) -> dict:
     away = lambda price: 100 * side * (price - t.entry) / t.entry
     ended = utc(t.closed_at) if t.closed_at else utc(t.followed_until)
     floating = t.notional_usd * t.units_left / 100 * away(t.last_price) / 100 if t.closed_at is None else 0.0
-    taken = [e for e in events if e.kind not in ("OPEN", "STOP", "ENTRY_STOP")]
+    taken = [e for e in events if e.kind not in ("OPEN", "STOP", "ENTRY_STOP", "PROFIT_STOP")]
     last = events[-1] if events else None
-    stopped = last if last and last.kind in ("STOP", "ENTRY_STOP") else None
+    stopped = last if last and last.kind in ("STOP", "ENTRY_STOP", "PROFIT_STOP") else None
     money = lambda v: round(v, 2)
     return {
         "id": t.id, "direction": t.direction, "kind": t.kind, "status": "CLOSED" if t.closed_at else ("PARTIAL" if taken else "OPEN"),
@@ -193,7 +207,7 @@ def record(t: VirtualTrade, events: list[VirtualTradeEvent]) -> dict:
         "maxProfit": {"price": t.best_price, "percent": round(away(t.best_price), 2), "roiPercent": round(away(t.best_price) * t.leverage, 1), "usd": money(t.notional_usd * away(t.best_price) / 100)},
         "maxLoss": {"price": t.worst_price, "percent": round(away(t.worst_price), 2), "roiPercent": round(away(t.worst_price) * t.leverage, 1)},
         "score": t.plan["score"], "triggerFrame": t.plan["trigger_frame"], "trigger": t.plan["trigger"], "categories": t.plan["categories"], "confirmations": t.plan["confirmations"],
-        "evidence": t.plan["evidence"], "source": "FORWARD",
+        "evidence": t.plan["evidence"], "source": "FORWARD", "setup": slot(t.plan), "sizing": t.plan.get("sizing"),
     }
 
 
@@ -202,12 +216,13 @@ def account_out(db: Session) -> dict:
     a = db.get(VirtualAccount, ACCOUNT)
     start, balance, iq = (a.start_balance, a.balance, a.iq_score) if a else (ACCOUNT_START, ACCOUNT_START, ACCOUNT_IQ)
     opened = open_trades(db)
-    closed = list(db.scalars(select(VirtualTrade).where(VirtualTrade.closed_at.is_not(None))))
+    closed = list(db.scalars(select(VirtualTrade).where(VirtualTrade.closed_at.is_not(None), VirtualTrade.account_id == ACCOUNT)))
     floating = sum(record(t, [])["openPnlUsd"] for t in opened)
-    return {"iqScore": iq, "startBalance": start, "balance": round(balance, 2), "openPnlUsd": round(floating, 2), "equity": round(balance + floating, 2),
+    return {"account": ACCOUNT, "iqScore": iq, "maxRiskPercent": planning.iq_risk_cap(iq), "maxRiskUsd": round(balance * planning.iq_risk_cap(iq) / 100, 2),
+            "pnlUsd": round(balance + floating - start, 2), "startBalance": start, "balance": round(balance, 2), "openPnlUsd": round(floating, 2), "equity": round(balance + floating, 2),
             "percent": round(100 * ((balance + floating) / start - 1), 2), "openTrades": len(opened), "marginInUse": round(sum(t.margin_usd * t.units_left / 100 for t in opened), 2),
             "won": sum(t.pnl_usd > 0 for t in closed), "lost": sum(t.pnl_usd <= 0 for t in closed), "closedTrades": len(closed),
-            "missed": len(list(db.scalars(select(VirtualMissedTrade.id))))}
+            "missed": len(list(db.scalars(select(VirtualMissedTrade.id).where(VirtualMissedTrade.account_id == ACCOUNT))))}
 
 
 def performance(trades: list[VirtualTrade]) -> dict:

@@ -26,8 +26,8 @@ def _at(seconds: int) -> str | None:
 
 def record(r: dict, n: int, names: list[str], asset_names: dict[str, str]) -> dict:
     """One rehearsed trade with the field names of market.record."""
-    taken = [f for f in r["fills"] if f["zone"] not in ("STOP", "ENTRY_STOP")]
-    stopped = next((f for f in r["fills"] if f["zone"] in ("STOP", "ENTRY_STOP")), None)
+    taken = [f for f in r["fills"] if f["zone"] not in ("STOP", "ENTRY_STOP", "PROFIT_STOP")]
+    stopped = next((f for f in r["fills"] if f["zone"] in ("STOP", "ENTRY_STOP", "PROFIT_STOP")), None)
     end = r["fills"][-1]["time"] if r["fills"] else r["time"]
     fill = lambda f: {"zone": f["zone"], "price": f["price"], "units": f["units"], "atTsi": _at(f["time"]), "pnlUsd": f["pnlUsd"]}
     return {"id": f"year-{n}", "asset": asset_names.get(r["asset"], r["asset"]), "direction": r["direction"], "kind": r["kind"], "status": r["status"], "openedAtTsi": _at(r["time"]),

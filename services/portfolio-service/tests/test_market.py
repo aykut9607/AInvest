@@ -332,3 +332,54 @@ def test_trades_account_and_performance_need_the_gateway(web, db):
     market.note_missed(db, plan(1), [])
     assert web.get("/api/portfolio/market/missed?asset=BTC", headers=ME).json()["data"]["items"][0]["reason"] == "ENGINE_OFF"
     assert web.get("/api/portfolio/market/view").status_code == web.get("/api/portfolio/market/account").status_code == 401
+
+
+def test_algo_risk_cap_holds_for_a_whole_trade_split_in_halves():
+    # M2 golden opens a trade as two halves (share 0.5); doubled by a divergence each half is factor 1.0. The cap is for the whole trade:
+    # the two halves together may lose at most ALGO_RISK_CAP % of the account at the reference stop distance.
+    risk_ref = 2.0
+    half = planning.size(100, 1.5, "SCALP_SWING", risk_ref, factor=1.0, share=0.5)
+    whole = 2 * half.notional_percent * risk_ref / 100
+    assert whole <= planning.ALGO_RISK_CAP + 1e-9
+    assert whole == pytest.approx(min(2 * planning.ALGO_RISK, planning.ALGO_RISK_CAP))
+    single = planning.size(100, 1.5, "SCALP_SWING", risk_ref, factor=1.0)
+    assert single.notional_percent * risk_ref / 100 == pytest.approx(planning.ALGO_RISK)
+
+
+def test_iq_sets_the_most_one_trade_may_risk():
+    # Aykut, 30 Nov 2026: 1 % at IQ 0 ... 3 % at IQ 100; the algorithm was tuned at IQ 100, a lower IQ scales every setup down alike
+    assert [planning.iq_risk_cap(q) for q in (0, 50, 100, 140)] == [1.0, 2.0, 3.0, 3.0]
+    risk_ref = 2.0
+    for q in (0, 50, 100):
+        biggest = planning.size(q, 1.5, "SCALP_SWING", risk_ref, factor=10.0)
+        normal = planning.size(q, 1.5, "SCALP_SWING", risk_ref, factor=1.0)
+        assert biggest.risk_percent == pytest.approx(planning.iq_risk_cap(q), abs=1e-3)
+        assert normal.risk_percent == pytest.approx(planning.ALGO_RISK * planning.iq_risk_cap(q) / planning.ALGO_RISK_CAP, abs=1e-3)
+
+
+def test_fresh_account_keeps_older_ledgers_out(db):
+    from db.models import VirtualAccount, VirtualMissedTrade
+    db.add(VirtualAccount(id="demo", iq_score=50, start_balance=1000.0, balance=1016.12))
+    db.flush()
+    p = plan(1)
+    old = market.note_missed(db, p, [])
+    old.account_id = "demo"
+    db.flush()
+    assert market.open_missed(db, p.asset) == []
+    a = market.account_out(db)
+    assert (a["account"], a["startBalance"], a["equity"], a["pnlUsd"], a["missed"], a["maxRiskPercent"]) == (market.ACCOUNT, 1000.0, 1000.0, 0.0, 0, 2.0)
+    t = market.open_trade(db, p)
+    s = t.plan["sizing"]
+    assert s["iq"] == 50 and s["maxRiskUsd"] == 20.0 and 0 < s["riskUsd"] <= 20.0
+    assert market.record(t, market.events_of(db, t.id))["sizing"] == s
+
+
+def test_ledger_page_shows_the_account_and_each_trade(db):
+    from signals.live import ledger_page
+    t = market.open_trade(db, plan())
+    market.follow(db, "BTCUSDT", [candle(0, 101, 99, 100.5), candle(1, 104.5, 100, 104.2)])          # stopped
+    assert t.closed_at is not None
+    market.open_trade(db, plan(1))
+    page = ledger_page.build(db)
+    for text in ("Kasa şu an", "Toplam kâr / zarar", "Finansal IQ: 50", "%2,00", "STOP oldu", "AÇIK", market.tsi(T0)):
+        assert text in page, text

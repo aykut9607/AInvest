@@ -21,7 +21,7 @@ KIND = {"SCALP": "scalp", "SCALP_SWING": "scalp (swing ihtimalli)", "SWING": "sw
 def zone(kind: str) -> str:
     if kind.startswith("HALF"):
         return "yarı kâr" + (f" ({kind[8:].replace('_', ' ')})" if kind.startswith("HALF_AT_") else " (+%50)")
-    return {"STOP": "stop", "ENTRY_STOP": "girişteki stop", "MARKET_SELL": "market sell"}.get(kind, kind.replace("_", " "))
+    return {"STOP": "stop", "ENTRY_STOP": "girişteki stop", "PROFIT_STOP": "kârdaki stop", "MARKET_SELL": "market sell"}.get(kind, kind.replace("_", " "))
 
 
 def num(v: float, digits: int = 2) -> str:
