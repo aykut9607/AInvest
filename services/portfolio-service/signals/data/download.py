@@ -183,7 +183,16 @@ def download_binance(today: date, report: Report, symbol: str = "BTCUSDT") -> No
     for interval in BINANCE_SYMBOLS[symbol]:
         rows: list[dict] = []
         for month in binance_months(BINANCE_FIRST_MONTH, today):
-            rows += _binance_archive(symbol, "monthly", interval, month.strftime("%Y-%m"), zips_dir, report)
+            got = _binance_archive(symbol, "monthly", interval, month.strftime("%Y-%m"), zips_dir, report)
+            if not got and (today - month).days < 62:
+                # the last month's archive appears a few days into the next month: use that month's daily archives meanwhile
+                day = month
+                while day.month == month.month and day < today:
+                    got += _binance_archive(symbol, "daily", interval, day.isoformat(), zips_dir, report)
+                    day += timedelta(days=1)
+                if got:
+                    report.missing.remove(f"{BINANCE_BASE}/monthly/klines/{symbol}/{interval}/{symbol}-{interval}-{month.strftime('%Y-%m')}.zip")
+            rows += got
         for day in binance_days_of_current_month(today):
             rows += _binance_archive(symbol, "daily", interval, day.isoformat(), zips_dir, report)
         rows = dedupe_sorted(rows)
