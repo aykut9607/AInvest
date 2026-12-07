@@ -61,7 +61,8 @@ _PROFILE_INTENTS = {"PROFILE_SUMMARY", "INCOME_EXPENSE", "DEBT", "INVESTMENT", "
 # keyword fallback of the router (and the deterministic answer of both modes); order = priority
 _KEYWORDS: list[tuple[str, re.Pattern]] = [(intent, re.compile(pattern)) for intent, pattern in [
     ("MARKET_PRICE", r"\b(btc|bitcoin|ethereum|eth|kripto|coin)\b|fiyat|\bkur(u|lar\w*)?\b|borsa|endeks|\bons\b"
-                     r"|(dolar|euro|altın|gram)\w*\s+(kaç|ne kadar|ne oldu)"),
+                     # "altın ne kadar?" is a price, "altına ne kadar ayrıldı?" is the user's own allocation
+                     r"|(dolar|euro|altın|gram)\w*\s+(kaç|ne kadar|ne oldu)(?!\s+(ayrıl|yatır|koy|pay|para))"),
     ("PORTFOLIO", r"portföy|dağılım|sepet|nereye yatır|ne(ye)?\s+yatırım\s+yap|yatırım\s+öneri|ne\s+almalı"),
     ("DEBT", r"borç|borc|taksit|kredi"),
     ("INVESTMENT", r"yatırımı[mn]|yatırımlarım|yatırım\w*\s+(ne kadar|kaç|tutar)"),
@@ -230,7 +231,8 @@ def deterministic_answer(question: str, data: UserData) -> tuple[str, list[str]]
     if not supported:
         return (MARKET_REPLY if "MARKET_PRICE" in intents else OTHER_REPLY), intents
     gathered = _gather_all(supported, data, question)
-    parts = [line.lstrip("- ") for line in gathered.lines if not line.endswith(":")]
+    # a line may be whole sentences (the portfolio reasons): its own full stop would double the one added below
+    parts = [line.lstrip("- ").rstrip(".") for line in gathered.lines if not line.endswith(":")]
     parts += [f"Bu bilgi yok: {m.lower()}" for m in gathered.missing]
     text = "İstediğin bilgiler: " + "; ".join(parts) + "."
     if "MARKET_PRICE" in intents:

@@ -20,10 +20,14 @@ from services.checked import Generated, generate_checked
 from services.prompts import PORTFOLIO_SYSTEM_PROMPT, data_block
 
 ASSETS_TR = {
-    "GOLD": "Altın", "SILVER": "Gümüş", "TRY_DEPOSIT": "TL mevduat", "TRY_BOND": "TL tahvil", "BOND": "Tahvil",
-    "SPX": "S&P 500 endeksi", "NDQ": "Nasdaq endeksi", "BIST": "BIST 100 endeksi", "BIST100": "BIST 100 endeksi",
-    "EUR": "Euro", "USD": "Dolar", "NVDA": "Nvidia hissesi", "BTC": "Bitcoin", "ETH": "Ethereum", "OIL": "Petrol",
-    "AI_STOCKS": "yapay zekâ şirketleri hisseleri",
+    "GOLD": "Altın", "SILVER": "Gümüş", "TRY_DEPOSIT": "TL mevduat", "TRY_BOND": "TL borçlanma ve faiz fonları",
+    "BOND": "Tahvil", "SPX": "S&P 500 endeksi", "NDQ": "Nasdaq endeksi", "BIST": "BIST 100 endeksi",
+    "BIST100": "BIST 100 endeksi", "EUR": "Euro", "USD": "Dolar", "NVDA": "Nvidia hissesi", "BTC": "Bitcoin",
+    "ETH": "Ethereum", "OIL": "Petrol", "AI_STOCKS": "yapay zekâ şirketleri hisseleri",
+    # the institutions' published baskets (Portfolio Service, services/baskets.py ASSET_LABELS)
+    "TRY_EQUITY": "TL hisse", "FOREIGN_EQUITY": "Yabancı hisse", "CONSERVATIVE_FUND": "Temkinli değişken fon",
+    "EUROBOND": "Eurobond", "EQUITY": "Hisse", "CASH_REPO": "Nakit ve ters repo",
+    "OTHER_FUNDS": "Diğer fon payları",
 }
 OPTION_TR = {
     "INSTITUTION": "kurum tarzı portföy",
@@ -31,17 +35,30 @@ OPTION_TR = {
     "STANDARD": "standart dengeli sepet",
     "AINVEST": "AInvest önerisi (geçmiş verilerle test edilmiş kural tabanlı öneri)",
 }
-STYLE_TR = {"ZIRAAT": "koruyucu (Ziraat tarzı)", "ISBANK": "dengeli (İş Bankası tarzı)",
-            "YAPIKREDI": "agresif (Yapı Kredi tarzı)"}
+# the institutions are not "protective / balanced / aggressive" (25 Nov: their published data does not support it);
+# each one publishes one kind of basket for every risk level
+STYLE_TR = {"ZIRAAT": "Ziraat Portföy'ün aktif yönetilen değişken fonu",
+            "ISBANK": "İş Portföy'ün çok varlıklı fon sepeti",
+            "YAPIKREDI": "Yapı Kredi'nin mevduat temelli paketi"}
 
 # asset codes come from our own service, but they still end up in a prompt: anything that is not a plain code is
 # replaced instead of passed through
 _CODE = re.compile(r"^[A-Z0-9_]{1,24}$")
 _REPLACED = re.compile(r"^EXCLUDED_ASSET_REPLACED:([A-Z0-9_]{1,24})->([A-Z0-9_]{1,24})$")
+_FOCUS = re.compile(r"^FOCUS:([A-Z0-9_]{1,24})$")
+_PUBLISHED = re.compile(r"^PUBLISHED_ALLOCATION:[A-Z0-9_]{1,24}:[0-9-]{1,10}$")
+# the reason codes of the Portfolio Service (services/allocation.py); no numbers in them, the data lines carry those
 _REASONS = {
     "IQ_TILT_TO_SAFE_ASSETS": "Finansal IQ'na göre dağılım daha güvenli varlıklara kaydırıldı.",
     "RESERVE_FIRST": "Acil durum fonun yeterli olmadığı için yatırılabilir tutar sınırlandı; önce fonu tamamlaman öngörüldü.",
     "RISK_CAPPED_BY_IQ": "Seçebileceğin risk seviyesi Finansal IQ'nla sınırlandı.",
+    "NO_MONTHLY_SURPLUS": "Her ay artan paran olmadığı için aylık yatırım tutarı sıfır.",
+    "DEBT_FIRST": "Toplam borcun nakdinden ve yatırımlarından fazla; yatırımla birlikte borcu azaltmayı da düşünmelisin.",
+    "CEILING_RESERVE": "Acil durum fonun yetersiz olduğu için seçebileceğin risk en düşük seviyeyle sınırlandı.",
+    "CEILING_NO_SURPLUS": "Her ay artan paran olmadığı için seçebileceğin risk en düşük seviyeyle sınırlandı.",
+    "CEILING_DEBT": "Borç yükün yüksek olduğu için seçebileceğin risk en çok orta seviyede tutuldu.",
+    "CEILING_IMPATIENCE": "Sabırsızlık düzeyin yüksek olduğu için seçebileceğin risk bir seviye düşürüldü.",
+    "RISK_CEILING_REACHED": "Seçtiğin riskli varlıklar risk seviyenin izin verdiği payı aşacağı için riskli kısım bu sınırda tutuldu.",
 }
 
 
@@ -55,6 +72,11 @@ def reason_sentence(code: str) -> str | None:
     replaced = _REPLACED.match(code)
     if replaced:
         return f"İstemediğin {asset_name(replaced[1])} yerine {asset_name(replaced[2])} kondu."
+    focus = _FOCUS.match(code)
+    if focus:
+        return f"Seçtiğin {asset_name(focus[1])} dağılımda en büyük payı aldı."
+    if _PUBLISHED.match(code):
+        return "Dağılım, kurumun bu risk seviyesi için yayımladığı dağılımın aynısı."
     return _REASONS.get(code)  # unknown codes are dropped, never shown raw
 
 
@@ -92,8 +114,19 @@ def _template(p: PortfolioProposal) -> str:
     return text + (" " + " ".join(reasons) if reasons else "")
 
 
+def _stale_text(p: PortfolioProposal, latest: dict | None) -> str:
+    since = (f"Finansal IQ'n o tarihten sonra {latest['score']} olarak yeniden hesaplandı" if latest
+             else "Finansal IQ'n o tarihten sonra yeniden hesaplandı")
+    return (f"Bu öneri {date_tr(parse_time(p.based_on.iq_calculated_at))} tarihli {p.based_on.iq_score} skoruna "
+            f"dayanıyor; {since}. Güncel bir öneri oluşturmadan bu dağılımı kullanma.")
+
+
 def _stale_since(p: PortfolioProposal, latest: dict | None) -> str | None:
     """Text for a proposal that was computed from an older IQ than the latest one, else None."""
+    if p.stale is not None:
+        # the Portfolio Service compared the IQ's resultVersion, which changes on every recalculation; the IQ's
+        # createdAt does not (a recalculation updates the same row), so the dates below can miss a newer result
+        return _stale_text(p, latest) if p.stale else None
     if not latest:
         return None
     newer = parse_time(latest["createdAt"]) > parse_time(p.based_on.iq_calculated_at)
@@ -101,9 +134,7 @@ def _stale_since(p: PortfolioProposal, latest: dict | None) -> str | None:
     same_rules = scoring_version_of(latest.get("factorBreakdown")) == p.based_on.scoring_version
     if not newer and int(latest["score"]) == p.based_on.iq_score and same_rules:
         return None
-    return (f"Bu öneri {date_tr(parse_time(p.based_on.iq_calculated_at))} tarihli {p.based_on.iq_score} skoruna "
-            f"dayanıyor; Finansal IQ'n o tarihten sonra {latest['score']} olarak yeniden hesaplandı. Güncel bir öneri "
-            f"oluşturmadan bu dağılımı kullanma.")
+    return _stale_text(p, latest)
 
 
 def explain_portfolio(data: UserData, llm: ChatModel | None) -> PortfolioExplanationResponse:

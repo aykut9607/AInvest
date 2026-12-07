@@ -66,8 +66,9 @@ SCENARIOS = [
     ("demo.extremedebt@ainvest.local", "net debt over 100,000,000 (v2 EXTREME_DEBT -> 0; v3 SOLVENCY_CAP -> 0)",
      [profile(40000, 16000, 4000, 120000000, 96000, 10000000, 1)],
      {"v2": [(0, "EXTREME_DEBT")], "v3": [(0, "SOLVENCY_CAP")]}),
-    ("demo.iq50@ainvest.local", "IQ 50 (v3, MEDIUM): the 4.4 live account's IQ; 4 months reserve (invests: MEDIUM ceiling), 21% installment, 5% savings, debt of 7 months' income",
-     [profile(42000, 31000, 9000, 300000, 126000, 15000, 3)],
+    # the installment (12,000) covers the 3.5 % monthly interest of the debt (10,500), so the debt ends in about 5 years
+    ("demo.iq50@ainvest.local", "IQ 50 (v3, MEDIUM): the 4.4 live account's IQ; 3.8 months of expenses in reserve (invests: MEDIUM ceiling), 29% installment, 5% savings, debt of 7 months' income paid off in ~5 years",
+     [profile(42000, 28000, 12000, 300000, 99000, 15000, 3)],
      {"v3": [(50, None)]}),
     ("demo.trend@ainvest.local", "Trend: 4 calculations, finances improve step by step (for /history)",
      [profile(30000, 25000, 7000, 90000, 3000, 10000, 5),

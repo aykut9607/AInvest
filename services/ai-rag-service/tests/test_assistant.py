@@ -31,6 +31,11 @@ def test_keyword_intents(question, intent):
     assert intent in keyword_intents(question)
 
 
+def test_a_question_about_the_own_gold_allocation_is_not_a_price_question():
+    assert keyword_intents("Önerilen portföyde altına ne kadar ayrıldı?") == ["PORTFOLIO"]
+    assert "MARKET_PRICE" in keyword_intents("Altın ne kadar oldu?")
+
+
 def test_faq_retrieval_finds_the_right_entry():
     assert search("Finansal IQ nedir?")[0].id == "what-is-iq"
     assert search("verilerim nereye gidiyor")[0].id == "privacy"

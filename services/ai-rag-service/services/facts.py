@@ -25,6 +25,7 @@ from core.domain import (
     V3_INVESTMENT_LIQUID_SHARE,
     V3_MONTHLY_INTEREST,
     V3_NET_DEBT_YEARS,
+    V3_RESERVE_EXPENSE_FLOOR_TL,
     V3_RESERVE_MONTHS,
     V3_RESERVE_TARGET_MONTHS,
     V3_RUNWAY_YEARS,
@@ -63,8 +64,9 @@ class V3Measures:
     """The measures of scoring v3, in the order and with the names of IQ_V3_PROPOSAL.md 8.2."""
 
     liquid: Decimal             # L = cash + 0.5 * investments
-    expenses_eff: Decimal       # max(expenses, 0.10 * income)
-    outflow: Decimal            # expenses_eff + installment
+    expenses_eff: Decimal       # max(expenses, 0.10 * income), the savings rate only
+    reserve_expenses: Decimal   # max(expenses, 2000 TL), the reserve, its target and the runway
+    outflow: Decimal            # reserve_expenses + installment
     reserve_months: Decimal     # L / outflow
     excess_liquid: Decimal      # max(0, L - 6 * outflow)
     net_debt: Decimal           # max(0, debt - excess_liquid)
@@ -74,7 +76,7 @@ class V3Measures:
     installment_ratio: Decimal  # payment_eff / income
     savings_rate: Decimal       # (income - expenses_eff - payment_eff) / income
     liquid_net_worth: Decimal   # L - debt
-    runway_years: Decimal       # liquid_net_worth / (12 * expenses_eff), 0 when there is no net worth
+    runway_years: Decimal       # liquid_net_worth / (12 * reserve_expenses), 0 when there is no net worth
     runway_share: Decimal       # lambda: lifts the installment and savings shares
     solvency_cap: Decimal       # kappa: scales every factor down between 5 and 15 years of income in net debt
     # factor key -> share of its maximum, before the cap (what the warnings are decided on)
@@ -161,7 +163,8 @@ class Money:
         expenses, payment, debt = _dec(self.expenses), _dec(self.installment), _dec(self.total_debt)
         liquid = _dec(self.cash) + _dec(self.investment) * V3_INVESTMENT_LIQUID_SHARE
         expenses_eff = max(expenses, income * V3_EXPENSE_FLOOR_SHARE)
-        outflow = expenses_eff + payment
+        reserve_expenses = max(expenses, V3_RESERVE_EXPENSE_FLOOR_TL)
+        outflow = reserve_expenses + payment
         reserve_months = liquid / outflow
         excess_liquid = max(_ZERO, liquid - outflow * V3_RESERVE_TARGET_MONTHS)
         net_debt = max(_ZERO, debt - excess_liquid)
@@ -171,7 +174,7 @@ class Money:
         installment_ratio = payment_eff / income
         savings_rate = (income - expenses_eff - payment_eff) / income
         liquid_net_worth = liquid - debt
-        runway_years = liquid_net_worth / (expenses_eff * 12) if liquid_net_worth > 0 else _ZERO
+        runway_years = liquid_net_worth / (reserve_expenses * 12) if liquid_net_worth > 0 else _ZERO
         lam = interpolate(runway_years, V3_RUNWAY_YEARS)
         shares = {
             "CashReserveMonths": interpolate(reserve_months, V3_RESERVE_MONTHS),
@@ -181,7 +184,7 @@ class Money:
             "Impatience": interpolate(Decimal(self.impatience), V3_IMPATIENCE),
         }
         return V3Measures(
-            liquid=liquid, expenses_eff=expenses_eff, outflow=outflow, reserve_months=reserve_months,
+            liquid=liquid, expenses_eff=expenses_eff, reserve_expenses=reserve_expenses, outflow=outflow, reserve_months=reserve_months,
             excess_liquid=excess_liquid, net_debt=net_debt, net_debt_years=net_debt_years, interest=interest,
             payment_eff=payment_eff, installment_ratio=installment_ratio, savings_rate=savings_rate,
             liquid_net_worth=liquid_net_worth, runway_years=runway_years, runway_share=lam,

@@ -50,6 +50,9 @@ class PortfolioProposal(Camel):
     investable: Investable
     allocations: list[Allocation]
     reasons: list[str] = Field(default_factory=list)
+    # the Portfolio Service's own answer (GET .../latest): the IQ result's resultVersion changed since the proposal.
+    # None in the draft example; then the AI compares the dates itself
+    stale: bool | None = None
 
 
 class PortfolioExplanationResponse(CheckedText):
