@@ -1,4 +1,4 @@
-"""The numbers behind 4.1-4.3 and where each comes from (docs/ekip/PORTFOLIO-4.1-4.2-4.3-GEREKCE-2026-11-25.html)."""
+"""The numbers behind 4.1-4.3 and where each comes from (sources in INSTITUTION_SOURCES)."""
 
 from typing import Final
 
