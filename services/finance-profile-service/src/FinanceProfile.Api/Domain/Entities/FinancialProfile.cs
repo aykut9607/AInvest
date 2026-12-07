@@ -41,6 +41,11 @@ public class FinancialProfile:IEntity
     // payments more than 30 days late in the last 12 months
     public string? LatePayments { get; set; }
 
+    // day of the month the salary arrives (1-31, optional). The Notification Service uses it to forecast the cash
+    public int? IncomeDay { get; set; }
+    // the regular monthly payments behind MonthlyExpenses and MonthlyDebtPayment (optional, empty = not broken down)
+    public List<MonthlyPayment> MonthlyPayments { get; set; } = new();
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

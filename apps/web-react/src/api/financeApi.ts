@@ -19,6 +19,8 @@ export async function getProfile(options: CallOptions = {}): Promise<FinancialPr
     billsOnTime: data.billsOnTime ?? null,
     minimumPaymentMonths: data.minimumPaymentMonths ?? null,
     latePayments: data.latePayments ?? null,
+    incomeDay: data.incomeDay ?? null,
+    monthlyPayments: data.monthlyPayments ?? [],
   };
 }
 
@@ -39,6 +41,9 @@ export async function saveProfile(input: ProfileInput, options: CallOptions = {}
       ...(input.billsOnTime ? { billsOnTime: input.billsOnTime } : {}),
       ...(input.minimumPaymentMonths ? { minimumPaymentMonths: input.minimumPaymentMonths } : {}),
       ...(input.latePayments ? { latePayments: input.latePayments } : {}),
+      // salary day and the payment breakdown (Notification Service uses them for reminders and the cash forecast)
+      ...(input.incomeDay ? { incomeDay: input.incomeDay } : {}),
+      ...(input.monthlyPayments ? { monthlyPayments: input.monthlyPayments } : {}),
     },
   });
   if (response.status !== 200 || !response.body?.success) throw errorFrom(response, "Profil kaydedilemedi.");

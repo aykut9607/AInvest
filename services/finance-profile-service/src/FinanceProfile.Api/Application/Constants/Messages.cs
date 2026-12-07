@@ -18,6 +18,8 @@ public static class Messages
     public const string AmountTooLarge = "Monetary fields must be at most 999,999,999,999,999.";
     public const string InvalidRiskPreference = "Risk preference must be one of the allowed values.";
     public const string InvalidPaymentDiscipline = "Payment discipline answers (billsOnTime, minimumPaymentMonths, latePayments) must be one of the allowed values.";
+    public const string InvalidMonthlyPayments = "Monthly payments: at most 30 items, category one of RENT, HOME, CAR, BILLS, CREDIT, OTHER, amount greater than zero, due day 1-31 and name at most 60 characters.";
+    public const string InvalidIncomeDay = "Income day must be between 1 and 31.";
     public const string InvalidImpatienceLevel = "Impatience level must be between 1 and 5.";
     public const string InvalidUserId = "User id is required and must be at most 100 characters.";
 

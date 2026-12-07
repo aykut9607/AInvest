@@ -43,6 +43,20 @@ const EXACT: Record<string, string> = {
   "Sign in first: this endpoint needs the gateway's token.": "Önce giriş yapın: bu istek oturum bilgisi gerektiriyor.",
   "The gateway refused the token for this data.": "Ağ geçidi bu veri için oturumunuzu kabul etmedi.",
   "User data is unavailable right now.": "Kullanıcı verilerine şu anda ulaşılamıyor.",
+
+  // Finance Profile: monthly payments (7 Dec)
+  "Monthly payments: at most 30 items, category one of RENT, HOME, CAR, BILLS, CREDIT, OTHER, amount greater than zero, due day 1-31 and name at most 60 characters.":
+    "Ödeme kalemleri: en fazla 30 kalem; tutar sıfırdan büyük, ödeme günü 1–31, açıklama en fazla 60 karakter olmalı.",
+  "Income day must be between 1 and 31.": "Maaş günü 1 ile 31 arasında olmalı.",
+
+  // Notification Service
+  "Financial profile not found. Save your financial profile first.": "Önce finansal profilini kaydetmelisin.",
+  "Finance Profile service is unavailable. Please try again later.": "Profil servisine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
+  "Finance Profile service answered with an error.": "Profil servisi hata verdi. Lütfen biraz sonra tekrar deneyin.",
+  "spentOn cannot be in the future.": "Harcama tarihi ileri bir tarih olamaz.",
+  "spentOn can be at most 366 days ago.": "Harcama tarihi en fazla bir yıl önce olabilir.",
+  "Spending not found.": "Harcama bulunamadı.",
+  "Notification not found.": "Bildirim bulunamadı.",
 };
 
 const PREFIX: [string, string][] = [

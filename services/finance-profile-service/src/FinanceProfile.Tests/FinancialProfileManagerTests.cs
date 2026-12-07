@@ -286,6 +286,167 @@ public class FinancialProfileManagerTests
         Assert.Null(_iqClient.LastDebtPayoffRequest);
     }
 
+    // ---- monthly payments and income day (used by the Notification Service's cash forecast) ----
+
+    private static MonthlyPaymentDto Payment(string category, decimal amount, int? dueDay = null, string? name = null)
+        => new() { Category = category, Amount = amount, DueDay = dueDay, Name = name };
+
+    [Fact]
+    public async Task Upsert_WithPayments_TakesBothTotalsFromTheBreakdown()
+    {
+        var request = ValidRequest();
+        request.IncomeDay = 15;
+        request.MonthlyPayments =
+        [
+            Payment("RENT", 15000, 1, "Kira"),
+            Payment("BILLS", 2500, 20),
+            Payment("OTHER", 7000),
+            Payment("CREDIT", 4000, 5, "İhtiyaç kredisi"),
+            Payment("CREDIT", 1500, 12)
+        ];
+
+        var result = await Manager.UpsertAsync("u1", request);
+
+        Assert.True(result.Success);
+        var saved = Assert.Single(_dal.Saved);
+        Assert.Equal(24500, saved.MonthlyExpenses);      // 15000 + 2500 + 7000, the sent 25000 is replaced
+        Assert.Equal(5500, saved.MonthlyDebtPayment);    // 4000 + 1500, the sent 7000 is replaced
+        Assert.Equal(15, saved.IncomeDay);
+    }
+
+    [Fact]
+    public async Task Upsert_WithOnlyExpensePayments_KeepsTheSentInstallment()
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = [Payment("RENT", 10000, 1), Payment("BILLS", 2000, 10)];
+
+        await Manager.UpsertAsync("u1", request);
+
+        var saved = Assert.Single(_dal.Saved);
+        Assert.Equal(12000, saved.MonthlyExpenses);
+        Assert.Equal(7000, saved.MonthlyDebtPayment);
+    }
+
+    [Fact]
+    public async Task Upsert_WithOnlyCreditPayments_KeepsTheSentExpenses()
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = [Payment("CREDIT", 3000, 5)];
+
+        await Manager.UpsertAsync("u1", request);
+
+        var saved = Assert.Single(_dal.Saved);
+        Assert.Equal(25000, saved.MonthlyExpenses);
+        Assert.Equal(3000, saved.MonthlyDebtPayment);
+    }
+
+    [Fact]
+    public async Task Upsert_WithEmptyPaymentList_KeepsTheSentTotals()
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = [];
+
+        await Manager.UpsertAsync("u1", request);
+
+        var saved = Assert.Single(_dal.Saved);
+        Assert.Equal(25000, saved.MonthlyExpenses);
+        Assert.Equal(7000, saved.MonthlyDebtPayment);
+        Assert.Empty(saved.MonthlyPayments);
+    }
+
+    [Fact]
+    public async Task GetByUserId_ReturnsThePaymentsInTheEnteredOrder_WithTrimmedNames()
+    {
+        var request = ValidRequest();
+        request.IncomeDay = 1;
+        request.MonthlyPayments = [Payment("OTHER", 5000), Payment("RENT", 9000, 3, "  Kira  "), Payment("BILLS", 800, 28, "   ")];
+        await Manager.UpsertAsync("u1", request);
+
+        var read = await Manager.GetByUserIdAsync("u1");
+
+        Assert.Equal(["OTHER", "RENT", "BILLS"], read.Data.MonthlyPayments.Select(p => p.Category));
+        Assert.Equal("Kira", read.Data.MonthlyPayments[1].Name);
+        Assert.Null(read.Data.MonthlyPayments[2].Name);
+        Assert.Equal(3, read.Data.MonthlyPayments[1].DueDay);
+        Assert.Equal(1, read.Data.IncomeDay);
+    }
+
+    public static TheoryData<MonthlyPaymentDto> InvalidPayments => new()
+    {
+        new MonthlyPaymentDto { Category = "FOOD", Amount = 100 },
+        new MonthlyPaymentDto { Category = "rent", Amount = 100 },
+        new MonthlyPaymentDto { Category = "RENT", Amount = 0 },
+        new MonthlyPaymentDto { Category = "RENT", Amount = -5 },
+        new MonthlyPaymentDto { Category = "RENT", Amount = 100, DueDay = 0 },
+        new MonthlyPaymentDto { Category = "RENT", Amount = 100, DueDay = 32 },
+        new MonthlyPaymentDto { Category = "RENT", Amount = 100, Name = new string('a', 61) },
+        new MonthlyPaymentDto { Category = "RENT", Amount = 1_000_000_000_000_000m }
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidPayments))]
+    public async Task Upsert_WithAnInvalidPayment_IsRejected_AndNothingIsSaved(MonthlyPaymentDto payment)
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = [Payment("RENT", 1000, 1), payment];
+
+        var result = await Manager.UpsertAsync("u1", request);
+
+        Assert.Equal(Messages.InvalidMonthlyPayments, result.Message);
+        Assert.Empty(_dal.Saved);
+    }
+
+    [Fact]
+    public async Task Upsert_WithMoreThan30Payments_IsRejected()
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = Enumerable.Range(1, 31).Select(_ => Payment("OTHER", 10)).ToList();
+
+        var result = await Manager.UpsertAsync("u1", request);
+
+        Assert.Equal(Messages.InvalidMonthlyPayments, result.Message);
+        Assert.Empty(_dal.Saved);
+    }
+
+    [Fact]
+    public async Task Upsert_WhenThePaymentSumDoesNotFitTheColumn_IsRejected()
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = [Payment("RENT", FinancialProfile.MaxAmount), Payment("BILLS", 1)];
+
+        var result = await Manager.UpsertAsync("u1", request);
+
+        Assert.Equal(Messages.AmountTooLarge, result.Message);
+        Assert.Empty(_dal.Saved);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(32)]
+    public async Task Upsert_WithIncomeDayOutOfRange_IsRejected(int day)
+    {
+        var request = ValidRequest();
+        request.IncomeDay = day;
+
+        var result = await Manager.UpsertAsync("u1", request);
+
+        Assert.Equal(Messages.InvalidIncomeDay, result.Message);
+        Assert.Empty(_dal.Saved);
+    }
+
+    [Fact]
+    public async Task CalculateIq_SendsTheTotalsDerivedFromThePayments()
+    {
+        var request = ValidRequest();
+        request.MonthlyPayments = [Payment("RENT", 12000, 1), Payment("CREDIT", 2000, 9)];
+        await Manager.UpsertAsync("u1", request);
+
+        await Manager.CalculateIqAsync("u1");
+
+        Assert.Equal(12000, _iqClient.LastRequest!.MonthlyExpenses);
+        Assert.Equal(2000, _iqClient.LastRequest.MonthlyDebtPayment);
+    }
+
     private sealed class FakeProfileDal : IFinancialProfileDal
     {
         public List<FinancialProfile> Saved { get; } = new();

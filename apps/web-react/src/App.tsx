@@ -7,6 +7,7 @@ import AssistantPage from "./pages/AssistantPage";
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import NotificationsPage from "./pages/NotificationsPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
@@ -28,6 +29,7 @@ export function AppRoutes() {
           <Route path={ROUTES.assistant} element={<AssistantPage />} />
           <Route path={ROUTES.portfolio} element={<PortfolioPage />} />
           <Route path={ROUTES.signals} element={<SignalsPage />} />
+          <Route path={ROUTES.notifications} element={<NotificationsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />

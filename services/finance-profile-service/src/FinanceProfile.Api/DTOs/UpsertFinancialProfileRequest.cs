@@ -28,4 +28,12 @@ namespace FinanceProfile.Api.DTOs;
         public string? MinimumPaymentMonths { get; set; }
 
         public string? LatePayments { get; set; }
+
+        // optional: day of the month the salary arrives (1-31)
+        public int? IncomeDay { get; set; }
+
+        // optional breakdown of the monthly payments. When sent and not empty, the totals are taken from it:
+        // MonthlyExpenses = sum of the non-CREDIT items (if any), MonthlyDebtPayment = sum of the CREDIT items (if any).
+        // PUT replaces the whole profile, so leaving it out clears a saved list (like the other optional answers)
+        public List<MonthlyPaymentDto>? MonthlyPayments { get; set; }
     }

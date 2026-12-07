@@ -72,7 +72,17 @@ public class FinancialProfileManager : IFinancialProfileService
             || !IsAllowedOrNull(request.LatePayments, FinancialProfile.LatePaymentsValues))
          return new ErrorResult(Messages.InvalidPaymentDiscipline);
 
+        if (request.IncomeDay is < 1 or > 31)
+         return new ErrorResult(Messages.InvalidIncomeDay);
+
+        if (!AreValidPayments(request.MonthlyPayments))
+         return new ErrorResult(Messages.InvalidMonthlyPayments);
+
             var entity= MapToEntity(id, request);
+        // the breakdown, when given, is the source of the totals; the sums must still fit the columns
+        if (entity.MonthlyExpenses > FinancialProfile.MaxAmount || entity.MonthlyDebtPayment > FinancialProfile.MaxAmount)
+         return new ErrorResult(Messages.AmountTooLarge);
+
             await _financialProfileDal.UpsertAsync(entity);
             return new SuccessResult(Messages.FinancialProfileSaved);
         
@@ -104,16 +114,41 @@ public class FinancialProfileManager : IFinancialProfileService
         BillsOnTime = entity.BillsOnTime,
         MinimumPaymentMonths = entity.MinimumPaymentMonths,
         LatePayments = entity.LatePayments,
+        IncomeDay = entity.IncomeDay,
+        MonthlyPayments = entity.MonthlyPayments
+            .OrderBy(p => p.SortOrder)
+            .Select(p => new MonthlyPaymentDto { Category = p.Category, Name = p.Name, Amount = p.Amount, DueDay = p.DueDay })
+            .ToList(),
         CreatedAt = entity.CreatedAt,
         UpdatedAt = entity.UpdatedAt
     };
 
-     private static FinancialProfile MapToEntity(string userId, UpsertFinancialProfileRequest request) => new()
+     private static FinancialProfile MapToEntity(string userId, UpsertFinancialProfileRequest request)
     {
+        var payments = (request.MonthlyPayments ?? new List<MonthlyPaymentDto>())
+            .Select((p, index) => new MonthlyPayment
+            {
+                Category = p.Category,
+                Name = string.IsNullOrWhiteSpace(p.Name) ? null : p.Name.Trim(),
+                Amount = p.Amount,
+                DueDay = p.DueDay,
+                SortOrder = index
+            })
+            .ToList();
+
+        // the totals follow the breakdown, group by group: a list with only rent and bills sets the expenses and
+        // leaves the sent installment alone.
+        //example lets say rent 15000 (day 1), bills 2500 (day 20), loan 4000 (CREDIT, day 5)
+        //-> MonthlyExpenses = 17500, MonthlyDebtPayment = 4000
+        var expenseItems = payments.Where(p => p.Category != MonthlyPayment.CreditCategory).ToList();
+        var creditItems = payments.Where(p => p.Category == MonthlyPayment.CreditCategory).ToList();
+
+        return new FinancialProfile
+        {
         UserId = userId,
         MonthlyIncome = request.MonthlyIncome,
-        MonthlyExpenses = request.MonthlyExpenses,
-        MonthlyDebtPayment = request.MonthlyDebtPayment,
+        MonthlyExpenses = expenseItems.Count > 0 ? expenseItems.Sum(p => p.Amount) : request.MonthlyExpenses,
+        MonthlyDebtPayment = creditItems.Count > 0 ? creditItems.Sum(p => p.Amount) : request.MonthlyDebtPayment,
         TotalDebt = request.TotalDebt,
         CashReserve = request.CashReserve,
         InvestmentAmount = request.InvestmentAmount,
@@ -122,8 +157,23 @@ public class FinancialProfileManager : IFinancialProfileService
         BillsOnTime = request.BillsOnTime,
         MinimumPaymentMonths = request.MinimumPaymentMonths,
         LatePayments = request.LatePayments,
+        IncomeDay = request.IncomeDay,
+        MonthlyPayments = payments,
         UpdatedAt = DateTime.UtcNow
-    };
+        };
+    }
+
+    private static bool AreValidPayments(List<MonthlyPaymentDto>? payments)
+    {
+        if (payments == null) return true;
+        if (payments.Count > MonthlyPayment.MaxPerProfile) return false;
+        return payments.All(p =>
+            p != null
+            && MonthlyPayment.Categories.Contains(p.Category)
+            && p.Amount > 0 && p.Amount <= FinancialProfile.MaxAmount
+            && p.DueDay is null or (>= 1 and <= 31)
+            && (p.Name == null || p.Name.Trim().Length <= MonthlyPayment.NameMaxLength));
+    }
 
     private static bool IsAllowedOrNull(string? value, string[] allowed)
         => value == null || allowed.Contains(value);

@@ -4,11 +4,15 @@ import { calculateIq, getProfile, saveProfile } from "../api/financeApi";
 import AmountField from "../components/AmountField";
 import Button from "../components/Button";
 import Card from "../components/Card";
+import DaySelect from "../components/DaySelect";
 import ErrorBox from "../components/ErrorBox";
+import MonthlyPaymentsEditor from "../components/MonthlyPaymentsEditor";
 import Notice from "../components/Notice";
 import PageHeader from "../components/PageHeader";
 import SegmentedControl from "../components/SegmentedControl";
 import Spinner from "../components/Spinner";
+import SpendingQuickAdd from "../components/notifications/SpendingQuickAdd";
+import "../components/notifications/notifications.css";
 import { wholeAmountDigits } from "../lib/format";
 import {
   BILLS_ON_TIME_OPTIONS,
@@ -20,12 +24,13 @@ import {
   MINIMUM_PAYMENT_OPTIONS,
   MINIMUM_PAYMENT_QUESTION,
 } from "../lib/labels";
+import { paymentTotals, paymentsFromRows, rowsFromPayments, type PaymentRow } from "../lib/monthlyPayments";
 import { ROUTES, type DashboardLocationState } from "../lib/routes";
 import { useAsync } from "../lib/useAsync";
 import type { BillsOnTime, FinancialProfile, LatePayments, MinimumPaymentMonths, ProfileInput } from "../types/api";
 
 type HabitKey = "billsOnTime" | "minimumPaymentMonths" | "latePayments";
-type AmountKey = Exclude<keyof ProfileInput, "impatienceLevel" | HabitKey>;
+type AmountKey = Exclude<keyof ProfileInput, "impatienceLevel" | HabitKey | "incomeDay" | "monthlyPayments">;
 
 // "" = not answered (sent as nothing, stored as null)
 const UNANSWERED = "";
@@ -90,6 +95,9 @@ const BALANCE_FIELDS: { key: AmountKey; label: string; hint: string }[] = [
 export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
   const navigate = useNavigate();
   const [values, setValues] = useState<FormValues>(() => formFromProfile(profile));
+  const [payments, setPayments] = useState<PaymentRow[]>(() => rowsFromPayments(profile?.monthlyPayments));
+  const [incomeDay, setIncomeDay] = useState<string>(() => (profile?.incomeDay ? String(profile.incomeDay) : ""));
+  const totals = paymentTotals(payments);
   const [incomeError, setIncomeError] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [errorTitle, setErrorTitle] = useState<string | undefined>(undefined);
@@ -109,8 +117,9 @@ export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
 
     const input: ProfileInput = {
       monthlyIncome: toAmount(values.monthlyIncome),
-      monthlyExpenses: toAmount(values.monthlyExpenses),
-      monthlyDebtPayment: toAmount(values.monthlyDebtPayment),
+      // with payment items the service derives these totals itself; the same numbers are sent so both agree
+      monthlyExpenses: totals.hasExpenses ? totals.expenses : toAmount(values.monthlyExpenses),
+      monthlyDebtPayment: totals.hasCredit ? totals.credit : toAmount(values.monthlyDebtPayment),
       totalDebt: toAmount(values.totalDebt),
       cashReserve: toAmount(values.cashReserve),
       investmentAmount: toAmount(values.investmentAmount),
@@ -118,6 +127,8 @@ export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
       billsOnTime: values.billsOnTime || null,
       minimumPaymentMonths: values.minimumPaymentMonths || null,
       latePayments: values.latePayments || null,
+      incomeDay: incomeDay ? Number(incomeDay) : null,
+      monthlyPayments: paymentsFromRows(payments),
     };
 
     setSubmitting(true);
@@ -142,13 +153,20 @@ export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
     }
   };
 
+  // expenses and installments come from the payment items once any item of that group is filled in
+  const derived: Partial<Record<AmountKey, number>> = {
+    ...(totals.hasExpenses ? { monthlyExpenses: totals.expenses } : {}),
+    ...(totals.hasCredit ? { monthlyDebtPayment: totals.credit } : {}),
+  };
+
   const renderAmount = (field: { key: AmountKey; label: string; hint: string }) => (
     <AmountField
       key={field.key}
       name={field.key}
       label={field.label}
-      hint={field.hint}
-      value={values[field.key]}
+      hint={derived[field.key] !== undefined ? "Aşağıdaki ödeme kalemlerinden hesaplanıyor." : field.hint}
+      value={derived[field.key] !== undefined ? String(derived[field.key]) : values[field.key]}
+      disabled={derived[field.key] !== undefined}
       onChange={setAmount(field.key)}
       error={field.key === "monthlyIncome" ? incomeError : null}
       required={field.key === "monthlyIncome"}
@@ -164,7 +182,24 @@ export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
       ) : null}
 
       <Card title="Aylık durum" subtitle="Her ay düzenli olarak giren ve çıkan para">
-        <div className="form-grid">{MONTHLY_FIELDS.map(renderAmount)}</div>
+        <div className="form-grid">
+          {MONTHLY_FIELDS.map(renderAmount)}
+          <DaySelect
+            name="incomeDay"
+            label="Maaş günü"
+            emptyLabel="Belli bir günü yok"
+            hint="Maaşın ayın hangi günü yatıyor? Nakit tahmini ve ödeme uyarıları buna göre yapılır."
+            value={incomeDay}
+            onChange={setIncomeDay}
+          />
+        </div>
+      </Card>
+
+      <Card
+        title="Aylık ödemeler"
+        subtitle="Kira, ev, araba, fatura, kredi ve diğer düzenli ödemelerini ayrı ayrı gir. Ödeme gününü seçersen o günden önce seni uyarırız."
+      >
+        <MonthlyPaymentsEditor rows={payments} onChange={setPayments} />
       </Card>
 
       <Card title="Varlıklar ve borçlar" subtitle="Bugünkü toplam tutarlar">
@@ -242,7 +277,17 @@ export default function ProfilePage() {
       ) : profile.error ? (
         <ErrorBox title="Profil yüklenemedi" error={profile.error} onRetry={profile.reload} />
       ) : (
-        <ProfileForm profile={profile.data ?? null} />
+        <div className="stack-lg">
+          <ProfileForm profile={profile.data ?? null} />
+          {profile.data ? (
+            <Card
+              title="Ekstra harcama yaptın mı?"
+              subtitle="Market, alışveriş, yol gibi planın dışındaki harcamalarını gir; nakdini ve yaklaşan ödemelerini hemen kontrol edelim."
+            >
+              <SpendingQuickAdd />
+            </Card>
+          ) : null}
+        </div>
       )}
     </div>
   );

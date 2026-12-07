@@ -5,7 +5,11 @@ import { Banner, Button, Card, Loading } from "./ui";
 import { useLoad } from "./useLoad";
 
 type Amount = "monthlyIncome" | "monthlyExpenses" | "monthlyDebtPayment" | "totalDebt" | "cashReserve" | "investmentAmount";
-type Profile = Record<Amount, number> & { impatienceLevel: number };
+type Profile = Record<Amount, number> & { impatienceLevel: number } & Partial<Record<(typeof KEPT)[number], unknown>>;
+
+// saved fields this form does not edit; PUT replaces the whole profile, so they are sent back unchanged
+// (otherwise saving here would delete the monthly payment items, the salary day and the payment habits)
+const KEPT = ["incomeDay", "monthlyPayments", "billsOnTime", "minimumPaymentMonths", "latePayments", "riskPreference"] as const;
 
 const GROUPS: { title: string; note: string; fields: { key: Amount; label: string; hint: string }[] }[] = [
   {
@@ -80,7 +84,8 @@ function ProfileForm({ api, path, saved, onDone }: { api: PortfolioApi; path: st
     setBusy(true);
     setFailed(null);
     try {
-      const body: Record<string, number> = { impatienceLevel: impatience };
+      const body: Record<string, unknown> = { impatienceLevel: impatience };
+      for (const key of KEPT) if (saved?.[key] !== undefined && saved[key] !== null) body[key] = saved[key];
       for (const [k, v] of Object.entries(amounts)) body[k] = Number(v || 0);
       await api.send("PUT", path, body);
       await api.send("POST", `${path}/calculate-iq`);

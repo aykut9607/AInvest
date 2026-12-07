@@ -9,11 +9,13 @@ import type {
   InstitutionStyle,
   LatePayments,
   MinimumPaymentMonths,
+  MonthlyPaymentCategory,
   PortfolioOption,
   RiskLevel,
   Segment,
   Severity,
 } from "../types/api";
+import type { SpendingCategory } from "../types/notification";
 
 // ---- Financial IQ factors ----------------------------------------------------------------------------------------
 
@@ -313,3 +315,25 @@ export function portfolioReasonLabel(code: string): string | null {
   if (published) return `Kurumun ${published[2]}.${published[1]} döneminde yayımladığı dağılım.`;
   return PORTFOLIO_REASON_LABELS[code] ?? null;
 }
+
+// ---- monthly payments (Finance Profile) and spending (Notification Service) ----------------------------------------
+
+export const PAYMENT_CATEGORY_LABELS: Record<MonthlyPaymentCategory, { label: string; hint: string; namePlaceholder: string }> = {
+  RENT: { label: "Kira", hint: "Ev ya da iş yeri kirası.", namePlaceholder: "Ev kirası" },
+  HOME: { label: "Ev", hint: "Aidat, bakım ve diğer ev giderleri.", namePlaceholder: "Aidat" },
+  CAR: { label: "Araba", hint: "Yakıt, sigorta, otopark, bakım. Taşıt kredisini Kredi'ye yaz.", namePlaceholder: "Kasko" },
+  BILLS: { label: "Fatura", hint: "Elektrik, su, doğalgaz, internet, telefon; her birini ayrı ekleyebilirsin.", namePlaceholder: "Elektrik" },
+  CREDIT: { label: "Kredi", hint: "İhtiyaç, konut, taşıt kredisi ve kart taksitleri.", namePlaceholder: "İhtiyaç kredisi" },
+  OTHER: { label: "Diğer", hint: "Market, ulaşım, okul gibi giderler. Günü yoksa ay içine yayılmış sayılır.", namePlaceholder: "Market" },
+};
+
+export const SPENDING_CATEGORY_LABELS: Record<SpendingCategory, string> = {
+  FOOD: "Yemek ve market",
+  SHOPPING: "Alışveriş",
+  TRANSPORT: "Ulaşım",
+  ENTERTAINMENT: "Eğlence",
+  HEALTH: "Sağlık",
+  EDUCATION: "Eğitim",
+  TRAVEL: "Seyahat",
+  OTHER: "Diğer",
+};

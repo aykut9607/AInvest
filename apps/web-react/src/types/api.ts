@@ -36,6 +36,17 @@ export interface PaymentHabits {
   latePayments?: LatePayments | null;
 }
 
+// one regular monthly payment of the profile (Finance Profile, 7 Dec). CREDIT items add up to monthlyDebtPayment, the
+// others to monthlyExpenses; dueDay 1-31 (null = spread over the month)
+export type MonthlyPaymentCategory = "RENT" | "HOME" | "CAR" | "BILLS" | "CREDIT" | "OTHER";
+
+export interface MonthlyPayment {
+  category: MonthlyPaymentCategory;
+  name?: string | null;
+  amount: number;
+  dueDay?: number | null;
+}
+
 export interface FinancialProfile {
   id: string;
   userId: string;
@@ -53,6 +64,9 @@ export interface FinancialProfile {
   billsOnTime?: BillsOnTime | null;
   minimumPaymentMonths?: MinimumPaymentMonths | null;
   latePayments?: LatePayments | null;
+  // salary day and the payment breakdown; absent on servers that do not have them yet
+  incomeDay?: number | null;
+  monthlyPayments?: MonthlyPayment[];
   createdAt: string;
   updatedAt: string;
 }
@@ -67,6 +81,10 @@ export interface ProfileInput extends PaymentHabits {
   cashReserve: number;
   investmentAmount: number;
   impatienceLevel: number;
+  // optional: day of the month the salary arrives, and the payment breakdown (when sent, the server takes the
+  // expense and installment totals from it)
+  incomeDay?: number | null;
+  monthlyPayments?: MonthlyPayment[];
 }
 
 export interface DebtPayoffMonth {
