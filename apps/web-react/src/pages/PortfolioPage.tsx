@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { getLatestIq } from "../api/iqApi";
-import { computePortfolioProposal, getPortfolioOptions, getPortfolioProposal, portfolioSource } from "../api/portfolioApi";
+import { computePortfolioProposal, getPortfolioOptions, getPortfolioProposal, getSavedPreferences, portfolioSource } from "../api/portfolioApi";
 import { useAuth } from "../auth/useAuth";
 import Card from "../components/Card";
 import EmptyState from "../components/EmptyState";
@@ -15,7 +15,7 @@ import InvestableSteps from "../components/portfolio/InvestableSteps";
 import OptionPicker from "../components/portfolio/OptionPicker";
 import ProposalView from "../components/portfolio/ProposalView";
 import RiskPicker from "../components/portfolio/RiskPicker";
-import { missingChoices } from "../components/portfolio/preferences";
+import { missingChoices, parsePreferences, type PortfolioPreferences } from "../components/portfolio/preferences";
 import { clampRisk, maxRiskForSegment, riskRank } from "../components/portfolio/risk";
 import { ceilingReasons, riskCeiling, serviceCeilingNote } from "../components/portfolio/serviceText";
 import { usePreferences } from "../components/portfolio/usePreferences";
@@ -56,7 +56,11 @@ function PortfolioContent({ latestIq, userId }: { latestIq: IqResult; userId: st
   const options = serviceOptions.data ?? null;
   const ceiling = riskCeiling(latestIq.segment, options);
   const unavailable = options?.unavailableOptions ?? [];
-  const { preferences: stored, update } = usePreferences(userId);
+  const { preferences: tab, update: updateTab } = usePreferences(userId);
+  // nothing chosen in this tab yet: start from the choice saved at the Portfolio Service (another tab, another day, the seed script)
+  const saved = useAsync(useCallback((signal: AbortSignal) => getSavedPreferences({ signal }).catch(() => null), []));
+  const stored = tab.option === null && saved.data ? parsePreferences(saved.data) : tab;
+  const update = (patch: Partial<PortfolioPreferences>) => updateTab({ ...stored, ...patch });
   // a stored option the service does not offer yet counts as not chosen
   const preferences = stored.option && unavailable.includes(stored.option) ? { ...stored, option: null } : stored;
   const riskLevel = clampRisk(preferences.riskLevel, ceiling);

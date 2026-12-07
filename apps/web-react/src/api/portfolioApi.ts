@@ -49,6 +49,16 @@ export async function getPortfolioOptions(options: CallOptions = {}): Promise<Po
   return data;
 }
 
+// The choice saved at the Portfolio Service (GET preferences); null in mock mode and when nothing is saved yet (404).
+// Raw: the page parses it like the tab's own storage (unknown values count as not chosen).
+export async function getSavedPreferences(options: CallOptions = {}): Promise<unknown> {
+  if (PORTFOLIO_SOURCE === "mock") return null;
+  const response = await authorizedRequest<ApiResult<unknown>>(`/api/portfolio/${encodeURIComponent(currentUserId())}/preferences`, options);
+  if (response.status === 404) return null;
+  if (response.status !== 200) throw errorFrom(response, "Kayıtlı portföy seçimin yüklenemedi.");
+  return response.body?.data ?? null;
+}
+
 export interface PortfolioChoice {
   option: PortfolioProposal["preferences"]["option"];
   riskLevel: PortfolioProposal["preferences"]["riskLevel"];

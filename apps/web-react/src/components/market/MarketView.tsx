@@ -163,6 +163,8 @@ export function EngineCard({ v }: { v: MarketViewItem }) {
 // the open trades sized for this user's IQ score, and the setups' risk at it
 function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount | null }) {
   const same = account?.iqScore === plan.iqScore;
+  // the same IQ as the virtual account: its risk table is already on the page
+  if (same && !plan.items.length) return null;
   return (
     <Card
       title="Senin IQ'nla"
@@ -203,7 +205,7 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
             </table>
           </div>
         ) : null}
-        {plan.setups?.length ? <SetupTable setups={plan.setups} /> : null}
+        {plan.setups?.length && !same ? <SetupTable setups={plan.setups} /> : null}
       </div>
     </Card>
   );
