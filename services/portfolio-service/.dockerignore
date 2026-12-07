@@ -1,0 +1,15 @@
+# data/ holds the downloaded market data (gigabytes, git-ignored): never part of the build context.
+# The virtual environment, caches, tests and the local .env (it may hold secrets) stay out too.
+data/
+venv/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+tests/
+.env
+.env.*
+!.env.example
+**/*.http
+signals/reports/*.pkl
+signals/reports/canli-defter.html

@@ -1,0 +1,10 @@
+# only the API project's sources go into the image
+**/bin/
+**/obj/
+**/*.user
+**/.vs/
+src/*.Tests/
+**/*.http
+**/appsettings.Development.json
+src/FinancialIQ.BatchScorer/
+perf/

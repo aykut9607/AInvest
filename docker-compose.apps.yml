@@ -1,0 +1,147 @@
+# The application services as containers, on top of the infrastructure in docker-compose.yml.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build postgres sqlserver web
+#
+# Starting "web" brings up everything it needs (gateway -> identity, finance, iq, ai, portfolio, notification,
+# market-data, and the two migration jobs). Only the gateway (http://localhost:5000) and the web app
+# (http://localhost:5173) are published; the services reach each other by name inside the compose network.
+# Stop the locally started services first (dotnet run, mvnw, uvicorn): the published ports are the same.
+#
+# Ollama stays on the host: the AI reaches it at host.docker.internal:11434; without it the AI answers with its templates.
+# Every password below is the local development default of docker-compose.yml, never a real one.
+# Images are tagged with TAG (CI: the git SHA); "dev" when not set.
+
+x-jwt-secret: &jwt-secret ${JWT_SECRET:-dev-only-secret-key-for-ainvest-identity-service-change-in-production-1234567890}
+x-finance-db: &finance-db "Host=postgres;Port=5432;Database=finance_db;Username=ainvest;Password=${DB_PASSWORD:-ainvest_dev_pw}"
+x-iq-db: &iq-db "Server=sqlserver,1433;Database=financial_iq_db;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AInvest_Dev_Pw1};TrustServerCertificate=True"
+
+services:
+  identity:
+    build: services/identity-service
+    image: ainvest/identity-service:${TAG:-dev}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/identity_db
+      DB_PASSWORD: ${DB_PASSWORD:-ainvest_dev_pw}
+      JWT_SECRET: *jwt-secret
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  finance-migrations:
+    build:
+      context: services/finance-profile-service
+      target: migrations
+    image: ainvest/finance-profile-migrations:${TAG:-dev}
+    command: ["--connection", *finance-db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  finance:
+    build:
+      context: services/finance-profile-service
+      target: runtime
+    image: ainvest/finance-profile:${TAG:-dev}
+    environment:
+      ConnectionStrings__FinanceDb: *finance-db
+      FinancialIqService__BaseUrl: http://iq:8080
+    depends_on:
+      finance-migrations:
+        condition: service_completed_successfully
+      iq:
+        condition: service_started
+
+  # SQL Server has no health check in docker-compose.yml and needs 30-60 s after start: the bundle retries until it connects
+  iq-migrations:
+    build:
+      context: services/financial-iq-service
+      target: migrations
+    image: ainvest/financial-iq-migrations:${TAG:-dev}
+    command: ["--connection", *iq-db]
+    restart: on-failure:20
+    depends_on:
+      - sqlserver
+
+  iq:
+    build:
+      context: services/financial-iq-service
+      target: runtime
+    image: ainvest/financial-iq:${TAG:-dev}
+    environment:
+      ConnectionStrings__FinancialIqDb: *iq-db
+    depends_on:
+      iq-migrations:
+        condition: service_completed_successfully
+
+  ai:
+    build: services/ai-rag-service
+    image: ainvest/ai-rag-service:${TAG:-dev}
+    environment:
+      GATEWAY_BASE_URL: http://gateway:8080
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      LLM_ENABLED: ${LLM_ENABLED:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  portfolio:
+    build: services/portfolio-service
+    image: ainvest/portfolio-service:${TAG:-dev}
+    environment:
+      PORTFOLIO_DATABASE_URL: postgresql+psycopg://ainvest:${DB_PASSWORD:-ainvest_dev_pw}@postgres:5432/portfolio_db
+      PORTFOLIO_FINANCE_BASE_URL: http://finance:8080
+      PORTFOLIO_IQ_BASE_URL: http://iq:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification:
+    build: services/notification-service
+    image: ainvest/notification-service:${TAG:-dev}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
+      DB_PASSWORD: ${DB_PASSWORD:-ainvest_dev_pw}
+      FINANCE_BASE_URL: http://finance:8080
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  market-data:
+    build: services/market-data-service
+    image: ainvest/market-data-service:${TAG:-dev}
+    mem_limit: 512m
+
+  gateway:
+    build: services/edge-gateway
+    image: ainvest/edge-gateway:${TAG:-dev}
+    ports:
+      - "5000:8080"
+    environment:
+      Jwt__Secret: *jwt-secret
+      ReverseProxy__Clusters__identity__Destinations__d1__Address: http://identity:8081/
+      ReverseProxy__Clusters__finance__Destinations__d1__Address: http://finance:8080/
+      ReverseProxy__Clusters__iq__Destinations__d1__Address: http://iq:8080/
+      ReverseProxy__Clusters__ai__Destinations__d1__Address: http://ai:8001/
+      ReverseProxy__Clusters__market__Destinations__d1__Address: http://market-data:8082/
+      ReverseProxy__Clusters__portfolio__Destinations__d1__Address: http://portfolio:8084/
+      ReverseProxy__Clusters__notification__Destinations__d1__Address: http://notification:8083/
+    depends_on:
+      - identity
+      - finance
+      - iq
+      - ai
+      - portfolio
+      - notification
+      - market-data
+
+  web:
+    build:
+      context: apps/web-react
+      args:
+        VITE_GATEWAY_URL: http://localhost:5000
+    image: ainvest/web-react:${TAG:-dev}
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
