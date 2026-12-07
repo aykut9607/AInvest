@@ -1,0 +1,288 @@
+# CI: on every pull request and every push to main, only the jobs of the changed parts run (path filter).
+# The same commands as CLAUDE.md 6.8. The last job, "CI passed", is the one check branch protection requires:
+# it is green when every job either passed or was skipped because its part did not change.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Changed parts
+    runs-on: ubuntu-latest
+    outputs:
+      dotnet: ${{ steps.filter.outputs.dotnet }}
+      identity: ${{ steps.filter.outputs.identity }}
+      notification: ${{ steps.filter.outputs.notification }}
+      market: ${{ steps.filter.outputs.market }}
+      ai: ${{ steps.filter.outputs.ai }}
+      portfolio: ${{ steps.filter.outputs.portfolio }}
+      web: ${{ steps.filter.outputs.web }}
+      mobile: ${{ steps.filter.outputs.mobile }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          # a change to this workflow runs everything
+          filters: |
+            dotnet:
+              - 'services/edge-gateway/**'
+              - 'services/finance-profile-service/**'
+              - 'services/financial-iq-service/**'
+              - 'AInvest.slnx'
+              - '.github/workflows/ci.yml'
+            identity:
+              - 'services/identity-service/**'
+              - '.github/workflows/ci.yml'
+            notification:
+              - 'services/notification-service/**'
+              - '.github/workflows/ci.yml'
+            market:
+              - 'services/market-data-service/**'
+              - '.github/workflows/ci.yml'
+            ai:
+              - 'services/ai-rag-service/**'
+              # test_iq_rule_sync.py compares the AI's thresholds with the IQ's rule snapshots
+              - 'services/financial-iq-service/src/FinancialIQ.Api/Application/Constants/**'
+              - '.github/workflows/ci.yml'
+            portfolio:
+              - 'services/portfolio-service/**'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'apps/web-react/**'
+              - '.github/workflows/ci.yml'
+            mobile:
+              - 'apps/mobile/**'
+              - '.github/workflows/ci.yml'
+            contracts:
+              - 'contracts/**'
+              - '.github/scripts/check_contracts.py'
+              - '.github/workflows/ci.yml'
+            docker:
+              - '**/Dockerfile'
+              - '**/.dockerignore'
+              - 'docker-compose*.yml'
+              - '.github/workflows/ci.yml'
+
+  dotnet:
+    name: .NET (gateway, finance, IQ)
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build AInvest.slnx -c Release
+      - run: dotnet test AInvest.slnx -c Release --no-build
+
+  identity:
+    name: Identity
+    needs: changes
+    if: needs.changes.outputs.identity == 'true'
+    runs-on: ubuntu-latest
+    # contextLoads starts the application against a real identity_db
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ainvest
+          POSTGRES_PASSWORD: ainvest_dev_pw
+          POSTGRES_DB: identity_db
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ainvest" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: services/identity-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: chmod +x mvnw && ./mvnw -B test
+
+  notification:
+    name: Notification
+    needs: changes
+    if: needs.changes.outputs.notification == 'true'
+    runs-on: ubuntu-latest
+    # NotificationFlowTest runs against a real notification_db (Flyway builds it)
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ainvest
+          POSTGRES_PASSWORD: ainvest_dev_pw
+          POSTGRES_DB: notification_db
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ainvest" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: services/notification-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: chmod +x mvnw && ./mvnw -B test
+
+  market:
+    name: Market Data
+    needs: changes
+    if: needs.changes.outputs.market == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/market-data-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: chmod +x mvnw && ./mvnw -B test
+
+  ai:
+    name: AI / RAG
+    needs: changes
+    if: needs.changes.outputs.ai == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai-rag-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: services/ai-rag-service/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      # fake model and fake gateway: no Ollama, no services
+      - run: python -m pytest -q
+
+  portfolio:
+    name: Portfolio
+    needs: changes
+    if: needs.changes.outputs.portfolio == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/portfolio-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: services/portfolio-service/requirements.txt
+      - run: pip install -r requirements.txt
+      # no database, no internet, no downloaded market data (data/ is not in git)
+      - run: python -m pytest -q
+
+  web:
+    name: React web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web-react/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  mobile:
+    name: Mobile (typecheck)
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  contracts:
+    name: Contracts
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install jsonschema==4.25.1
+      - run: python .github/scripts/check_contracts.py
+
+  docker:
+    name: Image ${{ matrix.image }}
+    needs: changes
+    # every image on main; on a pull request only when a Dockerfile or a compose file changed
+    if: github.event_name == 'push' || needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: edge-gateway, context: services/edge-gateway, target: runtime }
+          - { image: finance-profile, context: services/finance-profile-service, target: runtime }
+          - { image: finance-profile-migrations, context: services/finance-profile-service, target: migrations }
+          - { image: financial-iq, context: services/financial-iq-service, target: runtime }
+          - { image: financial-iq-migrations, context: services/financial-iq-service, target: migrations }
+          - { image: identity-service, context: services/identity-service, target: runtime }
+          - { image: notification-service, context: services/notification-service, target: runtime }
+          - { image: market-data-service, context: services/market-data-service, target: runtime }
+          - { image: ai-rag-service, context: services/ai-rag-service, target: runtime }
+          - { image: portfolio-service, context: services/portfolio-service, target: runtime }
+          - { image: web-react, context: apps/web-react, target: runtime }
+    steps:
+      - uses: actions/checkout@v4
+      # tagged with the commit it was built from; not pushed to a registry yet
+      - run: docker build --target ${{ matrix.target }} -t ainvest/${{ matrix.image }}:${{ github.sha }} ${{ matrix.context }}
+
+  passed:
+    name: CI passed
+    needs: [changes, dotnet, identity, notification, market, ai, portfolio, web, mobile, contracts, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        run: |
+          echo '${{ toJSON(needs.*.result) }}'
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then exit 1; fi

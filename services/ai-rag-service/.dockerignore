@@ -1,0 +1,11 @@
+# the virtual environment, caches, tests and the local .env (it may hold secrets) stay out of the image
+venv/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+tests/
+scripts/
+.env
+.env.*
+!.env.example

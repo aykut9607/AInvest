@@ -1,0 +1,11 @@
+# dependencies are installed inside the image (npm ci); the local .env would override the build arguments
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+**/*.test.ts
+**/*.test.tsx

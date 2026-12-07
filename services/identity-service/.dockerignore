@@ -1,0 +1,11 @@
+# Maven builds inside the image; local build output, logs and IDE files stay out
+target/
+logs/
+.idea/
+.vscode/
+*.iml
+HELP.md
+mvnw
+mvnw.cmd
+.mvn/
+**/*.http
