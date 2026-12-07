@@ -103,7 +103,8 @@ def main() -> None:
             print("  ", k, limits[k], e)
         edges = [0, 10, 15, 20, 25, 30, 35, 40, 50, 101]
         for lo, hi in zip(edges, edges[1:]):
-            row = [band(d, (d["score"] >= lo) & (d["score"] < hi) & m) for d, m in ((real, fit), (real, ~fit), (fake, np.ones(len(fake["score"]), bool) if fake else None))]
+            row = [band(d, (d["score"] >= lo) & (d["score"] < hi) & m) if d is not None else band(None, None)
+                   for d, m in ((real, fit), (real, ~fit), (fake, np.ones(len(fake["score"]), bool) if fake else None))]
             print(f"   {lo}-{hi}: " + " | ".join(f"n{b['n']} {100 * b['won']:.0f}% {b['average_r']:+.2f}R %2:{100 * b['two_percent']:.0f}" if b["n"] >= 20 else f"n{b['n']}" for b in row))
     TABLE.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
 

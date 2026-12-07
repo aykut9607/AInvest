@@ -31,8 +31,8 @@ class Settings:
     assistant_mode: str
     # tools mode needs a model with tool calling in Ollama (gemma3 has none; llama3.1, mistral and qwen2.5 do)
     assistant_tools_model: str
-    # "sample" until the Portfolio Service exists (example of contracts/schemas/portfolio-proposal.draft.schema.json),
-    # then "gateway"
+    # "gateway" (default): the caller's proposal from the Portfolio Service; "sample": the example of
+    # contracts/schemas/portfolio-proposal.draft.schema.json, for working without that service
     portfolio_source: str
     # worked examples in the coach and assistant prompts (few-shot); off = the bare rules, for the comparison
     prompt_examples: bool
@@ -50,6 +50,6 @@ def get_settings() -> Settings:
         gateway_timeout_seconds=float(os.getenv("GATEWAY_TIMEOUT_SECONDS", "5")),
         assistant_mode=os.getenv("ASSISTANT_MODE", "router"),
         assistant_tools_model=os.getenv("ASSISTANT_TOOLS_MODEL", "llama3.1:8b"),
-        portfolio_source=os.getenv("PORTFOLIO_SOURCE", "sample"),
+        portfolio_source=os.getenv("PORTFOLIO_SOURCE", "gateway"),
         prompt_examples=os.getenv("PROMPT_EXAMPLES", "true").lower() == "true",
     )

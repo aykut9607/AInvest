@@ -7,14 +7,57 @@ from tests.conftest import BALANCED_PROFILE, DEFICIT_PROFILE, LATEST_IQ, RISING_
 
 
 # --- alerts (rule-based, no model) ------------------------------------------------------------------------------------
-def test_deficit_profile_gets_a_critical_alert_with_the_runway_first():
+def test_deficit_profile_gets_a_critical_alert_first_without_guessing_when_the_cash_runs_out():
     alerts = alerts_for(DEFICIT_PROFILE, [])
     assert [a.code for a in alerts] == ["MONTHLY_DEFICIT", "LOW_RESERVE", "HIGH_IMPATIENCE"]
     assert alerts[0].severity == "CRITICAL"
-    assert alerts[0].message == ("Her ay 2.000 TL açık veriyorsun: giderlerin ve taksitlerin gelirini aşıyor. "
-                                 "Bu gidişle nakit birikimin yaklaşık 1,5 ayda tükenir.")
+    # when the cash runs out is the Notification Service's question; without its forecast nothing is said about it
+    assert alerts[0].message == "Her ay 2.000 TL açık veriyorsun: giderlerin ve taksitlerin gelirini aşıyor."
     # with a deficit the softer OVERSPENDING alert is left out
     assert "OVERSPENDING" not in [a.code for a in alerts]
+
+
+# GET /api/notifications/{userId}/forecast of the Notification Service, trimmed to what the alert reads
+def _forecast(shortfall=None, pace_spending="0", plan_spending="0", today="2026-12-07"):
+    return {
+        "today": today,
+        "horizonEnd": "2027-03-07",
+        "plan": {"name": "PLAN", "monthlyVariableSpending": plan_spending, "firstShortfall": None},
+        "pace": {"name": "PACE", "monthlyVariableSpending": pace_spending, "firstShortfall": shortfall},
+    }
+
+
+def test_deficit_quotes_the_notification_forecast_for_a_payment_it_cannot_cover():
+    shortfall = {"date": "2026-12-15", "kind": "PAYMENT", "label": "Kredi taksiti", "category": "CREDIT",
+                 "amount": 8000, "balanceBefore": 3387.1, "missing": 4612.9}
+    alert = alerts_for(DEFICIT_PROFILE, [], forecast=_forecast(shortfall, pace_spending="45000",
+                                                               plan_spending="12000"))[0]
+    assert alert.code == "MONTHLY_DEFICIT"
+    # 8 days away: CRITICAL, like the service's own SHORTFALL_RISK alert (31-day line)
+    assert alert.severity == "CRITICAL"
+    assert alert.message.endswith("Gün gün nakit tahminine göre bu harcama temponla 15 Aralık 2026 tarihinde "
+                                  "Kredi taksiti ödemesini karşılayamayabilirsin; 4.613 TL eksik kalıyor.")
+
+
+def test_a_far_cash_out_is_a_warning_with_the_same_date_as_the_notifications():
+    shortfall = {"date": "2027-02-20", "kind": "CASH_OUT", "label": None, "category": None,
+                 "amount": 0, "balanceBefore": 10, "missing": 0}
+    alert = alerts_for(DEFICIT_PROFILE, [], forecast=_forecast(shortfall))[0]
+    assert alert.severity == "WARNING"
+    assert alert.message.endswith("planladığın harcamalarla 20 Şubat 2027 tarihinde nakdin tükenebilir.")
+    assert "ayda tükenir" not in alert.message
+
+
+def test_no_shortfall_in_the_forecast_says_the_payments_are_covered():
+    alert = alerts_for(DEFICIT_PROFILE, [], forecast=_forecast())[0]
+    assert alert.severity == "WARNING"
+    assert "7 Mart 2027 tarihine kadar ödemelerin nakdinle karşılanıyor" in alert.message
+
+
+def test_a_broken_forecast_is_ignored():
+    alert = alerts_for(DEFICIT_PROFILE, [], forecast={"today": "yesterday"})[0]
+    assert alert.message == "Her ay 2.000 TL açık veriyorsun: giderlerin ve taksitlerin gelirini aşıyor."
+    assert alert.severity == "CRITICAL"
 
 
 def test_balanced_profile_only_gets_the_reserve_alert():
@@ -83,6 +126,44 @@ def test_proposal_lines_use_the_proposal_numbers_only():
     assert "Aylık yatırılabilir tutar (aylık artan paranın bu payı): 5.800 TL" in lines
     assert "Gerekçeler: İstemediğin Bitcoin yerine Altın kondu." in lines
     assert any(l.startswith("Yatırılabilir pay: %58 (kural: Finansal IQ eksi 30") for l in lines)
+
+
+def test_a_published_institution_proposal_of_the_portfolio_service_is_named_in_turkish():
+    # the shape GET /api/portfolio/{userId}/latest returns for a 4.1 choice (extra fields are ignored)
+    raw = sample_proposal() | {
+        "preferences": {"option": "INSTITUTION", "riskLevel": "MEDIUM", "institutionStyle": "YAPIKREDI",
+                        "focusAssets": [], "excludedAssets": []},
+        "allocations": [{"asset": "TRY_DEPOSIT", "percent": 50, "amount": 200}, {"asset": "TRY_BOND", "percent": 25, "amount": 100},
+                        {"asset": "TRY_EQUITY", "percent": 10, "amount": 40}, {"asset": "GOLD", "percent": 10, "amount": 40},
+                        {"asset": "FOREIGN_EQUITY", "percent": 5, "amount": 20}],
+        "reasons": ["DEBT_FIRST", "PUBLISHED_ALLOCATION:YAPIKREDI:2026-10"],
+        "source": {"name": "Yapı Kredi", "period": "2026-10", "url": "https://example.invalid"}, "stale": False,
+    }
+    lines = proposal_lines(PortfolioProposal.model_validate(raw))
+    assert lines[0] == "Öneri türü: kurum tarzı portföy, Yapı Kredi'nin mevduat temelli paketi"
+    assert "- TL hisse: %10, aylık 40 TL" in lines and "- Yabancı hisse: %5, aylık 20 TL" in lines
+    assert "- TL borçlanma ve faiz fonları: %25, aylık 100 TL" in lines
+    reasons = next(l for l in lines if l.startswith("Gerekçeler: "))
+    assert "borcu azaltmayı" in reasons and "yayımladığı dağılımın aynısı" in reasons
+
+
+def test_the_portfolio_services_own_stale_flag_wins_over_the_dates():
+    latest = {**LATEST_IQ, "createdAt": "2020-01-01T00:00:00"}       # a recalculation keeps the old createdAt
+    stale = explain_portfolio(FakeUserData(latest_iq=latest, portfolio=sample_proposal() | {"stale": True},
+                                           source="service"), FakeModel("x"))
+    assert stale.stale and "yeniden hesaplandı" in stale.explanation
+    fresh = explain_portfolio(FakeUserData(latest_iq=latest, portfolio=sample_proposal() | {"stale": False},
+                                           source="service"), FakeModel("x"))
+    assert not fresh.stale
+
+
+def test_every_reason_code_of_the_portfolio_service_has_a_sentence():
+    codes = ["RESERVE_FIRST", "NO_MONTHLY_SURPLUS", "DEBT_FIRST", "CEILING_RESERVE", "CEILING_NO_SURPLUS", "CEILING_DEBT",
+             "CEILING_IMPATIENCE", "RISK_CEILING_REACHED", "FOCUS:BTC", "PUBLISHED_ALLOCATION:ZIRAAT:2026-10",
+             "EXCLUDED_ASSET_REPLACED:NVDA->GOLD"]
+    for code in codes:
+        sentence = reason_sentence(code)
+        assert sentence and not any(c.isdigit() for c in sentence), code
 
 
 def test_unknown_codes_never_reach_the_prompt_raw():

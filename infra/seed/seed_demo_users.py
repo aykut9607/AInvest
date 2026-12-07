@@ -7,6 +7,7 @@ Needs: Identity (8081), Finance Profile (5293), Financial IQ (5109) and Edge Gat
 Run from the repo root (standard library only, no venv needed):
 
     python infra/seed/seed_demo_users.py
+    python infra/seed/seed_demo_users.py demo.iq50@ainvest.local      (only the accounts named)
 
 Safe to run again: an existing account is logged in instead of registered, and the profile is overwritten.
 All demo accounts use the password below (local development only).
@@ -65,6 +66,10 @@ SCENARIOS = [
     ("demo.extremedebt@ainvest.local", "net debt over 100,000,000 (v2 EXTREME_DEBT -> 0; v3 SOLVENCY_CAP -> 0)",
      [profile(40000, 16000, 4000, 120000000, 96000, 10000000, 1)],
      {"v2": [(0, "EXTREME_DEBT")], "v3": [(0, "SOLVENCY_CAP")]}),
+    # the installment (12,000) covers the 3.5 % monthly interest of the debt (10,500), so the debt ends in about 5 years
+    ("demo.iq50@ainvest.local", "IQ 50 (v3, MEDIUM): the 4.4 live account's IQ; 3.8 months of expenses in reserve (invests: MEDIUM ceiling), 29% installment, 5% savings, debt of 7 months' income paid off in ~5 years",
+     [profile(42000, 28000, 12000, 300000, 99000, 15000, 3)],
+     {"v3": [(50, None)]}),
     ("demo.trend@ainvest.local", "Trend: 4 calculations, finances improve step by step (for /history)",
      [profile(30000, 25000, 7000, 90000, 3000, 10000, 5),
       profile(30000, 22000, 5000, 70000, 15000, 10000, 4),
@@ -118,7 +123,10 @@ def sign_in(email):
 def main():
     rows = []
     failures = 0
+    only = sys.argv[1:]          # optional: just these emails
     for email, description, profiles, expected_by_version in SCENARIOS:
+        if only and email not in only:
+            continue
         token = sign_in(email)
         user_id = user_id_from(token)
         results = []

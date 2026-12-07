@@ -16,7 +16,8 @@ router = APIRouter(tags=["insights"])
 @router.get("/ai/insights/warnings", response_model=WarningsResponse)
 def warnings(data: UserData = Depends(get_user_data)) -> WarningsResponse:
     # the latest IQ result decides the scoring version (and rule) whose thresholds the alerts use
-    return WarningsResponse(alerts=alerts_for(data.profile(), data.history(), data.latest_iq()), disclaimer=DISCLAIMER)
+    return WarningsResponse(alerts=alerts_for(data.profile(), data.history(), data.latest_iq(), data.cash_forecast()),
+                            disclaimer=DISCLAIMER)
 
 
 @router.get("/ai/explain-iq-trend", response_model=TrendResponse)

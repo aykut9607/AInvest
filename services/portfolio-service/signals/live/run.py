@@ -35,7 +35,9 @@ def judge(asset: str, event: Event, table: dict) -> tuple[dict, planning.Plan | 
     if event.fib is None:
         return shown | {"noPlan": "no leg to draw a fib on"}, None
     e = table["evidence"][kind]
-    plan = planning.make(asset, event.side, kind, event.time, s.total, event.entry, event.extreme, event.fib, event.frame, s.categories,
+    # gold and the S&P: the trigger frame and the 15m entry come from different sources; an extreme a hair on the wrong side means no gap
+    extreme = event.extreme if event.side * (event.extreme - event.entry) <= 0 else event.entry
+    plan = planning.make(asset, event.side, kind, event.time, s.total, event.entry, extreme, event.fib, event.frame, s.categories,
                          {"proven": e["proven"], **{k: e[k] for k in ("last30", "shuffled")}}, event.reasons, event.tags)
     return (shown, plan) if plan else (shown | {"noPlan": "entry in the dear half of the fib, or the last target pays less than 1.5 x the stop"}, None)
 

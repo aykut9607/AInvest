@@ -1,0 +1,1022 @@
+{
+ "pooled": {
+  "barbar RSI|N.U": {
+   "w": 836,
+   "f": 2319,
+   "n": 3375
+  },
+  "barbar RSI + fib|N.U": {
+   "w": 176,
+   "f": 545,
+   "n": 767
+  },
+  "barbar CVD|N.U": {
+   "w": 1154,
+   "f": 3465,
+   "n": 4928
+  },
+  "barbar CVD + fib|N.U": {
+   "w": 255,
+   "f": 752,
+   "n": 1077
+  },
+  "barbar RSI+CVD|N.U": {
+   "w": 90,
+   "f": 242,
+   "n": 360
+  },
+  "barbar RSI+CVD + fib|N.U": {
+   "w": 26,
+   "f": 49,
+   "n": 80
+  },
+  "bizim RSI + fib + ilk + 5 mum|N.U": {
+   "w": 206,
+   "f": 486,
+   "n": 719
+  },
+  "bizim CVD + fib + ilk + 5 mum|N.U": {
+   "w": 170,
+   "f": 434,
+   "n": 627
+  },
+  "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|N.U": {
+   "w": 194,
+   "f": 451,
+   "n": 670
+  },
+  "bizim RSI veya CVD + fib + ilk + 5 mum|N.U": {
+   "w": 186,
+   "f": 465,
+   "n": 678
+  },
+  "bizim RSI + 5 mum (fib'siz)|N.U": {
+   "w": 9908,
+   "f": 28822,
+   "n": 41103
+  },
+  "referans: uyumsuzluksuz yeni tepe/dip|N.U": {
+   "w": 14611,
+   "f": 109875,
+   "n": 125978
+  },
+  "referans: uyumsuzluksuz, fib bölgesinde|N.U": {
+   "w": 2594,
+   "f": 21492,
+   "n": 24389
+  },
+  "barbar RSI|P.U": {
+   "w": 826,
+   "f": 2050,
+   "n": 3127
+  },
+  "barbar RSI + fib|P.U": {
+   "w": 146,
+   "f": 395,
+   "n": 593
+  },
+  "barbar CVD|P.U": {
+   "w": 830,
+   "f": 2497,
+   "n": 3626
+  },
+  "barbar CVD + fib|P.U": {
+   "w": 118,
+   "f": 453,
+   "n": 623
+  },
+  "barbar RSI+CVD|P.U": {
+   "w": 82,
+   "f": 188,
+   "n": 296
+  },
+  "barbar RSI+CVD + fib|P.U": {
+   "w": 10,
+   "f": 44,
+   "n": 60
+  },
+  "bizim RSI + fib + ilk + 5 mum|P.U": {
+   "w": 242,
+   "f": 431,
+   "n": 702
+  },
+  "bizim CVD + fib + ilk + 5 mum|P.U": {
+   "w": 197,
+   "f": 358,
+   "n": 590
+  },
+  "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|P.U": {
+   "w": 200,
+   "f": 377,
+   "n": 609
+  },
+  "bizim RSI veya CVD + fib + ilk + 5 mum|P.U": {
+   "w": 242,
+   "f": 411,
+   "n": 685
+  },
+  "bizim RSI + 5 mum (fib'siz)|P.U": {
+   "w": 10029,
+   "f": 28969,
+   "n": 41898
+  },
+  "referans: uyumsuzluksuz yeni tepe/dip|P.U": {
+   "w": 15819,
+   "f": 109653,
+   "n": 127464
+  },
+  "referans: uyumsuzluksuz, fib bölgesinde|P.U": {
+   "w": 2307,
+   "f": 17281,
+   "n": 20017
+  }
+ },
+ "sfp_1h": {
+  "N.U": [
+   [
+    "SFP tek başına (hepsi) (SFP 1h)",
+    {
+     "w": 24,
+     "f": 89,
+     "n": 116
+    }
+   ],
+   [
+    "SFP + bizim RSI (bu dilimde veya altında) (SFP 1h)",
+    {
+     "w": 20,
+     "f": 60,
+     "n": 83
+    }
+   ],
+   [
+    "SFP + barbar (etiketten sonra giriş) (SFP 1h)",
+    {
+     "w": 2,
+     "f": 5,
+     "n": 7
+    }
+   ]
+  ],
+  "P.U": [
+   [
+    "SFP tek başına (hepsi) (SFP 1h)",
+    {
+     "w": 40,
+     "f": 81,
+     "n": 127
+    }
+   ],
+   [
+    "SFP + bizim RSI (bu dilimde veya altında) (SFP 1h)",
+    {
+     "w": 27,
+     "f": 53,
+     "n": 84
+    }
+   ],
+   [
+    "SFP + barbar (etiketten sonra giriş) (SFP 1h)",
+    {
+     "w": 8,
+     "f": 7,
+     "n": 16
+    }
+   ]
+  ]
+ },
+ "per_frame": {
+  "5m": {
+   "barbar RSI|N.U": {
+    "n": 1948,
+    "worked": 0.225,
+    "failed": 0.691
+   },
+   "barbar RSI + fib|N.U": {
+    "n": 443,
+    "worked": 0.196,
+    "failed": 0.729
+   },
+   "barbar CVD|N.U": {
+    "n": 2740,
+    "worked": 0.2,
+    "failed": 0.717
+   },
+   "barbar CVD + fib|N.U": {
+    "n": 537,
+    "worked": 0.188,
+    "failed": 0.713
+   },
+   "barbar RSI+CVD|N.U": {
+    "n": 207,
+    "worked": 0.232,
+    "failed": 0.676
+   },
+   "barbar RSI+CVD + fib|N.U": {
+    "n": 49,
+    "worked": 0.286,
+    "failed": 0.673
+   },
+   "bizim RSI + fib + ilk + 5 mum|N.U": {
+    "n": 165,
+    "worked": 0.248,
+    "failed": 0.691
+   },
+   "bizim CVD + fib + ilk + 5 mum|N.U": {
+    "n": 138,
+    "worked": 0.268,
+    "failed": 0.703
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|N.U": {
+    "n": 167,
+    "worked": 0.24,
+    "failed": 0.695
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|N.U": {
+    "n": 148,
+    "worked": 0.264,
+    "failed": 0.696
+   },
+   "bizim RSI + 5 mum (fib'siz)|N.U": {
+    "n": 23689,
+    "worked": 0.217,
+    "failed": 0.711
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|N.U": {
+    "n": 75931,
+    "worked": 0.104,
+    "failed": 0.88
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|N.U": {
+    "n": 14572,
+    "worked": 0.094,
+    "failed": 0.888
+   },
+   "barbar RSI|P.U": {
+    "n": 1826,
+    "worked": 0.222,
+    "failed": 0.682
+   },
+   "barbar RSI + fib|P.U": {
+    "n": 331,
+    "worked": 0.208,
+    "failed": 0.671
+   },
+   "barbar CVD|P.U": {
+    "n": 2234,
+    "worked": 0.203,
+    "failed": 0.697
+   },
+   "barbar CVD + fib|P.U": {
+    "n": 384,
+    "worked": 0.164,
+    "failed": 0.727
+   },
+   "barbar RSI+CVD|P.U": {
+    "n": 195,
+    "worked": 0.246,
+    "failed": 0.641
+   },
+   "barbar RSI+CVD + fib|P.U": {
+    "n": 34,
+    "worked": 0.176,
+    "failed": 0.647
+   },
+   "bizim RSI + fib + ilk + 5 mum|P.U": {
+    "n": 166,
+    "worked": 0.313,
+    "failed": 0.608
+   },
+   "bizim CVD + fib + ilk + 5 mum|P.U": {
+    "n": 132,
+    "worked": 0.288,
+    "failed": 0.621
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|P.U": {
+    "n": 156,
+    "worked": 0.282,
+    "failed": 0.622
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|P.U": {
+    "n": 150,
+    "worked": 0.3,
+    "failed": 0.627
+   },
+   "bizim RSI + 5 mum (fib'siz)|P.U": {
+    "n": 23783,
+    "worked": 0.211,
+    "failed": 0.706
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|P.U": {
+    "n": 76028,
+    "worked": 0.107,
+    "failed": 0.873
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|P.U": {
+    "n": 11928,
+    "worked": 0.092,
+    "failed": 0.882
+   }
+  },
+  "15m": {
+   "barbar RSI|N.U": {
+    "n": 673,
+    "worked": 0.276,
+    "failed": 0.686
+   },
+   "barbar RSI + fib|N.U": {
+    "n": 162,
+    "worked": 0.296,
+    "failed": 0.654
+   },
+   "barbar CVD|N.U": {
+    "n": 990,
+    "worked": 0.262,
+    "failed": 0.693
+   },
+   "barbar CVD + fib|N.U": {
+    "n": 244,
+    "worked": 0.238,
+    "failed": 0.709
+   },
+   "barbar RSI+CVD|N.U": {
+    "n": 67,
+    "worked": 0.284,
+    "failed": 0.672
+   },
+   "barbar RSI+CVD + fib|N.U": {
+    "n": 16,
+    "worked": 0.312,
+    "failed": 0.562
+   },
+   "bizim RSI + fib + ilk + 5 mum|N.U": {
+    "n": 165,
+    "worked": 0.285,
+    "failed": 0.679
+   },
+   "bizim CVD + fib + ilk + 5 mum|N.U": {
+    "n": 135,
+    "worked": 0.244,
+    "failed": 0.696
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|N.U": {
+    "n": 157,
+    "worked": 0.312,
+    "failed": 0.662
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|N.U": {
+    "n": 151,
+    "worked": 0.252,
+    "failed": 0.682
+   },
+   "bizim RSI + 5 mum (fib'siz)|N.U": {
+    "n": 8365,
+    "worked": 0.257,
+    "failed": 0.701
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|N.U": {
+    "n": 24503,
+    "worked": 0.126,
+    "failed": 0.866
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|N.U": {
+    "n": 4791,
+    "worked": 0.114,
+    "failed": 0.878
+   },
+   "barbar RSI|P.U": {
+    "n": 600,
+    "worked": 0.297,
+    "failed": 0.64
+   },
+   "barbar RSI + fib|P.U": {
+    "n": 122,
+    "worked": 0.279,
+    "failed": 0.648
+   },
+   "barbar CVD|P.U": {
+    "n": 725,
+    "worked": 0.259,
+    "failed": 0.677
+   },
+   "barbar CVD + fib|P.U": {
+    "n": 128,
+    "worked": 0.227,
+    "failed": 0.734
+   },
+   "barbar RSI+CVD|P.U": {
+    "n": 66,
+    "worked": 0.318,
+    "failed": 0.636
+   },
+   "barbar RSI+CVD + fib|P.U": {
+    "n": 15,
+    "worked": 0.133,
+    "failed": 0.867
+   },
+   "bizim RSI + fib + ilk + 5 mum|P.U": {
+    "n": 148,
+    "worked": 0.311,
+    "failed": 0.642
+   },
+   "bizim CVD + fib + ilk + 5 mum|P.U": {
+    "n": 132,
+    "worked": 0.318,
+    "failed": 0.598
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|P.U": {
+    "n": 139,
+    "worked": 0.331,
+    "failed": 0.612
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|P.U": {
+    "n": 146,
+    "worked": 0.308,
+    "failed": 0.63
+   },
+   "bizim RSI + 5 mum (fib'siz)|P.U": {
+    "n": 8637,
+    "worked": 0.257,
+    "failed": 0.681
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|P.U": {
+    "n": 24855,
+    "worked": 0.139,
+    "failed": 0.848
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|P.U": {
+    "n": 3859,
+    "worked": 0.126,
+    "failed": 0.85
+   }
+  },
+  "30m": {
+   "barbar RSI|N.U": {
+    "n": 343,
+    "worked": 0.28,
+    "failed": 0.668
+   },
+   "barbar RSI + fib|N.U": {
+    "n": 81,
+    "worked": 0.272,
+    "failed": 0.667
+   },
+   "barbar CVD|N.U": {
+    "n": 540,
+    "worked": 0.283,
+    "failed": 0.674
+   },
+   "barbar CVD + fib|N.U": {
+    "n": 133,
+    "worked": 0.308,
+    "failed": 0.662
+   },
+   "barbar RSI+CVD|N.U": {
+    "n": 38,
+    "worked": 0.289,
+    "failed": 0.553
+   },
+   "barbar RSI+CVD + fib|N.U": {
+    "n": 7,
+    "worked": 0.571,
+    "failed": 0.286
+   },
+   "bizim RSI + fib + ilk + 5 mum|N.U": {
+    "n": 141,
+    "worked": 0.305,
+    "failed": 0.667
+   },
+   "bizim CVD + fib + ilk + 5 mum|N.U": {
+    "n": 128,
+    "worked": 0.273,
+    "failed": 0.688
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|N.U": {
+    "n": 135,
+    "worked": 0.333,
+    "failed": 0.637
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|N.U": {
+    "n": 137,
+    "worked": 0.27,
+    "failed": 0.701
+   },
+   "bizim RSI + 5 mum (fib'siz)|N.U": {
+    "n": 4111,
+    "worked": 0.287,
+    "failed": 0.675
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|N.U": {
+    "n": 11993,
+    "worked": 0.139,
+    "failed": 0.857
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|N.U": {
+    "n": 2344,
+    "worked": 0.128,
+    "failed": 0.869
+   },
+   "barbar RSI|P.U": {
+    "n": 319,
+    "worked": 0.354,
+    "failed": 0.58
+   },
+   "barbar RSI + fib|P.U": {
+    "n": 65,
+    "worked": 0.308,
+    "failed": 0.646
+   },
+   "barbar CVD|P.U": {
+    "n": 327,
+    "worked": 0.254,
+    "failed": 0.694
+   },
+   "barbar CVD + fib|P.U": {
+    "n": 55,
+    "worked": 0.218,
+    "failed": 0.727
+   },
+   "barbar RSI+CVD|P.U": {
+    "n": 19,
+    "worked": 0.368,
+    "failed": 0.579
+   },
+   "barbar RSI+CVD + fib|P.U": {
+    "n": 4,
+    "worked": 0.25,
+    "failed": 0.75
+   },
+   "bizim RSI + fib + ilk + 5 mum|P.U": {
+    "n": 138,
+    "worked": 0.37,
+    "failed": 0.594
+   },
+   "bizim CVD + fib + ilk + 5 mum|P.U": {
+    "n": 108,
+    "worked": 0.361,
+    "failed": 0.583
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|P.U": {
+    "n": 112,
+    "worked": 0.384,
+    "failed": 0.571
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|P.U": {
+    "n": 135,
+    "worked": 0.37,
+    "failed": 0.585
+   },
+   "bizim RSI + 5 mum (fib'siz)|P.U": {
+    "n": 4379,
+    "worked": 0.286,
+    "failed": 0.665
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|P.U": {
+    "n": 12306,
+    "worked": 0.159,
+    "failed": 0.834
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|P.U": {
+    "n": 1949,
+    "worked": 0.162,
+    "failed": 0.829
+   }
+  },
+  "45m": {
+   "barbar RSI|N.U": {
+    "n": 225,
+    "worked": 0.276,
+    "failed": 0.689
+   },
+   "barbar RSI + fib|N.U": {
+    "n": 46,
+    "worked": 0.261,
+    "failed": 0.739
+   },
+   "barbar CVD|N.U": {
+    "n": 375,
+    "worked": 0.291,
+    "failed": 0.688
+   },
+   "barbar CVD + fib|N.U": {
+    "n": 91,
+    "worked": 0.33,
+    "failed": 0.67
+   },
+   "barbar RSI+CVD|N.U": {
+    "n": 28,
+    "worked": 0.321,
+    "failed": 0.679
+   },
+   "barbar RSI+CVD + fib|N.U": {
+    "n": 5,
+    "worked": 0.4,
+    "failed": 0.6
+   },
+   "bizim RSI + fib + ilk + 5 mum|N.U": {
+    "n": 129,
+    "worked": 0.31,
+    "failed": 0.667
+   },
+   "bizim CVD + fib + ilk + 5 mum|N.U": {
+    "n": 109,
+    "worked": 0.294,
+    "failed": 0.688
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|N.U": {
+    "n": 108,
+    "worked": 0.315,
+    "failed": 0.667
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|N.U": {
+    "n": 116,
+    "worked": 0.284,
+    "failed": 0.69
+   },
+   "bizim RSI + 5 mum (fib'siz)|N.U": {
+    "n": 2816,
+    "worked": 0.286,
+    "failed": 0.682
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|N.U": {
+    "n": 7817,
+    "worked": 0.147,
+    "failed": 0.851
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|N.U": {
+    "n": 1541,
+    "worked": 0.14,
+    "failed": 0.859
+   },
+   "barbar RSI|P.U": {
+    "n": 208,
+    "worked": 0.341,
+    "failed": 0.611
+   },
+   "barbar RSI + fib|P.U": {
+    "n": 42,
+    "worked": 0.31,
+    "failed": 0.69
+   },
+   "barbar CVD|P.U": {
+    "n": 186,
+    "worked": 0.312,
+    "failed": 0.645
+   },
+   "barbar CVD + fib|P.U": {
+    "n": 31,
+    "worked": 0.29,
+    "failed": 0.677
+   },
+   "barbar RSI+CVD|P.U": {
+    "n": 8,
+    "worked": 0.375,
+    "failed": 0.625
+   },
+   "barbar RSI+CVD + fib|P.U": {
+    "n": 4,
+    "worked": 0.25,
+    "failed": 0.75
+   },
+   "bizim RSI + fib + ilk + 5 mum|P.U": {
+    "n": 127,
+    "worked": 0.354,
+    "failed": 0.614
+   },
+   "bizim CVD + fib + ilk + 5 mum|P.U": {
+    "n": 111,
+    "worked": 0.333,
+    "failed": 0.631
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|P.U": {
+    "n": 108,
+    "worked": 0.296,
+    "failed": 0.676
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|P.U": {
+    "n": 128,
+    "worked": 0.383,
+    "failed": 0.586
+   },
+   "bizim RSI + 5 mum (fib'siz)|P.U": {
+    "n": 2858,
+    "worked": 0.309,
+    "failed": 0.654
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|P.U": {
+    "n": 8268,
+    "worked": 0.16,
+    "failed": 0.835
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|P.U": {
+    "n": 1293,
+    "worked": 0.175,
+    "failed": 0.817
+   }
+  },
+  "1h": {
+   "barbar RSI|N.U": {
+    "n": 186,
+    "worked": 0.285,
+    "failed": 0.683
+   },
+   "barbar RSI + fib|N.U": {
+    "n": 35,
+    "worked": 0.2,
+    "failed": 0.8
+   },
+   "barbar CVD|N.U": {
+    "n": 283,
+    "worked": 0.297,
+    "failed": 0.682
+   },
+   "barbar CVD + fib|N.U": {
+    "n": 72,
+    "worked": 0.347,
+    "failed": 0.653
+   },
+   "barbar RSI+CVD|N.U": {
+    "n": 20,
+    "worked": 0.15,
+    "failed": 0.85
+   },
+   "barbar RSI+CVD + fib|N.U": {
+    "n": 3,
+    "worked": 0.333,
+    "failed": 0.667
+   },
+   "bizim RSI + fib + ilk + 5 mum|N.U": {
+    "n": 119,
+    "worked": 0.294,
+    "failed": 0.672
+   },
+   "bizim CVD + fib + ilk + 5 mum|N.U": {
+    "n": 117,
+    "worked": 0.282,
+    "failed": 0.684
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|N.U": {
+    "n": 103,
+    "worked": 0.252,
+    "failed": 0.709
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|N.U": {
+    "n": 126,
+    "worked": 0.31,
+    "failed": 0.659
+   },
+   "bizim RSI + 5 mum (fib'siz)|N.U": {
+    "n": 2122,
+    "worked": 0.296,
+    "failed": 0.674
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|N.U": {
+    "n": 5734,
+    "worked": 0.145,
+    "failed": 0.853
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|N.U": {
+    "n": 1141,
+    "worked": 0.142,
+    "failed": 0.856
+   },
+   "barbar RSI|P.U": {
+    "n": 174,
+    "worked": 0.339,
+    "failed": 0.621
+   },
+   "barbar RSI + fib|P.U": {
+    "n": 33,
+    "worked": 0.303,
+    "failed": 0.697
+   },
+   "barbar CVD|P.U": {
+    "n": 154,
+    "worked": 0.305,
+    "failed": 0.669
+   },
+   "barbar CVD + fib|P.U": {
+    "n": 25,
+    "worked": 0.2,
+    "failed": 0.76
+   },
+   "barbar RSI+CVD|P.U": {
+    "n": 8,
+    "worked": 0.375,
+    "failed": 0.625
+   },
+   "barbar RSI+CVD + fib|P.U": {
+    "n": 3,
+    "worked": 0.0,
+    "failed": 1.0
+   },
+   "bizim RSI + fib + ilk + 5 mum|P.U": {
+    "n": 123,
+    "worked": 0.39,
+    "failed": 0.61
+   },
+   "bizim CVD + fib + ilk + 5 mum|P.U": {
+    "n": 107,
+    "worked": 0.383,
+    "failed": 0.598
+   },
+   "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum|P.U": {
+    "n": 94,
+    "worked": 0.372,
+    "failed": 0.617
+   },
+   "bizim RSI veya CVD + fib + ilk + 5 mum|P.U": {
+    "n": 126,
+    "worked": 0.421,
+    "failed": 0.563
+   },
+   "bizim RSI + 5 mum (fib'siz)|P.U": {
+    "n": 2241,
+    "worked": 0.297,
+    "failed": 0.671
+   },
+   "referans: uyumsuzluksuz yeni tepe/dip|P.U": {
+    "n": 6007,
+    "worked": 0.163,
+    "failed": 0.832
+   },
+   "referans: uyumsuzluksuz, fib bölgesinde|P.U": {
+    "n": 988,
+    "worked": 0.18,
+    "failed": 0.814
+   }
+  }
+ },
+ "result": {
+  "N.U": {
+   "winner": "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum",
+   "rows": {
+    "barbar RSI+CVD + fib": {
+     "w": 26,
+     "f": 49,
+     "n": 80
+    },
+    "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum": {
+     "w": 194,
+     "f": 451,
+     "n": 670
+    },
+    "bizim RSI + fib + ilk + 5 mum": {
+     "w": 206,
+     "f": 486,
+     "n": 719
+    },
+    "SFP + barbar (etiketten sonra giriş) (SFP 1h)": {
+     "w": 2,
+     "f": 5,
+     "n": 7
+    },
+    "bizim RSI veya CVD + fib + ilk + 5 mum": {
+     "w": 186,
+     "f": 465,
+     "n": 678
+    },
+    "bizim CVD + fib + ilk + 5 mum": {
+     "w": 170,
+     "f": 434,
+     "n": 627
+    },
+    "barbar RSI+CVD": {
+     "w": 90,
+     "f": 242,
+     "n": 360
+    },
+    "barbar RSI": {
+     "w": 836,
+     "f": 2319,
+     "n": 3375
+    },
+    "bizim RSI + 5 mum (fib'siz)": {
+     "w": 9908,
+     "f": 28822,
+     "n": 41103
+    },
+    "SFP + bizim RSI (bu dilimde veya altında) (SFP 1h)": {
+     "w": 20,
+     "f": 60,
+     "n": 83
+    },
+    "barbar CVD + fib": {
+     "w": 255,
+     "f": 752,
+     "n": 1077
+    },
+    "barbar CVD": {
+     "w": 1154,
+     "f": 3465,
+     "n": 4928
+    },
+    "barbar RSI + fib": {
+     "w": 176,
+     "f": 545,
+     "n": 767
+    },
+    "SFP tek başına (hepsi) (SFP 1h)": {
+     "w": 24,
+     "f": 89,
+     "n": 116
+    },
+    "referans: uyumsuzluksuz yeni tepe/dip": {
+     "w": 14611,
+     "f": 109875,
+     "n": 125978
+    },
+    "referans: uyumsuzluksuz, fib bölgesinde": {
+     "w": 2594,
+     "f": 21492,
+     "n": 24389
+    }
+   }
+  },
+  "P.U": {
+   "winner": "bizim RSI veya CVD + fib + ilk + 5 mum",
+   "rows": {
+    "SFP + barbar (etiketten sonra giriş) (SFP 1h)": {
+     "w": 8,
+     "f": 7,
+     "n": 16
+    },
+    "bizim RSI veya CVD + fib + ilk + 5 mum": {
+     "w": 242,
+     "f": 411,
+     "n": 685
+    },
+    "bizim RSI + fib + ilk + 5 mum": {
+     "w": 242,
+     "f": 431,
+     "n": 702
+    },
+    "bizim CVD + fib + ilk + 5 mum": {
+     "w": 197,
+     "f": 358,
+     "n": 590
+    },
+    "bizim RSI ve CVD (aynı mum) + fib + ilk + 5 mum": {
+     "w": 200,
+     "f": 377,
+     "n": 609
+    },
+    "SFP + bizim RSI (bu dilimde veya altında) (SFP 1h)": {
+     "w": 27,
+     "f": 53,
+     "n": 84
+    },
+    "SFP tek başına (hepsi) (SFP 1h)": {
+     "w": 40,
+     "f": 81,
+     "n": 127
+    },
+    "barbar RSI+CVD": {
+     "w": 82,
+     "f": 188,
+     "n": 296
+    },
+    "barbar RSI": {
+     "w": 826,
+     "f": 2050,
+     "n": 3127
+    },
+    "barbar RSI + fib": {
+     "w": 146,
+     "f": 395,
+     "n": 593
+    },
+    "bizim RSI + 5 mum (fib'siz)": {
+     "w": 10029,
+     "f": 28969,
+     "n": 41898
+    },
+    "barbar CVD": {
+     "w": 830,
+     "f": 2497,
+     "n": 3626
+    },
+    "barbar CVD + fib": {
+     "w": 118,
+     "f": 453,
+     "n": 623
+    },
+    "barbar RSI+CVD + fib": {
+     "w": 10,
+     "f": 44,
+     "n": 60
+    },
+    "referans: uyumsuzluksuz yeni tepe/dip": {
+     "w": 15819,
+     "f": 109653,
+     "n": 127464
+    },
+    "referans: uyumsuzluksuz, fib bölgesinde": {
+     "w": 2307,
+     "f": 17281,
+     "n": 20017
+    }
+   }
+  }
+ }
+}

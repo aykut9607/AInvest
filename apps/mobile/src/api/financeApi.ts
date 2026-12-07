@@ -1,4 +1,4 @@
-import type { ApiResult, FactorBreakdown, FinancialProfile, IqResult, ProfileForm, Segment } from "../types";
+import type { ApiResult, FactorBreakdown, FinancialProfile, IqResult, KeptProfileFields, ProfileForm, Segment } from "../types";
 import { authorizedRequest } from "./authorizedRequest";
 import { ApiError, messageFrom } from "./http";
 
@@ -24,12 +24,32 @@ export async function getProfile(userId: string): Promise<FinancialProfile | nul
   return body.data;
 }
 
-export async function saveProfile(userId: string, form: ProfileForm): Promise<void> {
+const KEPT_KEYS: (keyof KeptProfileFields)[] = [
+  "incomeDay",
+  "monthlyPayments",
+  "billsOnTime",
+  "minimumPaymentMonths",
+  "latePayments",
+  "riskPreference",
+];
+
+// the saved fields to send back on save (see KeptProfileFields); null and missing ones are left out
+export function keptFields(profile: FinancialProfile | null): KeptProfileFields {
+  const kept: Record<string, unknown> = {};
+  if (!profile) return kept;
+  for (const key of KEPT_KEYS) {
+    if (profile[key] !== undefined && profile[key] !== null) kept[key] = profile[key];
+  }
+  return kept as KeptProfileFields;
+}
+
+export async function saveProfile(userId: string, form: ProfileForm, kept: KeptProfileFields = {}): Promise<void> {
   const { status, body } = await authorizedRequest<ApiResult<null>>(
     `/api/Profiles/${encodeURIComponent(userId)}`,
     {
       method: "PUT",
       body: {
+        ...kept,
         monthlyIncome: toNumber(form.monthlyIncome),
         monthlyExpenses: toNumber(form.monthlyExpenses),
         monthlyDebtPayment: toNumber(form.monthlyDebtPayment),

@@ -1,0 +1,70 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4.4 puanlama sistemi: basitçe</title><style>:root{color-scheme:light}@page{size:A4;margin:15mm 14mm}body{font:10.5pt/1.42 "Segoe UI",system-ui,sans-serif;color:#1b1f24;background:#fff;max-width:820px;margin:0 auto;padding:0 8px}
+h1{font-size:19pt;margin:0 0 4px;line-height:1.2}h2{font-size:13.5pt;margin:20px 0 6px;border-bottom:1px solid #d5d9de;padding-bottom:3px;break-after:avoid}h3{font-size:11.5pt;margin:12px 0 4px;break-after:avoid}
+p,ul,ol{margin:6px 0}li{margin:3px 0}.n{color:#5a636e;font-size:9.5pt}a{color:#2458a6}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:9.8pt;font-variant-numeric:tabular-nums}th,td{border:1px solid #d5d9de;padding:4px 7px;text-align:right;vertical-align:top}
+th{background:#f1f3f5;text-align:center}td:first-child{text-align:left}.l td{text-align:left}tr,table{break-inside:avoid}.b{background:#eef4fb;border:1px solid #c6d9ee;border-radius:6px;padding:9px 12px;margin:10px 0;break-inside:avoid}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;break-inside:avoid}.r{display:grid;grid-template-columns:88px 1fr 34px;gap:6px;align-items:center;font-size:9pt;margin:3px 0}.r i{display:block;height:9px}.r i b{display:block;height:9px;background:#2f6db3;border-radius:0 3px 3px 0}.r em{font-style:normal;text-align:right}
+@media(max-width:600px){.cols{grid-template-columns:1fr}}</style></head><body>
+<h1>4.4 puanlama sistemi: basitçe</h1>
+<p class="n">25 Kasım 2026 · önceki iki belgenin kısa eki</p>
+<div class="b"><b>26 Kasım gecesi güncellendi:</b> puan tablosu artık üç paritede ortak, sınırlar değişti (BTC 29,3 / 34,3 / 39,7). Aşağıdaki "Adım 2" çubukları güncel tablodan; adım 5'teki örnekler bir önceki tabloyla hesaplanmıştır. Güncel hesap ve deneme: <b>ONAY-SISTEMI-4.4-2026-11-26.html</b>.</div>
+<div class="b"><b>Fikir:</b> Geçmişte işe yaramış onaylar puan taşır. Aynı anda ne kadar çok onay varsa puan o kadar yüksek, en çok 100. Eksi puan yok.</div>
+
+<h2>Adım 1 · Her kuralın geçmiş puanı</h2>
+<ol><li>Kuralın olduğu tepelerde %2 gitme oranı eksi olmadığı tepelerdeki oran = <b>fark</b>.</li>
+<li>Farkın güvenli kısmı alınır (%80 alt sınır: az örnekli kural abartılamaz).</li>
+<li>Sahte fiyatta çıkan fark <b>düşülür</b>.</li>
+<li>Çok test yapıldığı için sıkı sınır (Benjamini-Hochberg %5) ve <b>son %30'da da tutma</b> şartı.</li>
+<li>Geçemeyen 0 alır. Parite içinde hepsi birlikte 100 olacak şekilde ölçeklenir.</li></ol>
+
+<h2>Adım 2 · Kategori puanı (toplam 100)</h2>
+<p>Kategorinin en iyi kuralının 12 dilimdeki ortalaması; karekök alınır ki belirsiz farklar abartılmasın. Elliott en yüksek (senin kararın).</p>
+<div class="cols"><div><h3>BTC</h3><div class="r"><span>Funding</span><i><b style="width:100%"></b></i><em>16,4</em></div><div class="r"><span>Elliott</span><i><b style="width:100%"></b></i><em>16,4</em></div><div class="r"><span>Fibonacci</span><i><b style="width:64%"></b></i><em>10,5</em></div><div class="r"><span>Uyumsuzluk</span><i><b style="width:63%"></b></i><em>10,4</em></div><div class="r"><span>Harmonik</span><i><b style="width:50%"></b></i><em>8,2</em></div><div class="r"><span>EXT bandı</span><i><b style="width:49%"></b></i><em>8,0</em></div><div class="r"><span>Hacim profili</span><i><b style="width:45%"></b></i><em>7,3</em></div><div class="r"><span>Önceki dönem</span><i><b style="width:41%"></b></i><em>6,7</em></div><div class="r"><span>Smart money</span><i><b style="width:38%"></b></i><em>6,3</em></div><div class="r"><span>SFP</span><i><b style="width:37%"></b></i><em>6,1</em></div><div class="r"><span>Price action</span><i><b style="width:23%"></b></i><em>3,7</em></div></div><div><h3>Altın</h3><div class="r"><span>Funding</span><i><b style="width:100%"></b></i><em>16,4</em></div><div class="r"><span>Elliott</span><i><b style="width:100%"></b></i><em>16,4</em></div><div class="r"><span>Fibonacci</span><i><b style="width:64%"></b></i><em>10,5</em></div><div class="r"><span>Uyumsuzluk</span><i><b style="width:63%"></b></i><em>10,4</em></div><div class="r"><span>Harmonik</span><i><b style="width:50%"></b></i><em>8,2</em></div><div class="r"><span>EXT bandı</span><i><b style="width:49%"></b></i><em>8,0</em></div><div class="r"><span>Hacim profili</span><i><b style="width:45%"></b></i><em>7,3</em></div><div class="r"><span>Önceki dönem</span><i><b style="width:41%"></b></i><em>6,7</em></div><div class="r"><span>Smart money</span><i><b style="width:38%"></b></i><em>6,3</em></div><div class="r"><span>SFP</span><i><b style="width:37%"></b></i><em>6,1</em></div><div class="r"><span>Price action</span><i><b style="width:23%"></b></i><em>3,7</em></div></div><div><h3>S&amp;P 500</h3><div class="r"><span>Funding</span><i><b style="width:100%"></b></i><em>16,4</em></div><div class="r"><span>Elliott</span><i><b style="width:100%"></b></i><em>16,4</em></div><div class="r"><span>Fibonacci</span><i><b style="width:64%"></b></i><em>10,5</em></div><div class="r"><span>Uyumsuzluk</span><i><b style="width:63%"></b></i><em>10,4</em></div><div class="r"><span>Harmonik</span><i><b style="width:50%"></b></i><em>8,2</em></div><div class="r"><span>EXT bandı</span><i><b style="width:49%"></b></i><em>8,0</em></div><div class="r"><span>Hacim profili</span><i><b style="width:45%"></b></i><em>7,3</em></div><div class="r"><span>Önceki dönem</span><i><b style="width:41%"></b></i><em>6,7</em></div><div class="r"><span>Smart money</span><i><b style="width:38%"></b></i><em>6,3</em></div><div class="r"><span>SFP</span><i><b style="width:37%"></b></i><em>6,1</em></div><div class="r"><span>Price action</span><i><b style="width:23%"></b></i><em>3,7</em></div></div></div>
+<p class="n">Listede olmayan kategori o varlıkta kendini kanıtlamadı: 0 puan.</p>
+
+<h2>Adım 3 · Zaman dilimi çarpanı</h2>
+<table><tr><th>15m</th><th>30m</th><th>45m</th><th>1h</th><th>2h</th><th>4h</th><th>6h</th><th>12h</th><th>1d</th><th>3d</th><th>1w</th><th>1M</th></tr><tr><td>0,45</td><td>0,50</td><td>0,55</td><td>0,60</td><td>0,65</td><td>0,70</td><td>0,75</td><td>0,80</td><td>0,85</td><td>0,90</td><td>0,95</td><td>1,00</td></tr></table>
+<p>Büyük dilimdeki onay daha değerli (senin kararın). Eşit adımlar ölçümden gelmiyor, Claude'un seçimi.</p>
+
+<h2>Adım 4 · Kural kalitesi (0–1)</h2>
+<p>Kuralın, kategorisinin en iyisine göre ne kadar iyi olduğu. <b>Yalnız kuralın kendi ölçümü sayılır</b> (25 Kasım gecesi kararın); kanıtlamayan kural 0 alır, kategorisinden ödünç alamaz. BTC'den örnekler:</p>
+<table class="l"><tr><th>Kategori</th><th>Kalite</th></tr>
+<tr><td>Elliott</td><td>12345 sonu uzamasız 1,00 · 3. dalga uzayan 0,95 · 5. dalga uzayan 0,75 · ABC zigzag 0,44 · X sonu 0,04</td></tr>
+<tr><td>Uyumsuzluk</td><td>hacim 1,00 · RSI 0,86 · CVD 0,17</td></tr>
+<tr><td>Fibonacci</td><td>trend fib 1,79 → 1,00 · 1,618 → 0,90 · 1,272 → 0,40</td></tr>
+<tr><td>SFP</td><td>RSI ve hacim uyumsuz 1,00 · diğerleri 0</td></tr>
+<tr><td>Harmonik</td><td>Butterfly 1,00 · diğerleri 0</td></tr>
+<tr><td>Smart money</td><td>order block 1,00 · FVG 0,70 · diğerleri 0</td></tr></table>
+
+<h2>Adım 5 · Toplama</h2>
+<p><b>Puan = kategori puanı × dilim çarpanı × kalite</b>, her kategori <b>bir kez</b> (en yüksek hali). 10 tane SFP, 1 SFP kadar sayılır; puan şişmez.</p>
+<h3>Gerçek örnek 1: BTC, 1 Temmuz 2026 02:00 UTC, long, giriş 58.771</h3>
+<table class="l"><tr><th>Onay</th><th>Dilim</th><th>Kategori</th><th>× dilim</th><th>× kalite</th><th>= puan</th></tr>
+<tr><td>Elliott 12345 sonu, 3. dalga uzayan</td><td>6h</td><td>17,5</td><td>0,75</td><td>0,95</td><td>12,4</td></tr>
+<tr><td>RSI uyumsuzluğu</td><td>1w</td><td>14,0</td><td>0,95</td><td>0,86</td><td>11,5</td></tr>
+<tr><td>Harmonik Butterfly</td><td>4h</td><td>11,1</td><td>0,70</td><td>1,00</td><td>7,8</td></tr>
+<tr><td>Trend fib 1,618</td><td>2h</td><td>9,3</td><td>0,65</td><td>0,90</td><td>5,5</td></tr>
+<tr><td>SFP, RSI ve hacim uyumsuz</td><td>2h</td><td>7,6</td><td>0,65</td><td>1,00</td><td>4,9</td></tr>
+<tr><td>Order block, ilk dokunuş</td><td>30m</td><td>6,3</td><td>0,50</td><td>1,00</td><td>3,2</td></tr>
+<tr><td><b>Toplam</b></td><td></td><td></td><td></td><td></td><td><b>45,2 → Swing</b></td></tr></table>
+<p>Sonuç: <b>kazandı</b> (stop %1,8; fiyat %8,9 gitti).</p>
+<h3>Gerçek örnek 2: BTC, 24 Ağustos 2026 16:00 UTC, short, 41,1 puan → Swing</h3>
+<p>Elliott 14,1 (1d) + RSI uyumsuzluğu 12,1 (1M) + Butterfly 7,2 (2h) + SFP 5,3 (4h) + FVG 2,4 (45m). Sonuç: <b>stop oldu</b> (stop %1,4).</p>
+<p class="n">Kararının etkisi: 8 Ekim 2026'daki zararlı long eski hesapla 47 puandı (Swing), yeni hesapla 24,5; artık işlem açılmıyor.</p>
+
+<h2>Puan sınırları ve gerçek sonuç (BTC)</h2>
+<p class="n">Bu tablo puanı tek hedefle (1,5R) ölçer. Kademeli kâr ve kasa sonucu 2. belgede.</p>
+<table><tr><th>Puan</th><th>Tür</th><th>İlk %70 kazanma</th><th>Son %30 kazanma</th><th>Son %30 ortalama</th><th>Sahte fiyat</th></tr>
+<tr><td>0–10</td><td>–</td><td>%38 (2.435)</td><td>%41 (915)</td><td>−0,32R</td><td>%39</td></tr>
+<tr><td>10–20</td><td>–</td><td>%40 (12.796)</td><td>%39 (6.236)</td><td>−0,32R</td><td>%40</td></tr>
+<tr><td>20–29,3</td><td>–</td><td>%38 (6.671)</td><td>%41 (3.175)</td><td>−0,22R</td><td>%40</td></tr>
+<tr><td>29,3–34,5</td><td>Scalp</td><td>%43 (1.466)</td><td>%40 (729)</td><td>−0,22R</td><td>%39</td></tr>
+<tr><td>34,5–40,5</td><td>Scalp-swing</td><td>%40 (615)</td><td>%44 (277)</td><td>−0,12R</td><td>%41</td></tr>
+<tr><td>40,5+</td><td>Swing</td><td>%48 (364)</td><td>%41 (121)</td><td>−0,16R</td><td>%50</td></tr></table>
+<p>Kazanma = stop olmadan 1,5R; rastgele giriş %40. Parantez içi işlem sayısı. Ortanca puan 17, geçmişte görülen en yüksek 69,9 (70 sınırı bu yüzden hiç dolmuyordu).</p>
+<div class="b"><b>Okuması:</b> yüksek puanda ilk %70'te %48 görünüyor, ama <b>sahte fiyatta da %50</b> ve sınavda %41. Yani bugünkü haliyle puan iyi girişi kötüden ayırmıyor; hesap doğru, kanıt yok.</div>
+
+<h2>Senin vereceğin kararlar</h2>
+<ol><li>%2 eşiği dilime ve pariteye göre değişsin mi?</li>
+<li>Tek bir onay en çok 15 puan olsun mu? (S&amp;P 6h'te 36 örnekli bir kural tabloda 45 puan alıyor; motor 50'den az örnekli hücreyi zaten saymıyor.)</li></ol>
+
+</body></html>

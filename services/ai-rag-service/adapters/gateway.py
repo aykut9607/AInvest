@@ -32,6 +32,8 @@ class UserData(Protocol):
     def history(self) -> list[dict]: ...
     # (proposal, source) with source "sample" or "service"
     def portfolio(self) -> tuple[dict | None, str]: ...
+    # the Notification Service's day-by-day cash forecast; None when there is none or the service does not answer
+    def cash_forecast(self) -> dict | None: ...
 
 
 class GatewayClient:
@@ -85,6 +87,16 @@ class GatewayUserData:
     def history(self) -> list[dict]:
         return self._once("history", lambda: self._client.get_data(
             f"/api/financial-iq/{self._user}/history", {"take": 12}) or [])
+
+    def cash_forecast(self) -> dict | None:
+        # optional: without it the deficit alert just leaves out when the cash runs out, so a Notification Service
+        # that is down (or a profile it cannot read) never breaks the warnings
+        def fetch():
+            try:
+                return self._client.get_data(f"/api/notifications/{self._user}/forecast")
+            except GatewayError:
+                return None
+        return self._once("forecast", fetch)
 
     def portfolio(self) -> tuple[dict | None, str]:
         if self._portfolio_source == "sample":

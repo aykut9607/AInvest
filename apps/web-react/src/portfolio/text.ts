@@ -98,7 +98,8 @@ export const ASSET: Record<string, string> = { BTC: "Bitcoin", GOLD: "Altın", S
 
 export function zone(kind: string): string {
   if (kind.startsWith("HALF_AT_")) return `Yarı kâr (${zone(kind.slice(8))})`;
-  const known: Record<string, string> = { HALF: "Yarı kâr (+%50)", SCALP_TP: "Scalp TP", MARKET_SELL: "Market sell", STOP: "Stop", ENTRY_STOP: "Girişteki stop" };
+  const known: Record<string, string> = { HALF: "Yarı kâr (+%50)", SCALP_TP: "Scalp TP", MARKET_SELL: "Market sell", STOP: "Stop", ENTRY_STOP: "Girişteki stop", PROFIT_STOP: "Kârdaki stop" };
+  if (kind.startsWith("TP_")) return `Kâr ${kind.slice(3).replace(".", ",")}`;          // v1, plan C: TP_1.5R -> Kâr 1,5R
   return known[kind] ?? kind.replace("TREND_", "Trend ").replace(".", ",");
 }
 

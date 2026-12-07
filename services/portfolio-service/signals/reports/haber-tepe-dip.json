@@ -1,0 +1,787 @@
+{
+ "labels": 1377,
+ "results": [
+  {
+   "asset": "BTC",
+   "covered_days": 91,
+   "days": 220,
+   "first": "2026-08-17",
+   "last": "2026-12-06",
+   "thresholds": {
+    "10": {
+     "pivots": [
+      {
+       "date": "2026-05-06",
+       "kind": "tepe",
+       "price": 82828.7,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 46.0,
+       "next_move": -28.67206656629888,
+       "next_date": "2026-06-05"
+      },
+      {
+       "date": "2026-06-05",
+       "kind": "dip",
+       "price": 59080.0,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 12.0,
+       "next_move": 13.837846987136082,
+       "next_date": "2026-06-15"
+      },
+      {
+       "date": "2026-06-15",
+       "kind": "tepe",
+       "price": 67255.4,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 20.0,
+       "next_move": -14.120501848178723,
+       "next_date": "2026-07-01"
+      },
+      {
+       "date": "2026-07-01",
+       "kind": "dip",
+       "price": 57758.6,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 11.0,
+       "next_move": 51.293660164893204,
+       "next_date": "2026-09-21"
+      },
+      {
+       "date": "2026-09-21",
+       "kind": "tepe",
+       "price": 87385.1,
+       "in_window": true,
+       "pos": 21,
+       "neg": 3,
+       "net": 0.75,
+       "pos_np": 12,
+       "neg_np": 3,
+       "net_np": 0.6,
+       "fear": 70.0,
+       "next_move": -36.91521781173221,
+       "next_date": "2026-11-21"
+      },
+      {
+       "date": "2026-11-21",
+       "kind": "dip",
+       "price": 55126.7,
+       "in_window": true,
+       "pos": 10,
+       "neg": 44,
+       "net": -0.6296296296296297,
+       "pos_np": 7,
+       "neg_np": 18,
+       "net_np": -0.44,
+       "fear": 12.0,
+       "next_move": 17.135253878791957,
+       "next_date": "2026-11-23"
+      },
+      {
+       "date": "2026-11-23",
+       "kind": "tepe",
+       "price": 64572.8,
+       "in_window": true,
+       "pos": 26,
+       "neg": 14,
+       "net": 0.3,
+       "pos_np": 13,
+       "neg_np": 12,
+       "net_np": 0.04,
+       "fear": 11.0,
+       "next_move": -36.81999231874722,
+       "next_date": "2026-12-05"
+      },
+      {
+       "date": "2026-12-05",
+       "kind": "dip",
+       "price": 40797.1,
+       "in_window": true,
+       "pos": 27,
+       "neg": 55,
+       "net": -0.34146341463414637,
+       "pos_np": 27,
+       "neg_np": 25,
+       "net_np": 0.038461538461538464,
+       "fear": 9.0,
+       "next_move": null,
+       "next_date": null
+      }
+     ],
+     "summary": {
+      "dip": {
+       "n": 2,
+       "net": -0.485546522131888,
+       "net_p": 0.02575,
+       "net_np": -0.20076923076923076,
+       "net_np_p": 0.18085,
+       "fear": 10.5,
+       "fear_p": 0.02
+      },
+      "tepe": {
+       "n": 2,
+       "net": 0.525,
+       "net_p": 0.0143,
+       "net_np": 0.32,
+       "net_np_p": 0.0667,
+       "fear": 40.5,
+       "fear_p": 0.61625
+      }
+     }
+    },
+    "8": {
+     "pivots": [
+      {
+       "date": "2026-05-01",
+       "kind": "dip",
+       "price": 76265.4,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 26.0,
+       "next_move": 8.605868454108956,
+       "next_date": "2026-05-06"
+      },
+      {
+       "date": "2026-05-06",
+       "kind": "tepe",
+       "price": 82828.7,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 46.0,
+       "next_move": -28.67206656629888,
+       "next_date": "2026-06-05"
+      },
+      {
+       "date": "2026-06-05",
+       "kind": "dip",
+       "price": 59080.0,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 12.0,
+       "next_move": 13.837846987136082,
+       "next_date": "2026-06-15"
+      },
+      {
+       "date": "2026-06-15",
+       "kind": "tepe",
+       "price": 67255.4,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 20.0,
+       "next_move": -14.120501848178723,
+       "next_date": "2026-07-01"
+      },
+      {
+       "date": "2026-07-01",
+       "kind": "dip",
+       "price": 57758.6,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 11.0,
+       "next_move": 42.45982416471315,
+       "next_date": "2026-09-03"
+      },
+      {
+       "date": "2026-09-03",
+       "kind": "tepe",
+       "price": 82282.8,
+       "in_window": true,
+       "pos": 25,
+       "neg": 26,
+       "net": -0.0196078431372549,
+       "pos_np": 21,
+       "neg_np": 25,
+       "net_np": -0.08695652173913043,
+       "fear": 65.0,
+       "next_move": -8.961046537064865,
+       "next_date": "2026-09-15"
+      },
+      {
+       "date": "2026-09-15",
+       "kind": "dip",
+       "price": 74909.4,
+       "in_window": true,
+       "pos": 17,
+       "neg": 31,
+       "net": -0.2916666666666667,
+       "pos_np": 15,
+       "neg_np": 27,
+       "net_np": -0.2857142857142857,
+       "fear": 69.0,
+       "next_move": 16.65438516394473,
+       "next_date": "2026-09-21"
+      },
+      {
+       "date": "2026-09-21",
+       "kind": "tepe",
+       "price": 87385.1,
+       "in_window": true,
+       "pos": 21,
+       "neg": 3,
+       "net": 0.75,
+       "pos_np": 12,
+       "neg_np": 3,
+       "net_np": 0.6,
+       "fear": 70.0,
+       "next_move": -36.91521781173221,
+       "next_date": "2026-11-21"
+      },
+      {
+       "date": "2026-11-21",
+       "kind": "dip",
+       "price": 55126.7,
+       "in_window": true,
+       "pos": 10,
+       "neg": 44,
+       "net": -0.6296296296296297,
+       "pos_np": 7,
+       "neg_np": 18,
+       "net_np": -0.44,
+       "fear": 12.0,
+       "next_move": 17.135253878791957,
+       "next_date": "2026-11-23"
+      },
+      {
+       "date": "2026-11-23",
+       "kind": "tepe",
+       "price": 64572.8,
+       "in_window": true,
+       "pos": 26,
+       "neg": 14,
+       "net": 0.3,
+       "pos_np": 13,
+       "neg_np": 12,
+       "net_np": 0.04,
+       "fear": 11.0,
+       "next_move": -11.330312453540813,
+       "next_date": "2026-11-25"
+      },
+      {
+       "date": "2026-11-25",
+       "kind": "dip",
+       "price": 57256.5,
+       "in_window": true,
+       "pos": 33,
+       "neg": 26,
+       "net": 0.11864406779661017,
+       "pos_np": 25,
+       "neg_np": 20,
+       "net_np": 0.1111111111111111,
+       "fear": 13.0,
+       "next_move": 8.646005257045065,
+       "next_date": "2026-11-27"
+      },
+      {
+       "date": "2026-11-27",
+       "kind": "tepe",
+       "price": 62206.9,
+       "in_window": true,
+       "pos": 21,
+       "neg": 18,
+       "net": 0.07692307692307693,
+       "pos_np": 18,
+       "neg_np": 14,
+       "net_np": 0.125,
+       "fear": 12.0,
+       "next_move": -34.41708234938569,
+       "next_date": "2026-12-05"
+      },
+      {
+       "date": "2026-12-05",
+       "kind": "dip",
+       "price": 40797.1,
+       "in_window": true,
+       "pos": 27,
+       "neg": 55,
+       "net": -0.34146341463414637,
+       "pos_np": 27,
+       "neg_np": 25,
+       "net_np": 0.038461538461538464,
+       "fear": 9.0,
+       "next_move": null,
+       "next_date": null
+      }
+     ],
+     "summary": {
+      "dip": {
+       "n": 4,
+       "net": -0.2860289107834581,
+       "net_p": 0.0653,
+       "net_np": -0.14403540903540904,
+       "net_np_p": 0.1761,
+       "fear": 25.75,
+       "fear_p": 0.0618
+      },
+      "tepe": {
+       "n": 4,
+       "net": 0.27682880844645547,
+       "net_p": 0.04805,
+       "net_np": 0.16951086956521738,
+       "net_np_p": 0.1302,
+       "fear": 39.5,
+       "fear_p": 0.68735
+      }
+     }
+    }
+   },
+   "baseline": {
+    "all": -0.02124830580044422,
+    "no_p": -0.0031106662062555146
+   },
+   "baseline_fear": 45.0989010989011,
+   "forward": {
+    "all_3": {
+     "n": 88,
+     "corr": 0.13606432450716022,
+     "p_contrarian": 0.8375,
+     "worst_news_ret": -1.0911928598184826,
+     "best_news_ret": 1.087085603851674,
+     "all_ret": -1.0084561262854834
+    },
+    "all_5": {
+     "n": 86,
+     "corr": 0.19611221530200904,
+     "p_contrarian": 0.934,
+     "worst_news_ret": -3.4453556418385074,
+     "best_news_ret": 1.1589265235946895,
+     "all_ret": -1.559960884763683
+    },
+    "all_10": {
+     "n": 81,
+     "corr": 0.09861428327393128,
+     "p_contrarian": 0.9365,
+     "worst_news_ret": -3.7433486583927094,
+     "best_news_ret": 0.10758589221124988,
+     "all_ret": -2.562578644610925
+    },
+    "no_p_3": {
+     "n": 88,
+     "corr": 0.0898815698034685,
+     "p_contrarian": 0.744,
+     "worst_news_ret": -0.4975123542858062,
+     "best_news_ret": 1.0472716501954773,
+     "all_ret": -1.0084561262854834
+    },
+    "no_p_5": {
+     "n": 86,
+     "corr": 0.15377017448993655,
+     "p_contrarian": 0.875,
+     "worst_news_ret": -2.626006844708555,
+     "best_news_ret": 1.000795388476333,
+     "all_ret": -1.559960884763683
+    },
+    "no_p_10": {
+     "n": 81,
+     "corr": 0.016768427456895534,
+     "p_contrarian": 0.547,
+     "worst_news_ret": -1.5026064728008228,
+     "best_news_ret": -0.6995919692176865,
+     "all_ret": -2.562578644610925
+    },
+    "fear_3": {
+     "n": 88,
+     "corr": 0.3273944797104481,
+     "scared_ret": -4.609859580947569,
+     "calm_ret": -0.07519112146841968,
+     "all_ret": -1.0084561262854834
+    },
+    "fear_5": {
+     "n": 86,
+     "corr": 0.36253268521599497,
+     "scared_ret": -6.861058478840157,
+     "calm_ret": -0.6435498023859387,
+     "all_ret": -1.559960884763683
+    },
+    "fear_10": {
+     "n": 81,
+     "corr": 0.5002573240573269,
+     "scared_ret": -11.140321800116334,
+     "calm_ret": -0.04725758615681013,
+     "all_ret": -2.562578644610925
+    }
+   }
+  },
+  {
+   "asset": "SPX",
+   "covered_days": 69,
+   "days": 151,
+   "first": "2026-08-19",
+   "last": "2026-12-04",
+   "thresholds": {
+    "3": {
+     "pivots": [
+      {
+       "date": "2026-05-04",
+       "kind": "dip",
+       "price": 7174.1201171875,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 18.290000915527344,
+       "next_move": 6.227659669174912,
+       "next_date": "2026-06-02"
+      },
+      {
+       "date": "2026-06-02",
+       "kind": "tepe",
+       "price": 7620.89990234375,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 15.770000457763672,
+       "next_move": -5.026306730123775,
+       "next_date": "2026-06-09"
+      },
+      {
+       "date": "2026-06-09",
+       "kind": "dip",
+       "price": 7237.85009765625,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 19.8700008392334,
+       "next_move": 4.698492226702378,
+       "next_date": "2026-06-15"
+      },
+      {
+       "date": "2026-06-15",
+       "kind": "tepe",
+       "price": 7577.919921875,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 16.200000762939453,
+       "next_move": -3.744295915224505,
+       "next_date": "2026-06-26"
+      },
+      {
+       "date": "2026-06-26",
+       "kind": "dip",
+       "price": 7294.18017578125,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 18.40999984741211,
+       "next_move": 3.939028338958961,
+       "next_date": "2026-07-15"
+      },
+      {
+       "date": "2026-07-15",
+       "kind": "tepe",
+       "price": 7581.5,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 15.670000076293945,
+       "next_move": -3.5293817598760158,
+       "next_date": "2026-07-29"
+      },
+      {
+       "date": "2026-07-29",
+       "kind": "dip",
+       "price": 7313.919921875,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 20.65999984741211,
+       "next_move": 6.87429283897063,
+       "next_date": "2026-08-13"
+      },
+      {
+       "date": "2026-08-13",
+       "kind": "tepe",
+       "price": 7816.7001953125,
+       "in_window": false,
+       "pos": 0,
+       "neg": 0,
+       "net": null,
+       "pos_np": 0,
+       "neg_np": 0,
+       "net_np": null,
+       "fear": 14.630000114440918,
+       "next_move": -3.9521814584434045,
+       "next_date": "2026-09-16"
+      },
+      {
+       "date": "2026-09-16",
+       "kind": "dip",
+       "price": 7507.77001953125,
+       "in_window": true,
+       "pos": 10,
+       "neg": 21,
+       "net": -0.3548387096774194,
+       "pos_np": 9,
+       "neg_np": 20,
+       "net_np": -0.3793103448275862,
+       "fear": 17.709999084472656,
+       "next_move": 4.485353162443095,
+       "next_date": "2026-10-06"
+      },
+      {
+       "date": "2026-10-06",
+       "kind": "tepe",
+       "price": 7844.52001953125,
+       "in_window": true,
+       "pos": 6,
+       "neg": 8,
+       "net": -0.14285714285714285,
+       "pos_np": 3,
+       "neg_np": 8,
+       "net_np": -0.45454545454545453,
+       "fear": 15.010000228881836,
+       "next_move": -6.299555876517848,
+       "next_date": "2026-11-05"
+      },
+      {
+       "date": "2026-11-05",
+       "kind": "dip",
+       "price": 7350.35009765625,
+       "in_window": true,
+       "pos": 10,
+       "neg": 17,
+       "net": -0.25925925925925924,
+       "pos_np": 7,
+       "neg_np": 9,
+       "net_np": -0.125,
+       "fear": 28.18000030517578,
+       "next_move": 4.114221281312536,
+       "next_date": "2026-11-12"
+      },
+      {
+       "date": "2026-11-12",
+       "kind": "tepe",
+       "price": 7652.759765625,
+       "in_window": true,
+       "pos": 1,
+       "neg": 26,
+       "net": -0.9259259259259259,
+       "pos_np": 0,
+       "neg_np": 22,
+       "net_np": -1.0,
+       "fear": 18.700000762939453,
+       "next_move": -10.063031284925039,
+       "next_date": "2026-11-20"
+      },
+      {
+       "date": "2026-11-20",
+       "kind": "dip",
+       "price": 6882.66015625,
+       "in_window": true,
+       "pos": 12,
+       "neg": 32,
+       "net": -0.45454545454545453,
+       "pos_np": 8,
+       "neg_np": 22,
+       "net_np": -0.4666666666666667,
+       "fear": 35.88999938964844,
+       "next_move": 5.999714238850906,
+       "next_date": "2026-11-23"
+      },
+      {
+       "date": "2026-11-23",
+       "kind": "tepe",
+       "price": 7295.60009765625,
+       "in_window": true,
+       "pos": 17,
+       "neg": 39,
+       "net": -0.39285714285714285,
+       "pos_np": 8,
+       "neg_np": 25,
+       "net_np": -0.5151515151515151,
+       "fear": 26.6200008392334,
+       "next_move": -4.461459373020804,
+       "next_date": "2026-11-25"
+      },
+      {
+       "date": "2026-11-25",
+       "kind": "dip",
+       "price": 6970.10986328125,
+       "in_window": true,
+       "pos": 17,
+       "neg": 33,
+       "net": -0.32,
+       "pos_np": 8,
+       "neg_np": 25,
+       "net_np": -0.5151515151515151,
+       "fear": 28.290000915527344,
+       "next_move": null,
+       "next_date": null
+      }
+     ],
+     "summary": {
+      "dip": {
+       "n": 4,
+       "net": -0.3471608558705333,
+       "net_p": 0.8303,
+       "net_np": -0.371532131661442,
+       "net_np_p": 0.78425,
+       "fear": 27.517499923706055,
+       "fear_p": 0.0004
+      },
+      "tepe": {
+       "n": 3,
+       "net": -0.48721340388007056,
+       "net_p": 0.49585,
+       "net_np": -0.6565656565656566,
+       "net_np_p": 0.8161,
+       "fear": 20.110000610351562,
+       "fear_p": 0.77665
+      }
+     }
+    }
+   },
+   "baseline": {
+    "all": -0.4841841658749487,
+    "no_p": -0.49351762612764705
+   },
+   "baseline_fear": 18.40260869178219,
+   "forward": {
+    "all_3": {
+     "n": 66,
+     "corr": 0.036423754255037966,
+     "p_contrarian": 0.6305,
+     "worst_news_ret": -0.5145628880404525,
+     "best_news_ret": -0.6216109623443646,
+     "all_ret": -0.2542030711719305
+    },
+    "all_5": {
+     "n": 64,
+     "corr": 0.3385700290158692,
+     "p_contrarian": 1.0,
+     "worst_news_ret": -1.3107966785045382,
+     "best_news_ret": -0.07797930532623121,
+     "all_ret": -0.31839258371791845
+    },
+    "all_10": {
+     "n": 59,
+     "corr": 0.03262929743465704,
+     "p_contrarian": 0.5765,
+     "worst_news_ret": -0.7322117699460368,
+     "best_news_ret": -0.8421776865388733,
+     "all_ret": -0.8318488259790376
+    },
+    "no_p_3": {
+     "n": 66,
+     "corr": -0.028449129676330686,
+     "p_contrarian": 0.447,
+     "worst_news_ret": -0.7063868190823409,
+     "best_news_ret": -0.38965822370092285,
+     "all_ret": -0.2542030711719305
+    },
+    "no_p_5": {
+     "n": 64,
+     "corr": 0.3241638217489096,
+     "p_contrarian": 1.0,
+     "worst_news_ret": -1.783480253611593,
+     "best_news_ret": 0.4355123218021092,
+     "all_ret": -0.31839258371791845
+    },
+    "no_p_10": {
+     "n": 59,
+     "corr": -0.026742856476457313,
+     "p_contrarian": 0.3885,
+     "worst_news_ret": -1.0508166715828993,
+     "best_news_ret": -1.8023134150692093,
+     "all_ret": -0.8318488259790376
+    },
+    "fear_3": {
+     "n": 66,
+     "corr": 0.3016770476946079,
+     "scared_ret": 0.19351203814044998,
+     "calm_ret": -0.5410572237450941,
+     "all_ret": -0.2542030711719305
+    },
+    "fear_5": {
+     "n": 64,
+     "corr": 0.3871688101752885,
+     "scared_ret": 1.1660092401769027,
+     "calm_ret": -0.554775709162455,
+     "all_ret": -0.31839258371791845
+    },
+    "fear_10": {
+     "n": 59,
+     "corr": -0.2105515796551559,
+     "scared_ret": -1.6345941235045733,
+     "calm_ret": -0.48092809840773737,
+     "all_ret": -0.8318488259790376
+    }
+   }
+  }
+ ]
+}

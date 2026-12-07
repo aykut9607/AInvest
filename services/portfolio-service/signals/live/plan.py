@@ -56,9 +56,33 @@ def leverage_of(stop_percent: float, kind: str) -> int:
     return max(1, min(LEVERAGE_CAP[kind], floor(100 * STOP_TO_LIQUIDATION / stop_percent + 1e-9)))
 
 
-def size(iq_score: int, stop_percent: float, kind: str = "SCALP") -> Size:
+ALGO_RISK = 1.52          # % of the account per trade x the setup's weight (algo.WEIGHT; Aykut, 5 Dec 2026 night, step 24; before: 1.25, then 1.85 flat)
+ALGO_RISK_CAP = 3.0       # % at most, also when a source trade is doubled (step 18)
+IQ_RISK_MIN, IQ_RISK_MAX = 1.0, 3.0          # Aykut, 30 Nov 2026: by the Financial IQ, one trade risks at least 1 %, at most 3 % of the account
+
+
+def iq_risk_cap(iq_score: int) -> float:
+    """The most one trade may lose at its stop, % of the account: 1 % at IQ 0 ... 3 % at IQ 100 (linear; IQ 50 -> 2 %)."""
+    return round(IQ_RISK_MIN + (IQ_RISK_MAX - IQ_RISK_MIN) * max(0, min(100, iq_score)) / 100, 4)
+
+
+def size(iq_score: int, stop_percent: float, kind: str = "SCALP", risk_ref: float | None = None, factor: float = 1.0,
+         share: float = 1.0) -> Size:
+    """risk_ref (the 5 Dec 2026 algorithm): size from risk alone, ALGO_RISK % x factor of the account (at most ALGO_RISK_CAP) lost when the
+    price moves risk_ref % against the trade (for M2 golden the planned average's distance to the stop, the same for both halves);
+    the whole scaled by the IQ (iq_risk_cap / ALGO_RISK_CAP: IQ 100 = the research algorithm, IQ 50 = 2/3 of it, IQ 0 = 1/3);
+    without it the older rule (IQ-based cash at 10x, at most RISK_PER_TRADE % at the stop).
+    share: this position is that share of one trade (M2 golden's halves: 0.5), so the cap holds for the whole trade (5 Dec 2026 night: at
+    1.85 % risk two doubled halves were 2 x 1.85 = 3.7 % > ALGO_RISK_CAP; at 1.25 % they were 2.5 %)."""
     if stop_percent <= 0:
         raise ValueError("The stop must be away from the entry.")
+    if risk_ref:
+        # the algorithm was tuned at IQ 100 (cap ALGO_RISK_CAP = IQ_RISK_MAX); a lower IQ scales every setup down alike, so the setups keep
+        # their weights to each other and the largest trade risks iq_risk_cap(iq) % (IQ 50: x 2/3)
+        scale = iq_risk_cap(iq_score) / ALGO_RISK_CAP
+        notional = 100 * min(ALGO_RISK * factor, ALGO_RISK_CAP * share) * scale / risk_ref
+        leverage = leverage_of(stop_percent, kind)
+        return Size(round(notional / leverage, 2), leverage, round(notional, 2), round(notional * risk_ref / 100, 4))
     notional = min(margin_percent(iq_score) * REFERENCE_LEVERAGE, 100 * RISK_PER_TRADE / stop_percent)
     leverage = leverage_of(stop_percent, kind)
     return Size(round(notional / leverage, 2), leverage, round(notional, 2), round(notional * stop_percent / 100, 2))

@@ -1,0 +1,75 @@
+### Notification Service through the gateway (REST Client). Needs: postgres, Identity, Finance (with the
+### AddMonthlyPayments migration applied), Gateway and this service (8083) running.
+### 1. log in, 2. copy the token and the "sub" (user id) below, 3. run the requests in order.
+
+@gateway = http://localhost:5000
+@token = PASTE_ACCESS_TOKEN
+@userId = PASTE_SUB_FROM_THE_TOKEN
+
+### log in (demo account from infra/seed/seed_demo_users.py)
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{ "email": "demo.medium@ainvest.local", "password": "Demo12345!" }
+
+### profile with the monthly payments and the salary day.
+### expenses become 15000 + 2500 + 9300 = 26800 (rent, bills, the rest spread over the month),
+### the installment becomes 8000 (CREDIT); cash 20000
+PUT {{gateway}}/api/Profiles/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monthlyIncome": 40000,
+  "monthlyExpenses": 0,
+  "monthlyDebtPayment": 0,
+  "totalDebt": 120000,
+  "cashReserve": 20000,
+  "investmentAmount": 0,
+  "impatienceLevel": 3,
+  "incomeDay": 15,
+  "monthlyPayments": [
+    { "category": "RENT", "name": "Kira", "amount": 15000, "dueDay": 1 },
+    { "category": "BILLS", "name": "Faturalar", "amount": 2500, "dueDay": 20 },
+    { "category": "CREDIT", "name": "İhtiyaç kredisi", "amount": 8000, "dueDay": 10 },
+    { "category": "OTHER", "name": "Market, ulaşım", "amount": 9300 }
+  ]
+}
+
+### current warnings (new ones also go into the inbox)
+GET {{gateway}}/api/notifications/{{userId}}/alerts
+Authorization: Bearer {{token}}
+
+### a sudden big spending: the answer carries the warnings it caused ("böyle giderse ...")
+POST {{gateway}}/api/notifications/{{userId}}/spending
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "amount": 12000, "category": "SHOPPING", "note": "telefon" }
+
+### this month's recorded spending (from/to optional, ISO dates)
+GET {{gateway}}/api/notifications/{{userId}}/spending
+Authorization: Bearer {{token}}
+
+### the day-by-day forecast behind the warnings (PLAN and PACE scenarios)
+GET {{gateway}}/api/notifications/{{userId}}/forecast
+Authorization: Bearer {{token}}
+
+### own monthly limit (null = the profile's spread-out spending) and reminder days (0-7)
+PUT {{gateway}}/api/notifications/{{userId}}/settings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "monthlyLimit": 10000, "reminderDays": 3 }
+
+### inbox (newest first)
+GET {{gateway}}/api/notifications/{{userId}}/inbox?unreadOnly=true
+Authorization: Bearer {{token}}
+
+### mark everything read
+POST {{gateway}}/api/notifications/{{userId}}/inbox/read-all
+Authorization: Bearer {{token}}
+
+### another user's data: 403 from the gateway
+GET {{gateway}}/api/notifications/someone-else/alerts
+Authorization: Bearer {{token}}

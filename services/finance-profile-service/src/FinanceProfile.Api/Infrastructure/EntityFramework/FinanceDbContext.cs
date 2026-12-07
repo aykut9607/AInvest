@@ -8,6 +8,7 @@ public class FinanceDbContext : DbContext
     public FinanceDbContext(DbContextOptions<FinanceDbContext> options) : base(options) { }
 
     public DbSet<FinancialProfile> FinancialProfiles { get; set; }
+    public DbSet<MonthlyPayment> MonthlyPayments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,7 @@ public class FinanceDbContext : DbContext
                 t.HasCheckConstraint("financial_profiles_bills_on_time_check", InList("bills_on_time", FinancialProfile.BillsOnTimeValues));
                 t.HasCheckConstraint("financial_profiles_minimum_payment_months_check", InList("minimum_payment_months", FinancialProfile.MinimumPaymentMonthsValues));
                 t.HasCheckConstraint("financial_profiles_late_payments_check", InList("late_payments", FinancialProfile.LatePaymentsValues));
+                t.HasCheckConstraint("financial_profiles_income_day_check", "income_day BETWEEN 1 AND 31");
             });
 
             entity.HasKey(p => p.Id).HasName("financial_profiles_pkey");
@@ -52,6 +54,34 @@ public class FinanceDbContext : DbContext
             entity.Property(p => p.BillsOnTime).HasColumnName("bills_on_time").HasMaxLength(FinancialProfile.PaymentAnswerMaxLength).IsRequired(false);
             entity.Property(p => p.MinimumPaymentMonths).HasColumnName("minimum_payment_months").HasMaxLength(FinancialProfile.PaymentAnswerMaxLength).IsRequired(false);
             entity.Property(p => p.LatePayments).HasColumnName("late_payments").HasMaxLength(FinancialProfile.PaymentAnswerMaxLength).IsRequired(false);
+            // salary day (optional, used by the Notification Service's cash forecast)
+            entity.Property(p => p.IncomeDay).HasColumnName("income_day").IsRequired(false);
+
+            // a profile owns its payments: deleting the profile deletes them, and a payment dropped from the list
+            // (an orphan) is deleted on save. Always loaded with the profile (small list, at most 30 rows)
+            entity.HasMany(p => p.MonthlyPayments).WithOne().HasForeignKey(p => p.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("monthly_payments_profile_id_fkey");
+            entity.Navigation(p => p.MonthlyPayments).AutoInclude();
+        });
+
+        modelBuilder.Entity<MonthlyPayment>(entity =>
+        {
+            entity.ToTable("monthly_payments", t =>
+            {
+                t.HasCheckConstraint("monthly_payments_category_check", InList("category", MonthlyPayment.Categories));
+                t.HasCheckConstraint("monthly_payments_amount_check", "amount > 0");
+                t.HasCheckConstraint("monthly_payments_due_day_check", "due_day BETWEEN 1 AND 31");
+            });
+            entity.HasKey(p => p.Id).HasName("monthly_payments_pkey");
+            entity.HasIndex(p => p.ProfileId).HasDatabaseName("ix_monthly_payments_profile_id");
+
+            entity.Property(p => p.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(p => p.ProfileId).HasColumnName("profile_id");
+            entity.Property(p => p.Category).HasColumnName("category").HasMaxLength(MonthlyPayment.CategoryMaxLength);
+            entity.Property(p => p.Name).HasColumnName("name").HasMaxLength(MonthlyPayment.NameMaxLength).IsRequired(false);
+            entity.Property(p => p.Amount).HasColumnName("amount").HasPrecision(18, 2);
+            entity.Property(p => p.DueDay).HasColumnName("due_day").IsRequired(false);
+            entity.Property(p => p.SortOrder).HasColumnName("sort_order");
         });
     }
 

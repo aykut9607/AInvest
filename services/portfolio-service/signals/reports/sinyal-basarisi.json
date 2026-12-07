@@ -1,0 +1,3381 @@
+{
+ "divergence": {
+  "5m": {
+   "N.U|barbar (her yerde)": {
+    "n": 1948,
+    "invalid": 98,
+    "worked": 0.225,
+    "failed": 0.691,
+    "undecided": 0.084,
+    "early": 0.224,
+    "late": 0.229
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 42977,
+    "invalid": 0,
+    "worked": 0.151,
+    "failed": 0.82,
+    "undecided": 0.029,
+    "early": 0.152,
+    "late": 0.149
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 79707,
+    "invalid": 0,
+    "worked": 0.104,
+    "failed": 0.88,
+    "undecided": 0.016,
+    "early": 0.103,
+    "late": 0.104
+   },
+   "N.U|barbar + fib": {
+    "n": 443,
+    "invalid": 25,
+    "worked": 0.196,
+    "failed": 0.729,
+    "undecided": 0.074,
+    "early": 0.2,
+    "late": 0.188
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 8403,
+    "invalid": 0,
+    "worked": 0.134,
+    "failed": 0.835,
+    "undecided": 0.031,
+    "early": 0.133,
+    "late": 0.138
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 294,
+    "invalid": 0,
+    "worked": 0.19,
+    "failed": 0.796,
+    "undecided": 0.014,
+    "early": 0.201,
+    "late": 0.16
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 15265,
+    "invalid": 0,
+    "worked": 0.094,
+    "failed": 0.888,
+    "undecided": 0.017,
+    "early": 0.091,
+    "late": 0.104
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 23689,
+    "invalid": 0,
+    "worked": 0.217,
+    "failed": 0.711,
+    "undecided": 0.072,
+    "early": 0.217,
+    "late": 0.216
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 30030,
+    "invalid": 12945,
+    "worked": 0.204,
+    "failed": 0.733,
+    "undecided": 0.063,
+    "early": 0.204,
+    "late": 0.204
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 31721,
+    "invalid": 0,
+    "worked": 0.181,
+    "failed": 0.771,
+    "undecided": 0.048,
+    "early": 0.183,
+    "late": 0.179
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 4645,
+    "invalid": 0,
+    "worked": 0.192,
+    "failed": 0.735,
+    "undecided": 0.073,
+    "early": 0.191,
+    "late": 0.192
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 165,
+    "invalid": 0,
+    "worked": 0.248,
+    "failed": 0.691,
+    "undecided": 0.061,
+    "early": 0.26,
+    "late": 0.214
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 1826,
+    "invalid": 111,
+    "worked": 0.222,
+    "failed": 0.682,
+    "undecided": 0.096,
+    "early": 0.242,
+    "late": 0.176
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 42999,
+    "invalid": 0,
+    "worked": 0.149,
+    "failed": 0.816,
+    "undecided": 0.035,
+    "early": 0.16,
+    "late": 0.126
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 79599,
+    "invalid": 0,
+    "worked": 0.106,
+    "failed": 0.874,
+    "undecided": 0.02,
+    "early": 0.112,
+    "late": 0.092
+   },
+   "P.U|barbar + fib": {
+    "n": 331,
+    "invalid": 15,
+    "worked": 0.208,
+    "failed": 0.671,
+    "undecided": 0.121,
+    "early": 0.253,
+    "late": 0.123
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 7014,
+    "invalid": 0,
+    "worked": 0.129,
+    "failed": 0.828,
+    "undecided": 0.043,
+    "early": 0.152,
+    "late": 0.088
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 279,
+    "invalid": 0,
+    "worked": 0.237,
+    "failed": 0.735,
+    "undecided": 0.029,
+    "early": 0.246,
+    "late": 0.211
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 12510,
+    "invalid": 0,
+    "worked": 0.092,
+    "failed": 0.882,
+    "undecided": 0.026,
+    "early": 0.104,
+    "late": 0.069
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 23783,
+    "invalid": 0,
+    "worked": 0.211,
+    "failed": 0.706,
+    "undecided": 0.083,
+    "early": 0.228,
+    "late": 0.172
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 30204,
+    "invalid": 12794,
+    "worked": 0.196,
+    "failed": 0.73,
+    "undecided": 0.074,
+    "early": 0.212,
+    "late": 0.16
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 31673,
+    "invalid": 0,
+    "worked": 0.179,
+    "failed": 0.766,
+    "undecided": 0.055,
+    "early": 0.194,
+    "late": 0.147
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 3864,
+    "invalid": 0,
+    "worked": 0.176,
+    "failed": 0.723,
+    "undecided": 0.102,
+    "early": 0.207,
+    "late": 0.117
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 166,
+    "invalid": 0,
+    "worked": 0.313,
+    "failed": 0.608,
+    "undecided": 0.078,
+    "early": 0.311,
+    "late": 0.318
+   }
+  },
+  "15m": {
+   "N.U|barbar (her yerde)": {
+    "n": 673,
+    "invalid": 34,
+    "worked": 0.276,
+    "failed": 0.686,
+    "undecided": 0.037,
+    "early": 0.266,
+    "late": 0.302
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 14948,
+    "invalid": 0,
+    "worked": 0.179,
+    "failed": 0.806,
+    "undecided": 0.015,
+    "early": 0.177,
+    "late": 0.185
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 25672,
+    "invalid": 0,
+    "worked": 0.126,
+    "failed": 0.866,
+    "undecided": 0.008,
+    "early": 0.124,
+    "late": 0.132
+   },
+   "N.U|barbar + fib": {
+    "n": 162,
+    "invalid": 13,
+    "worked": 0.296,
+    "failed": 0.654,
+    "undecided": 0.049,
+    "early": 0.248,
+    "late": 0.386
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 2942,
+    "invalid": 0,
+    "worked": 0.166,
+    "failed": 0.822,
+    "undecided": 0.013,
+    "early": 0.159,
+    "late": 0.183
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 270,
+    "invalid": 0,
+    "worked": 0.207,
+    "failed": 0.774,
+    "undecided": 0.019,
+    "early": 0.21,
+    "late": 0.2
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 5020,
+    "invalid": 0,
+    "worked": 0.113,
+    "failed": 0.879,
+    "undecided": 0.008,
+    "early": 0.109,
+    "late": 0.124
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 8365,
+    "invalid": 0,
+    "worked": 0.257,
+    "failed": 0.701,
+    "undecided": 0.042,
+    "early": 0.252,
+    "late": 0.27
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 10479,
+    "invalid": 4468,
+    "worked": 0.238,
+    "failed": 0.724,
+    "undecided": 0.038,
+    "early": 0.233,
+    "late": 0.25
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 11161,
+    "invalid": 0,
+    "worked": 0.216,
+    "failed": 0.759,
+    "undecided": 0.025,
+    "early": 0.211,
+    "late": 0.228
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 1635,
+    "invalid": 0,
+    "worked": 0.239,
+    "failed": 0.721,
+    "undecided": 0.04,
+    "early": 0.229,
+    "late": 0.264
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 165,
+    "invalid": 0,
+    "worked": 0.285,
+    "failed": 0.679,
+    "undecided": 0.036,
+    "early": 0.285,
+    "late": 0.286
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 600,
+    "invalid": 30,
+    "worked": 0.297,
+    "failed": 0.64,
+    "undecided": 0.063,
+    "early": 0.321,
+    "late": 0.24
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 14995,
+    "invalid": 0,
+    "worked": 0.187,
+    "failed": 0.788,
+    "undecided": 0.025,
+    "early": 0.196,
+    "late": 0.167
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 25921,
+    "invalid": 0,
+    "worked": 0.138,
+    "failed": 0.849,
+    "undecided": 0.013,
+    "early": 0.144,
+    "late": 0.121
+   },
+   "P.U|barbar + fib": {
+    "n": 122,
+    "invalid": 9,
+    "worked": 0.279,
+    "failed": 0.648,
+    "undecided": 0.074,
+    "early": 0.333,
+    "late": 0.191
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 2463,
+    "invalid": 0,
+    "worked": 0.159,
+    "failed": 0.803,
+    "undecided": 0.038,
+    "early": 0.176,
+    "late": 0.128
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 239,
+    "invalid": 0,
+    "worked": 0.23,
+    "failed": 0.749,
+    "undecided": 0.021,
+    "early": 0.282,
+    "late": 0.092
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 4033,
+    "invalid": 0,
+    "worked": 0.123,
+    "failed": 0.853,
+    "undecided": 0.024,
+    "early": 0.135,
+    "late": 0.098
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 8637,
+    "invalid": 0,
+    "worked": 0.257,
+    "failed": 0.681,
+    "undecided": 0.062,
+    "early": 0.271,
+    "late": 0.223
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 10795,
+    "invalid": 4199,
+    "worked": 0.242,
+    "failed": 0.703,
+    "undecided": 0.055,
+    "early": 0.256,
+    "late": 0.209
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 11385,
+    "invalid": 0,
+    "worked": 0.219,
+    "failed": 0.741,
+    "undecided": 0.04,
+    "early": 0.231,
+    "late": 0.193
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 1432,
+    "invalid": 0,
+    "worked": 0.22,
+    "failed": 0.699,
+    "undecided": 0.081,
+    "early": 0.239,
+    "late": 0.185
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 148,
+    "invalid": 0,
+    "worked": 0.311,
+    "failed": 0.642,
+    "undecided": 0.047,
+    "early": 0.36,
+    "late": 0.162
+   }
+  },
+  "30m": {
+   "N.U|barbar (her yerde)": {
+    "n": 343,
+    "invalid": 15,
+    "worked": 0.28,
+    "failed": 0.668,
+    "undecided": 0.052,
+    "early": 0.282,
+    "late": 0.274
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 7233,
+    "invalid": 0,
+    "worked": 0.208,
+    "failed": 0.78,
+    "undecided": 0.011,
+    "early": 0.209,
+    "late": 0.206
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 12631,
+    "invalid": 0,
+    "worked": 0.138,
+    "failed": 0.857,
+    "undecided": 0.005,
+    "early": 0.135,
+    "late": 0.146
+   },
+   "N.U|barbar + fib": {
+    "n": 81,
+    "invalid": 2,
+    "worked": 0.272,
+    "failed": 0.667,
+    "undecided": 0.062,
+    "early": 0.237,
+    "late": 0.364
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 1436,
+    "invalid": 0,
+    "worked": 0.192,
+    "failed": 0.802,
+    "undecided": 0.007,
+    "early": 0.191,
+    "late": 0.194
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 246,
+    "invalid": 0,
+    "worked": 0.268,
+    "failed": 0.728,
+    "undecided": 0.004,
+    "early": 0.269,
+    "late": 0.266
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 2466,
+    "invalid": 0,
+    "worked": 0.127,
+    "failed": 0.87,
+    "undecided": 0.003,
+    "early": 0.124,
+    "late": 0.136
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 4111,
+    "invalid": 0,
+    "worked": 0.287,
+    "failed": 0.675,
+    "undecided": 0.038,
+    "early": 0.286,
+    "late": 0.291
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 5093,
+    "invalid": 2140,
+    "worked": 0.27,
+    "failed": 0.695,
+    "undecided": 0.036,
+    "early": 0.269,
+    "late": 0.272
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 5485,
+    "invalid": 0,
+    "worked": 0.24,
+    "failed": 0.738,
+    "undecided": 0.022,
+    "early": 0.241,
+    "late": 0.239
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 788,
+    "invalid": 0,
+    "worked": 0.269,
+    "failed": 0.698,
+    "undecided": 0.033,
+    "early": 0.263,
+    "late": 0.284
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 141,
+    "invalid": 0,
+    "worked": 0.305,
+    "failed": 0.667,
+    "undecided": 0.028,
+    "early": 0.305,
+    "late": 0.306
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 319,
+    "invalid": 8,
+    "worked": 0.354,
+    "failed": 0.58,
+    "undecided": 0.066,
+    "early": 0.36,
+    "late": 0.34
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 7511,
+    "invalid": 0,
+    "worked": 0.207,
+    "failed": 0.777,
+    "undecided": 0.016,
+    "early": 0.219,
+    "late": 0.18
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 12871,
+    "invalid": 0,
+    "worked": 0.159,
+    "failed": 0.834,
+    "undecided": 0.007,
+    "early": 0.166,
+    "late": 0.138
+   },
+   "P.U|barbar + fib": {
+    "n": 65,
+    "invalid": 2,
+    "worked": 0.308,
+    "failed": 0.646,
+    "undecided": 0.046,
+    "early": 0.34,
+    "late": 0.222
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 1257,
+    "invalid": 0,
+    "worked": 0.2,
+    "failed": 0.78,
+    "undecided": 0.021,
+    "early": 0.206,
+    "late": 0.188
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 222,
+    "invalid": 0,
+    "worked": 0.243,
+    "failed": 0.734,
+    "undecided": 0.023,
+    "early": 0.288,
+    "late": 0.119
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 2039,
+    "invalid": 0,
+    "worked": 0.164,
+    "failed": 0.827,
+    "undecided": 0.009,
+    "early": 0.175,
+    "late": 0.143
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 4379,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.665,
+    "undecided": 0.049,
+    "early": 0.309,
+    "late": 0.236
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 5454,
+    "invalid": 2056,
+    "worked": 0.266,
+    "failed": 0.69,
+    "undecided": 0.044,
+    "early": 0.285,
+    "late": 0.223
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 5730,
+    "invalid": 0,
+    "worked": 0.242,
+    "failed": 0.728,
+    "undecided": 0.029,
+    "early": 0.259,
+    "late": 0.205
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 741,
+    "invalid": 0,
+    "worked": 0.296,
+    "failed": 0.664,
+    "undecided": 0.04,
+    "early": 0.308,
+    "late": 0.271
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 138,
+    "invalid": 0,
+    "worked": 0.37,
+    "failed": 0.594,
+    "undecided": 0.036,
+    "early": 0.41,
+    "late": 0.242
+   }
+  },
+  "45m": {
+   "N.U|barbar (her yerde)": {
+    "n": 225,
+    "invalid": 10,
+    "worked": 0.276,
+    "failed": 0.689,
+    "undecided": 0.036,
+    "early": 0.264,
+    "late": 0.306
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 4857,
+    "invalid": 0,
+    "worked": 0.21,
+    "failed": 0.781,
+    "undecided": 0.008,
+    "early": 0.207,
+    "late": 0.219
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 8219,
+    "invalid": 0,
+    "worked": 0.146,
+    "failed": 0.852,
+    "undecided": 0.002,
+    "early": 0.141,
+    "late": 0.16
+   },
+   "N.U|barbar + fib": {
+    "n": 46,
+    "invalid": 2,
+    "worked": 0.261,
+    "failed": 0.739,
+    "undecided": 0.0,
+    "early": 0.265,
+    "late": 0.25
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 917,
+    "invalid": 0,
+    "worked": 0.201,
+    "failed": 0.795,
+    "undecided": 0.004,
+    "early": 0.19,
+    "late": 0.229
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 227,
+    "invalid": 0,
+    "worked": 0.22,
+    "failed": 0.775,
+    "undecided": 0.004,
+    "early": 0.214,
+    "late": 0.237
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 1627,
+    "invalid": 0,
+    "worked": 0.141,
+    "failed": 0.857,
+    "undecided": 0.001,
+    "early": 0.139,
+    "late": 0.148
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 2816,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.682,
+    "undecided": 0.032,
+    "early": 0.286,
+    "late": 0.288
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 3461,
+    "invalid": 1395,
+    "worked": 0.274,
+    "failed": 0.698,
+    "undecided": 0.027,
+    "early": 0.272,
+    "late": 0.281
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 3687,
+    "invalid": 0,
+    "worked": 0.242,
+    "failed": 0.738,
+    "undecided": 0.02,
+    "early": 0.237,
+    "late": 0.255
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 520,
+    "invalid": 0,
+    "worked": 0.283,
+    "failed": 0.687,
+    "undecided": 0.031,
+    "early": 0.276,
+    "late": 0.3
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 129,
+    "invalid": 0,
+    "worked": 0.31,
+    "failed": 0.667,
+    "undecided": 0.023,
+    "early": 0.305,
+    "late": 0.324
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 208,
+    "invalid": 5,
+    "worked": 0.341,
+    "failed": 0.611,
+    "undecided": 0.048,
+    "early": 0.333,
+    "late": 0.358
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 4845,
+    "invalid": 0,
+    "worked": 0.217,
+    "failed": 0.77,
+    "undecided": 0.013,
+    "early": 0.231,
+    "late": 0.184
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 8587,
+    "invalid": 0,
+    "worked": 0.16,
+    "failed": 0.835,
+    "undecided": 0.005,
+    "early": 0.171,
+    "late": 0.13
+   },
+   "P.U|barbar + fib": {
+    "n": 42,
+    "invalid": 1,
+    "worked": 0.31,
+    "failed": 0.69,
+    "undecided": 0.0,
+    "early": 0.267,
+    "late": 0.417
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 823,
+    "invalid": 0,
+    "worked": 0.205,
+    "failed": 0.783,
+    "undecided": 0.012,
+    "early": 0.213,
+    "late": 0.191
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 198,
+    "invalid": 0,
+    "worked": 0.283,
+    "failed": 0.712,
+    "undecided": 0.005,
+    "early": 0.333,
+    "late": 0.137
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 1343,
+    "invalid": 0,
+    "worked": 0.176,
+    "failed": 0.815,
+    "undecided": 0.009,
+    "early": 0.177,
+    "late": 0.174
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 2858,
+    "invalid": 0,
+    "worked": 0.309,
+    "failed": 0.654,
+    "undecided": 0.037,
+    "early": 0.324,
+    "late": 0.272
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 3540,
+    "invalid": 1304,
+    "worked": 0.289,
+    "failed": 0.68,
+    "undecided": 0.032,
+    "early": 0.305,
+    "late": 0.25
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 3737,
+    "invalid": 0,
+    "worked": 0.253,
+    "failed": 0.723,
+    "undecided": 0.024,
+    "early": 0.267,
+    "late": 0.221
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 497,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.686,
+    "undecided": 0.028,
+    "early": 0.293,
+    "late": 0.271
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 127,
+    "invalid": 0,
+    "worked": 0.354,
+    "failed": 0.614,
+    "undecided": 0.031,
+    "early": 0.396,
+    "late": 0.192
+   }
+  },
+  "1h": {
+   "N.U|barbar (her yerde)": {
+    "n": 186,
+    "invalid": 10,
+    "worked": 0.285,
+    "failed": 0.683,
+    "undecided": 0.032,
+    "early": 0.297,
+    "late": 0.244
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 3708,
+    "invalid": 0,
+    "worked": 0.208,
+    "failed": 0.784,
+    "undecided": 0.008,
+    "early": 0.204,
+    "late": 0.219
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 6034,
+    "invalid": 0,
+    "worked": 0.146,
+    "failed": 0.852,
+    "undecided": 0.002,
+    "early": 0.138,
+    "late": 0.165
+   },
+   "N.U|barbar + fib": {
+    "n": 35,
+    "invalid": 1,
+    "worked": 0.2,
+    "failed": 0.8,
+    "undecided": 0.0,
+    "early": 0.214,
+    "late": 0.143
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 722,
+    "invalid": 0,
+    "worked": 0.183,
+    "failed": 0.812,
+    "undecided": 0.006,
+    "early": 0.178,
+    "late": 0.194
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 211,
+    "invalid": 0,
+    "worked": 0.223,
+    "failed": 0.773,
+    "undecided": 0.005,
+    "early": 0.223,
+    "late": 0.222
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 1199,
+    "invalid": 0,
+    "worked": 0.14,
+    "failed": 0.858,
+    "undecided": 0.002,
+    "early": 0.131,
+    "late": 0.166
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 2122,
+    "invalid": 0,
+    "worked": 0.296,
+    "failed": 0.674,
+    "undecided": 0.03,
+    "early": 0.291,
+    "late": 0.308
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 2636,
+    "invalid": 1071,
+    "worked": 0.277,
+    "failed": 0.698,
+    "undecided": 0.025,
+    "early": 0.274,
+    "late": 0.284
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 2789,
+    "invalid": 0,
+    "worked": 0.246,
+    "failed": 0.738,
+    "undecided": 0.016,
+    "early": 0.242,
+    "late": 0.256
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 386,
+    "invalid": 0,
+    "worked": 0.277,
+    "failed": 0.689,
+    "undecided": 0.034,
+    "early": 0.274,
+    "late": 0.283
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 119,
+    "invalid": 0,
+    "worked": 0.294,
+    "failed": 0.672,
+    "undecided": 0.034,
+    "early": 0.265,
+    "late": 0.361
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 174,
+    "invalid": 10,
+    "worked": 0.339,
+    "failed": 0.621,
+    "undecided": 0.04,
+    "early": 0.361,
+    "late": 0.288
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 3742,
+    "invalid": 0,
+    "worked": 0.215,
+    "failed": 0.776,
+    "undecided": 0.009,
+    "early": 0.233,
+    "late": 0.172
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 6244,
+    "invalid": 0,
+    "worked": 0.162,
+    "failed": 0.832,
+    "undecided": 0.005,
+    "early": 0.178,
+    "late": 0.121
+   },
+   "P.U|barbar + fib": {
+    "n": 33,
+    "invalid": 2,
+    "worked": 0.303,
+    "failed": 0.697,
+    "undecided": 0.0,
+    "early": 0.308,
+    "late": 0.286
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 635,
+    "invalid": 0,
+    "worked": 0.227,
+    "failed": 0.765,
+    "undecided": 0.008,
+    "early": 0.245,
+    "late": 0.192
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 184,
+    "invalid": 0,
+    "worked": 0.288,
+    "failed": 0.712,
+    "undecided": 0.0,
+    "early": 0.336,
+    "late": 0.149
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 1021,
+    "invalid": 0,
+    "worked": 0.179,
+    "failed": 0.815,
+    "undecided": 0.006,
+    "early": 0.205,
+    "late": 0.124
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 2241,
+    "invalid": 0,
+    "worked": 0.297,
+    "failed": 0.671,
+    "undecided": 0.032,
+    "early": 0.321,
+    "late": 0.239
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 2772,
+    "invalid": 970,
+    "worked": 0.284,
+    "failed": 0.688,
+    "undecided": 0.028,
+    "early": 0.308,
+    "late": 0.225
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 2920,
+    "invalid": 0,
+    "worked": 0.254,
+    "failed": 0.729,
+    "undecided": 0.017,
+    "early": 0.276,
+    "late": 0.203
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 401,
+    "invalid": 0,
+    "worked": 0.294,
+    "failed": 0.671,
+    "undecided": 0.035,
+    "early": 0.316,
+    "late": 0.252
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 123,
+    "invalid": 0,
+    "worked": 0.39,
+    "failed": 0.61,
+    "undecided": 0.0,
+    "early": 0.453,
+    "late": 0.179
+   }
+  },
+  "2h": {
+   "N.U|barbar (her yerde)": {
+    "n": 92,
+    "invalid": 5,
+    "worked": 0.304,
+    "failed": 0.674,
+    "undecided": 0.022,
+    "early": 0.294,
+    "late": 0.333
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 1871,
+    "invalid": 0,
+    "worked": 0.229,
+    "failed": 0.766,
+    "undecided": 0.004,
+    "early": 0.226,
+    "late": 0.238
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 2870,
+    "invalid": 0,
+    "worked": 0.151,
+    "failed": 0.849,
+    "undecided": 0.001,
+    "early": 0.148,
+    "late": 0.158
+   },
+   "N.U|barbar + fib": {
+    "n": 17,
+    "invalid": 0,
+    "worked": 0.176,
+    "failed": 0.765,
+    "undecided": 0.059,
+    "early": 0.2,
+    "late": 0.143
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 329,
+    "invalid": 0,
+    "worked": 0.213,
+    "failed": 0.778,
+    "undecided": 0.009,
+    "early": 0.218,
+    "late": 0.195
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 119,
+    "invalid": 0,
+    "worked": 0.269,
+    "failed": 0.706,
+    "undecided": 0.025,
+    "early": 0.269,
+    "late": 0.269
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 529,
+    "invalid": 0,
+    "worked": 0.168,
+    "failed": 0.832,
+    "undecided": 0.0,
+    "early": 0.171,
+    "late": 0.16
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 1092,
+    "invalid": 0,
+    "worked": 0.32,
+    "failed": 0.656,
+    "undecided": 0.025,
+    "early": 0.321,
+    "late": 0.317
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 1326,
+    "invalid": 545,
+    "worked": 0.3,
+    "failed": 0.679,
+    "undecided": 0.021,
+    "early": 0.302,
+    "late": 0.295
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 1433,
+    "invalid": 0,
+    "worked": 0.265,
+    "failed": 0.722,
+    "undecided": 0.013,
+    "early": 0.263,
+    "late": 0.271
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 197,
+    "invalid": 0,
+    "worked": 0.269,
+    "failed": 0.701,
+    "undecided": 0.03,
+    "early": 0.272,
+    "late": 0.26
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 77,
+    "invalid": 0,
+    "worked": 0.312,
+    "failed": 0.636,
+    "undecided": 0.052,
+    "early": 0.31,
+    "late": 0.316
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 74,
+    "invalid": 1,
+    "worked": 0.365,
+    "failed": 0.608,
+    "undecided": 0.027,
+    "early": 0.347,
+    "late": 0.4
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 1816,
+    "invalid": 0,
+    "worked": 0.242,
+    "failed": 0.752,
+    "undecided": 0.006,
+    "early": 0.26,
+    "late": 0.199
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 3063,
+    "invalid": 0,
+    "worked": 0.191,
+    "failed": 0.806,
+    "undecided": 0.003,
+    "early": 0.213,
+    "late": 0.135
+   },
+   "P.U|barbar + fib": {
+    "n": 19,
+    "invalid": 0,
+    "worked": 0.474,
+    "failed": 0.526,
+    "undecided": 0.0,
+    "early": 0.385,
+    "late": 0.667
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 337,
+    "invalid": 0,
+    "worked": 0.3,
+    "failed": 0.697,
+    "undecided": 0.003,
+    "early": 0.314,
+    "late": 0.27
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 105,
+    "invalid": 0,
+    "worked": 0.352,
+    "failed": 0.638,
+    "undecided": 0.01,
+    "early": 0.384,
+    "late": 0.281
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 539,
+    "invalid": 0,
+    "worked": 0.223,
+    "failed": 0.77,
+    "undecided": 0.007,
+    "early": 0.234,
+    "late": 0.192
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 1098,
+    "invalid": 0,
+    "worked": 0.327,
+    "failed": 0.641,
+    "undecided": 0.032,
+    "early": 0.354,
+    "late": 0.261
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 1331,
+    "invalid": 484,
+    "worked": 0.304,
+    "failed": 0.669,
+    "undecided": 0.028,
+    "early": 0.329,
+    "late": 0.242
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 1415,
+    "invalid": 0,
+    "worked": 0.283,
+    "failed": 0.702,
+    "undecided": 0.015,
+    "early": 0.305,
+    "late": 0.229
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 225,
+    "invalid": 0,
+    "worked": 0.404,
+    "failed": 0.582,
+    "undecided": 0.013,
+    "early": 0.405,
+    "late": 0.403
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 77,
+    "invalid": 0,
+    "worked": 0.442,
+    "failed": 0.545,
+    "undecided": 0.013,
+    "early": 0.446,
+    "late": 0.429
+   }
+  },
+  "4h": {
+   "N.U|barbar (her yerde)": {
+    "n": 45,
+    "invalid": 2,
+    "worked": 0.289,
+    "failed": 0.711,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.167
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 993,
+    "invalid": 0,
+    "worked": 0.231,
+    "failed": 0.764,
+    "undecided": 0.005,
+    "early": 0.231,
+    "late": 0.229
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 1348,
+    "invalid": 0,
+    "worked": 0.18,
+    "failed": 0.82,
+    "undecided": 0.0,
+    "early": 0.19,
+    "late": 0.153
+   },
+   "N.U|barbar + fib": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.429,
+    "failed": 0.571,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.333
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 234,
+    "invalid": 0,
+    "worked": 0.209,
+    "failed": 0.791,
+    "undecided": 0.0,
+    "early": 0.201,
+    "late": 0.236
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 77,
+    "invalid": 0,
+    "worked": 0.221,
+    "failed": 0.779,
+    "undecided": 0.0,
+    "early": 0.197,
+    "late": 0.312
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 311,
+    "invalid": 0,
+    "worked": 0.151,
+    "failed": 0.849,
+    "undecided": 0.0,
+    "early": 0.172,
+    "late": 0.09
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 602,
+    "invalid": 0,
+    "worked": 0.304,
+    "failed": 0.674,
+    "undecided": 0.022,
+    "early": 0.299,
+    "late": 0.317
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 717,
+    "invalid": 276,
+    "worked": 0.29,
+    "failed": 0.692,
+    "undecided": 0.018,
+    "early": 0.287,
+    "late": 0.299
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 761,
+    "invalid": 0,
+    "worked": 0.269,
+    "failed": 0.721,
+    "undecided": 0.009,
+    "early": 0.268,
+    "late": 0.274
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 135,
+    "invalid": 0,
+    "worked": 0.274,
+    "failed": 0.711,
+    "undecided": 0.015,
+    "early": 0.257,
+    "late": 0.324
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 45,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0,
+    "early": 0.286,
+    "late": 0.5
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 41,
+    "invalid": 0,
+    "worked": 0.463,
+    "failed": 0.512,
+    "undecided": 0.024,
+    "early": 0.481,
+    "late": 0.429
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 907,
+    "invalid": 0,
+    "worked": 0.281,
+    "failed": 0.718,
+    "undecided": 0.001,
+    "early": 0.321,
+    "late": 0.181
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 1496,
+    "invalid": 0,
+    "worked": 0.223,
+    "failed": 0.775,
+    "undecided": 0.001,
+    "early": 0.248,
+    "late": 0.157
+   },
+   "P.U|barbar + fib": {
+    "n": 16,
+    "invalid": 0,
+    "worked": 0.562,
+    "failed": 0.375,
+    "undecided": 0.062,
+    "early": 0.5,
+    "late": 0.667
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 209,
+    "invalid": 0,
+    "worked": 0.325,
+    "failed": 0.675,
+    "undecided": 0.0,
+    "early": 0.352,
+    "late": 0.266
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 78,
+    "invalid": 0,
+    "worked": 0.321,
+    "failed": 0.679,
+    "undecided": 0.0,
+    "early": 0.31,
+    "late": 0.35
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 339,
+    "invalid": 0,
+    "worked": 0.271,
+    "failed": 0.726,
+    "undecided": 0.003,
+    "early": 0.283,
+    "late": 0.239
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 559,
+    "invalid": 0,
+    "worked": 0.386,
+    "failed": 0.599,
+    "undecided": 0.014,
+    "early": 0.434,
+    "late": 0.258
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 655,
+    "invalid": 251,
+    "worked": 0.376,
+    "failed": 0.612,
+    "undecided": 0.012,
+    "early": 0.419,
+    "late": 0.262
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 711,
+    "invalid": 0,
+    "worked": 0.323,
+    "failed": 0.669,
+    "undecided": 0.007,
+    "early": 0.371,
+    "late": 0.206
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 128,
+    "invalid": 0,
+    "worked": 0.383,
+    "failed": 0.602,
+    "undecided": 0.016,
+    "early": 0.389,
+    "late": 0.368
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 45,
+    "invalid": 0,
+    "worked": 0.356,
+    "failed": 0.622,
+    "undecided": 0.022,
+    "early": 0.333,
+    "late": 0.417
+   }
+  },
+  "6h": {
+   "N.U|barbar (her yerde)": {
+    "n": 36,
+    "invalid": 2,
+    "worked": 0.194,
+    "failed": 0.806,
+    "undecided": 0.0,
+    "early": 0.222,
+    "late": 0.111
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 602,
+    "invalid": 0,
+    "worked": 0.266,
+    "failed": 0.728,
+    "undecided": 0.007,
+    "early": 0.285,
+    "late": 0.207
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 888,
+    "invalid": 0,
+    "worked": 0.184,
+    "failed": 0.816,
+    "undecided": 0.0,
+    "early": 0.192,
+    "late": 0.16
+   },
+   "N.U|barbar + fib": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.714,
+    "undecided": 0.0,
+    "early": 0.4,
+    "late": 0.0
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 161,
+    "invalid": 0,
+    "worked": 0.255,
+    "failed": 0.739,
+    "undecided": 0.006,
+    "early": 0.272,
+    "late": 0.16
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 56,
+    "invalid": 0,
+    "worked": 0.304,
+    "failed": 0.696,
+    "undecided": 0.0,
+    "early": 0.298,
+    "late": 0.333
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 235,
+    "invalid": 0,
+    "worked": 0.179,
+    "failed": 0.821,
+    "undecided": 0.0,
+    "early": 0.189,
+    "late": 0.145
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 370,
+    "invalid": 0,
+    "worked": 0.346,
+    "failed": 0.641,
+    "undecided": 0.014,
+    "early": 0.356,
+    "late": 0.315
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 443,
+    "invalid": 159,
+    "worked": 0.327,
+    "failed": 0.661,
+    "undecided": 0.011,
+    "early": 0.331,
+    "late": 0.315
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 477,
+    "invalid": 0,
+    "worked": 0.31,
+    "failed": 0.681,
+    "undecided": 0.008,
+    "early": 0.331,
+    "late": 0.25
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 97,
+    "invalid": 0,
+    "worked": 0.34,
+    "failed": 0.66,
+    "undecided": 0.0,
+    "early": 0.341,
+    "late": 0.333
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 37,
+    "invalid": 0,
+    "worked": 0.432,
+    "failed": 0.568,
+    "undecided": 0.0,
+    "early": 0.406,
+    "late": 0.6
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 25,
+    "invalid": 0,
+    "worked": 0.36,
+    "failed": 0.64,
+    "undecided": 0.0,
+    "early": 0.35,
+    "late": 0.4
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 584,
+    "invalid": 0,
+    "worked": 0.279,
+    "failed": 0.717,
+    "undecided": 0.003,
+    "early": 0.303,
+    "late": 0.222
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 1015,
+    "invalid": 0,
+    "worked": 0.224,
+    "failed": 0.776,
+    "undecided": 0.0,
+    "early": 0.249,
+    "late": 0.156
+   },
+   "P.U|barbar + fib": {
+    "n": 6,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0,
+    "early": 0.2,
+    "late": 1.0
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 112,
+    "invalid": 0,
+    "worked": 0.304,
+    "failed": 0.696,
+    "undecided": 0.0,
+    "early": 0.392,
+    "late": 0.091
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 47,
+    "invalid": 0,
+    "worked": 0.383,
+    "failed": 0.617,
+    "undecided": 0.0,
+    "early": 0.486,
+    "late": 0.0
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 231,
+    "invalid": 0,
+    "worked": 0.208,
+    "failed": 0.792,
+    "undecided": 0.0,
+    "early": 0.276,
+    "late": 0.067
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 366,
+    "invalid": 0,
+    "worked": 0.366,
+    "failed": 0.615,
+    "undecided": 0.019,
+    "early": 0.393,
+    "late": 0.298
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 429,
+    "invalid": 154,
+    "worked": 0.359,
+    "failed": 0.625,
+    "undecided": 0.016,
+    "early": 0.391,
+    "late": 0.279
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 462,
+    "invalid": 0,
+    "worked": 0.335,
+    "failed": 0.656,
+    "undecided": 0.009,
+    "early": 0.359,
+    "late": 0.278
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 80,
+    "invalid": 0,
+    "worked": 0.338,
+    "failed": 0.662,
+    "undecided": 0.0,
+    "early": 0.439,
+    "late": 0.087
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 33,
+    "invalid": 0,
+    "worked": 0.424,
+    "failed": 0.576,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.0
+   }
+  },
+  "8h": {
+   "N.U|barbar (her yerde)": {
+    "n": 17,
+    "invalid": 4,
+    "worked": 0.294,
+    "failed": 0.706,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.2
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 471,
+    "invalid": 0,
+    "worked": 0.246,
+    "failed": 0.754,
+    "undecided": 0.0,
+    "early": 0.234,
+    "late": 0.28
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 660,
+    "invalid": 0,
+    "worked": 0.165,
+    "failed": 0.835,
+    "undecided": 0.0,
+    "early": 0.178,
+    "late": 0.132
+   },
+   "N.U|barbar + fib": {
+    "n": 3,
+    "invalid": 1,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0,
+    "early": 1.0,
+    "late": 0.0
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 126,
+    "invalid": 0,
+    "worked": 0.159,
+    "failed": 0.841,
+    "undecided": 0.0,
+    "early": 0.16,
+    "late": 0.154
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 39,
+    "invalid": 0,
+    "worked": 0.231,
+    "failed": 0.769,
+    "undecided": 0.0,
+    "early": 0.229,
+    "late": 0.25
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 191,
+    "invalid": 0,
+    "worked": 0.141,
+    "failed": 0.859,
+    "undecided": 0.0,
+    "early": 0.174,
+    "late": 0.024
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 278,
+    "invalid": 0,
+    "worked": 0.306,
+    "failed": 0.691,
+    "undecided": 0.004,
+    "early": 0.299,
+    "late": 0.321
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 347,
+    "invalid": 123,
+    "worked": 0.285,
+    "failed": 0.712,
+    "undecided": 0.003,
+    "early": 0.273,
+    "late": 0.316
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 366,
+    "invalid": 0,
+    "worked": 0.26,
+    "failed": 0.738,
+    "undecided": 0.003,
+    "early": 0.237,
+    "late": 0.323
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 76,
+    "invalid": 0,
+    "worked": 0.197,
+    "failed": 0.803,
+    "undecided": 0.0,
+    "early": 0.19,
+    "late": 0.231
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 22,
+    "invalid": 0,
+    "worked": 0.273,
+    "failed": 0.727,
+    "undecided": 0.0,
+    "early": 0.25,
+    "late": 0.5
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 17,
+    "invalid": 0,
+    "worked": 0.471,
+    "failed": 0.529,
+    "undecided": 0.0,
+    "early": 0.417,
+    "late": 0.6
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 442,
+    "invalid": 0,
+    "worked": 0.287,
+    "failed": 0.71,
+    "undecided": 0.002,
+    "early": 0.319,
+    "late": 0.209
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 765,
+    "invalid": 0,
+    "worked": 0.213,
+    "failed": 0.787,
+    "undecided": 0.0,
+    "early": 0.236,
+    "late": 0.147
+   },
+   "P.U|barbar + fib": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.714,
+    "undecided": 0.0,
+    "early": 0.25,
+    "late": 0.333
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 99,
+    "invalid": 0,
+    "worked": 0.253,
+    "failed": 0.747,
+    "undecided": 0.0,
+    "early": 0.328,
+    "late": 0.132
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 38,
+    "invalid": 0,
+    "worked": 0.342,
+    "failed": 0.658,
+    "undecided": 0.0,
+    "early": 0.379,
+    "late": 0.222
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 173,
+    "invalid": 0,
+    "worked": 0.225,
+    "failed": 0.775,
+    "undecided": 0.0,
+    "early": 0.318,
+    "late": 0.076
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 265,
+    "invalid": 0,
+    "worked": 0.396,
+    "failed": 0.596,
+    "undecided": 0.008,
+    "early": 0.423,
+    "late": 0.324
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 314,
+    "invalid": 128,
+    "worked": 0.379,
+    "failed": 0.615,
+    "undecided": 0.006,
+    "early": 0.403,
+    "late": 0.313
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 345,
+    "invalid": 0,
+    "worked": 0.325,
+    "failed": 0.667,
+    "undecided": 0.009,
+    "early": 0.348,
+    "late": 0.261
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 62,
+    "invalid": 0,
+    "worked": 0.306,
+    "failed": 0.694,
+    "undecided": 0.0,
+    "early": 0.35,
+    "late": 0.227
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 23,
+    "invalid": 0,
+    "worked": 0.348,
+    "failed": 0.652,
+    "undecided": 0.0,
+    "early": 0.353,
+    "late": 0.333
+   }
+  },
+  "12h": {
+   "N.U|barbar (her yerde)": {
+    "n": 13,
+    "invalid": 2,
+    "worked": 0.231,
+    "failed": 0.769,
+    "undecided": 0.0,
+    "early": 0.25,
+    "late": 0.2
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 302,
+    "invalid": 0,
+    "worked": 0.262,
+    "failed": 0.738,
+    "undecided": 0.0,
+    "early": 0.262,
+    "late": 0.26
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 420,
+    "invalid": 0,
+    "worked": 0.188,
+    "failed": 0.812,
+    "undecided": 0.0,
+    "early": 0.187,
+    "late": 0.19
+   },
+   "N.U|barbar + fib": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0,
+    "early": 0.0,
+    "late": 0.0
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 93,
+    "invalid": 0,
+    "worked": 0.183,
+    "failed": 0.817,
+    "undecided": 0.0,
+    "early": 0.224,
+    "late": 0.077
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 35,
+    "invalid": 0,
+    "worked": 0.257,
+    "failed": 0.743,
+    "undecided": 0.0,
+    "early": 0.276,
+    "late": 0.167
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 123,
+    "invalid": 0,
+    "worked": 0.114,
+    "failed": 0.886,
+    "undecided": 0.0,
+    "early": 0.132,
+    "late": 0.062
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 182,
+    "invalid": 0,
+    "worked": 0.324,
+    "failed": 0.67,
+    "undecided": 0.005,
+    "early": 0.324,
+    "late": 0.326
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 213,
+    "invalid": 88,
+    "worked": 0.31,
+    "failed": 0.685,
+    "undecided": 0.005,
+    "early": 0.313,
+    "late": 0.3
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 249,
+    "invalid": 0,
+    "worked": 0.265,
+    "failed": 0.735,
+    "undecided": 0.0,
+    "early": 0.259,
+    "late": 0.283
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 59,
+    "invalid": 0,
+    "worked": 0.22,
+    "failed": 0.78,
+    "undecided": 0.0,
+    "early": 0.286,
+    "late": 0.059
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 23,
+    "invalid": 0,
+    "worked": 0.261,
+    "failed": 0.739,
+    "undecided": 0.0,
+    "early": 0.3,
+    "late": 0.0
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 8,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.5
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 272,
+    "invalid": 0,
+    "worked": 0.298,
+    "failed": 0.702,
+    "undecided": 0.0,
+    "early": 0.302,
+    "late": 0.286
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 517,
+    "invalid": 0,
+    "worked": 0.253,
+    "failed": 0.747,
+    "undecided": 0.0,
+    "early": 0.276,
+    "late": 0.191
+   },
+   "P.U|barbar + fib": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 58,
+    "invalid": 0,
+    "worked": 0.276,
+    "failed": 0.724,
+    "undecided": 0.0,
+    "early": 0.327,
+    "late": 0.0
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 29,
+    "invalid": 0,
+    "worked": 0.276,
+    "failed": 0.724,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.0
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 102,
+    "invalid": 0,
+    "worked": 0.216,
+    "failed": 0.784,
+    "undecided": 0.0,
+    "early": 0.296,
+    "late": 0.032
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 168,
+    "invalid": 0,
+    "worked": 0.381,
+    "failed": 0.601,
+    "undecided": 0.018,
+    "early": 0.378,
+    "late": 0.39
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 194,
+    "invalid": 78,
+    "worked": 0.381,
+    "failed": 0.603,
+    "undecided": 0.015,
+    "early": 0.379,
+    "late": 0.388
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 218,
+    "invalid": 0,
+    "worked": 0.339,
+    "failed": 0.656,
+    "undecided": 0.005,
+    "early": 0.344,
+    "late": 0.327
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 34,
+    "invalid": 0,
+    "worked": 0.324,
+    "failed": 0.647,
+    "undecided": 0.029,
+    "early": 0.367,
+    "late": 0.0
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 19,
+    "invalid": 0,
+    "worked": 0.263,
+    "failed": 0.684,
+    "undecided": 0.053,
+    "early": 0.312,
+    "late": 0.0
+   }
+  },
+  "1d": {
+   "N.U|barbar (her yerde)": {
+    "n": 8,
+    "invalid": 0,
+    "worked": 0.375,
+    "failed": 0.625,
+    "undecided": 0.0,
+    "early": 0.429,
+    "late": 0.0
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 141,
+    "invalid": 0,
+    "worked": 0.213,
+    "failed": 0.787,
+    "undecided": 0.0,
+    "early": 0.235,
+    "late": 0.115
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 210,
+    "invalid": 0,
+    "worked": 0.167,
+    "failed": 0.833,
+    "undecided": 0.0,
+    "early": 0.165,
+    "late": 0.173
+   },
+   "N.U|barbar + fib": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 50,
+    "invalid": 0,
+    "worked": 0.2,
+    "failed": 0.8,
+    "undecided": 0.0,
+    "early": 0.256,
+    "late": 0.0
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 24,
+    "invalid": 0,
+    "worked": 0.125,
+    "failed": 0.875,
+    "undecided": 0.0,
+    "early": 0.143,
+    "late": 0.0
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 57,
+    "invalid": 0,
+    "worked": 0.14,
+    "failed": 0.86,
+    "undecided": 0.0,
+    "early": 0.186,
+    "late": 0.0
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 73,
+    "invalid": 0,
+    "worked": 0.329,
+    "failed": 0.658,
+    "undecided": 0.014,
+    "early": 0.377,
+    "late": 0.083
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 93,
+    "invalid": 47,
+    "worked": 0.29,
+    "failed": 0.699,
+    "undecided": 0.011,
+    "early": 0.333,
+    "late": 0.067
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 98,
+    "invalid": 0,
+    "worked": 0.276,
+    "failed": 0.724,
+    "undecided": 0.0,
+    "early": 0.305,
+    "late": 0.125
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 24,
+    "invalid": 0,
+    "worked": 0.375,
+    "failed": 0.625,
+    "undecided": 0.0,
+    "early": 0.45,
+    "late": 0.0
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.429,
+    "failed": 0.571,
+    "undecided": 0.0
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.6,
+    "failed": 0.4,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 1.0
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 129,
+    "invalid": 0,
+    "worked": 0.364,
+    "failed": 0.636,
+    "undecided": 0.0,
+    "early": 0.347,
+    "late": 0.429
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 262,
+    "invalid": 0,
+    "worked": 0.294,
+    "failed": 0.706,
+    "undecided": 0.0,
+    "early": 0.308,
+    "late": 0.254
+   },
+   "P.U|barbar + fib": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 27,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.333
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 17,
+    "invalid": 0,
+    "worked": 0.235,
+    "failed": 0.765,
+    "undecided": 0.0,
+    "early": 0.214,
+    "late": 0.333
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 38,
+    "invalid": 0,
+    "worked": 0.342,
+    "failed": 0.658,
+    "undecided": 0.0,
+    "early": 0.385,
+    "late": 0.25
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 79,
+    "invalid": 0,
+    "worked": 0.443,
+    "failed": 0.557,
+    "undecided": 0.0,
+    "early": 0.41,
+    "late": 0.556
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 94,
+    "invalid": 35,
+    "worked": 0.436,
+    "failed": 0.564,
+    "undecided": 0.0,
+    "early": 0.411,
+    "late": 0.524
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 105,
+    "invalid": 0,
+    "worked": 0.41,
+    "failed": 0.59,
+    "undecided": 0.0,
+    "early": 0.407,
+    "late": 0.417
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 14,
+    "invalid": 0,
+    "worked": 0.571,
+    "failed": 0.429,
+    "undecided": 0.0,
+    "early": 0.538,
+    "late": 1.0
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.429,
+    "failed": 0.571,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 1.0
+   }
+  },
+  "3d": {
+   "N.U|barbar (her yerde)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 42,
+    "invalid": 0,
+    "worked": 0.405,
+    "failed": 0.595,
+    "undecided": 0.0,
+    "early": 0.39,
+    "late": 1.0
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 50,
+    "invalid": 0,
+    "worked": 0.26,
+    "failed": 0.74,
+    "undecided": 0.0,
+    "early": 0.265,
+    "late": 0.0
+   },
+   "N.U|barbar + fib": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.429,
+    "failed": 0.571,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.25,
+    "failed": 0.75,
+    "undecided": 0.0
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 9,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 20,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 29,
+    "invalid": 12,
+    "worked": 0.448,
+    "failed": 0.552,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 28,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 3,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 29,
+    "invalid": 0,
+    "worked": 0.207,
+    "failed": 0.793,
+    "undecided": 0.0,
+    "early": 0.214,
+    "late": 0.0
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 78,
+    "invalid": 0,
+    "worked": 0.308,
+    "failed": 0.692,
+    "undecided": 0.0,
+    "early": 0.32,
+    "late": 0.0
+   },
+   "P.U|barbar + fib": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 16,
+    "invalid": 0,
+    "worked": 0.188,
+    "failed": 0.812,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 14,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.714,
+    "undecided": 0.0,
+    "early": 0.308,
+    "late": 0.0
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 22,
+    "invalid": 6,
+    "worked": 0.318,
+    "failed": 0.682,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.0
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 18,
+    "invalid": 0,
+    "worked": 0.222,
+    "failed": 0.778,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   }
+  },
+  "1w": {
+   "N.U|barbar (her yerde)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|bizim RSI (her yerde)": {
+    "n": 9,
+    "invalid": 0,
+    "worked": 0.444,
+    "failed": 0.556,
+    "undecided": 0.0
+   },
+   "N.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 14,
+    "invalid": 0,
+    "worked": 0.143,
+    "failed": 0.857,
+    "undecided": 0.0
+   },
+   "N.U|barbar + fib": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|bizim RSI + fib": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "N.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.2,
+    "failed": 0.8,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 5,
+    "invalid": 3,
+    "worked": 0.4,
+    "failed": 0.6,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.6,
+    "failed": 0.4,
+    "undecided": 0.0
+   },
+   "N.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|barbar (her yerde)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|bizim RSI (her yerde)": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.6,
+    "failed": 0.4,
+    "undecided": 0.0
+   },
+   "P.U|referans: uyumsuzluksuz yeni tepe/dip (her yerde)": {
+    "n": 15,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0
+   },
+   "P.U|barbar + fib": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|bizim RSI + fib": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + fib (bacak başına ilk sinyal)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|referans: uyumsuzluksuz, fib bölgesinde": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + 5 mum bekleme (sıkı)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.75,
+    "failed": 0.25,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + 5 mum bekleme (barbar gibi)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.75,
+    "failed": 0.25,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + 2 mum bekleme (sıkı)": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.6,
+    "failed": 0.4,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + fib + 5 mum bekleme (sıkı)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|bizim RSI + fib + ilk sinyal + 5 mum bekleme (sıkı)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   }
+  }
+ },
+ "sfp": {
+  "1h": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 116,
+    "invalid": 0,
+    "worked": 0.207,
+    "failed": 0.767,
+    "undecided": 0.026,
+    "early": 0.17,
+    "late": 0.321
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 83,
+    "invalid": 0,
+    "worked": 0.241,
+    "failed": 0.723,
+    "undecided": 0.036,
+    "early": 0.188,
+    "late": 0.421
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 33,
+    "invalid": 0,
+    "worked": 0.121,
+    "failed": 0.879,
+    "undecided": 0.0,
+    "early": 0.125,
+    "late": 0.111
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 7,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.714,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 127,
+    "invalid": 0,
+    "worked": 0.315,
+    "failed": 0.638,
+    "undecided": 0.047,
+    "early": 0.363,
+    "late": 0.194
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 84,
+    "invalid": 0,
+    "worked": 0.321,
+    "failed": 0.631,
+    "undecided": 0.048,
+    "early": 0.339,
+    "late": 0.273
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 43,
+    "invalid": 0,
+    "worked": 0.302,
+    "failed": 0.651,
+    "undecided": 0.047,
+    "early": 0.414,
+    "late": 0.071
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 16,
+    "invalid": 1,
+    "worked": 0.5,
+    "failed": 0.438,
+    "undecided": 0.062,
+    "early": 0.6,
+    "late": 0.333
+   }
+  },
+  "2h": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 61,
+    "invalid": 0,
+    "worked": 0.213,
+    "failed": 0.77,
+    "undecided": 0.016,
+    "early": 0.196,
+    "late": 0.267
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 53,
+    "invalid": 0,
+    "worked": 0.226,
+    "failed": 0.755,
+    "undecided": 0.019,
+    "early": 0.214,
+    "late": 0.273
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 8,
+    "invalid": 0,
+    "worked": 0.125,
+    "failed": 0.875,
+    "undecided": 0.0,
+    "early": 0.0,
+    "late": 0.25
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 3,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 73,
+    "invalid": 0,
+    "worked": 0.342,
+    "failed": 0.63,
+    "undecided": 0.027,
+    "early": 0.417,
+    "late": 0.2
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 54,
+    "invalid": 0,
+    "worked": 0.352,
+    "failed": 0.611,
+    "undecided": 0.037,
+    "early": 0.444,
+    "late": 0.167
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 19,
+    "invalid": 0,
+    "worked": 0.316,
+    "failed": 0.684,
+    "undecided": 0.0,
+    "early": 0.333,
+    "late": 0.286
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 8,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.375,
+    "undecided": 0.125,
+    "early": 0.25,
+    "late": 0.75
+   }
+  },
+  "4h": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 40,
+    "invalid": 0,
+    "worked": 0.3,
+    "failed": 0.7,
+    "undecided": 0.0,
+    "early": 0.3,
+    "late": 0.3
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 34,
+    "invalid": 0,
+    "worked": 0.294,
+    "failed": 0.706,
+    "undecided": 0.0,
+    "early": 0.286,
+    "late": 0.333
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 6,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.25
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 45,
+    "invalid": 0,
+    "worked": 0.267,
+    "failed": 0.711,
+    "undecided": 0.022,
+    "early": 0.333,
+    "late": 0.083
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 33,
+    "invalid": 0,
+    "worked": 0.242,
+    "failed": 0.727,
+    "undecided": 0.03,
+    "early": 0.32,
+    "late": 0.0
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 12,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0,
+    "early": 0.375,
+    "late": 0.25
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.25,
+    "failed": 0.75,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.0
+   }
+  },
+  "6h": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 23,
+    "invalid": 0,
+    "worked": 0.435,
+    "failed": 0.565,
+    "undecided": 0.0,
+    "early": 0.444,
+    "late": 0.4
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 23,
+    "invalid": 0,
+    "worked": 0.435,
+    "failed": 0.565,
+    "undecided": 0.0,
+    "early": 0.444,
+    "late": 0.4
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.4,
+    "failed": 0.6,
+    "undecided": 0.0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 34,
+    "invalid": 0,
+    "worked": 0.265,
+    "failed": 0.735,
+    "undecided": 0.0,
+    "early": 0.321,
+    "late": 0.0
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 28,
+    "invalid": 0,
+    "worked": 0.286,
+    "failed": 0.714,
+    "undecided": 0.0,
+    "early": 0.348,
+    "late": 0.0
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 6,
+    "invalid": 0,
+    "worked": 0.167,
+    "failed": 0.833,
+    "undecided": 0.0,
+    "early": 0.2,
+    "late": 0.0
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   }
+  },
+  "8h": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 19,
+    "invalid": 0,
+    "worked": 0.421,
+    "failed": 0.579,
+    "undecided": 0.0,
+    "early": 0.533,
+    "late": 0.0
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 19,
+    "invalid": 0,
+    "worked": 0.421,
+    "failed": 0.579,
+    "undecided": 0.0,
+    "early": 0.533,
+    "late": 0.0
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 1,
+    "invalid": 1,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 26,
+    "invalid": 0,
+    "worked": 0.346,
+    "failed": 0.654,
+    "undecided": 0.0,
+    "early": 0.364,
+    "late": 0.25
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 21,
+    "invalid": 0,
+    "worked": 0.381,
+    "failed": 0.619,
+    "undecided": 0.0,
+    "early": 0.389,
+    "late": 0.333
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.2,
+    "failed": 0.8,
+    "undecided": 0.0,
+    "early": 0.25,
+    "late": 0.0
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   }
+  },
+  "12h": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 16,
+    "invalid": 0,
+    "worked": 0.438,
+    "failed": 0.562,
+    "undecided": 0.0,
+    "early": 0.583,
+    "late": 0.0
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 12,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0,
+    "early": 0.75,
+    "late": 0.0
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 4,
+    "invalid": 0,
+    "worked": 0.25,
+    "failed": 0.75,
+    "undecided": 0.0
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 20,
+    "invalid": 0,
+    "worked": 0.3,
+    "failed": 0.7,
+    "undecided": 0.0,
+    "early": 0.312,
+    "late": 0.25
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 15,
+    "invalid": 0,
+    "worked": 0.267,
+    "failed": 0.733,
+    "undecided": 0.0,
+    "early": 0.25,
+    "late": 0.333
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.4,
+    "failed": 0.6,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.0
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 0,
+    "invalid": 0
+   }
+  },
+  "1d": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 13,
+    "invalid": 0,
+    "worked": 0.385,
+    "failed": 0.615,
+    "undecided": 0.0,
+    "early": 0.444,
+    "late": 0.25
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 10,
+    "invalid": 0,
+    "worked": 0.4,
+    "failed": 0.6,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.25
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 3,
+    "invalid": 0,
+    "worked": 0.333,
+    "failed": 0.667,
+    "undecided": 0.0
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 15,
+    "invalid": 0,
+    "worked": 0.467,
+    "failed": 0.533,
+    "undecided": 0.0,
+    "early": 0.5,
+    "late": 0.333
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 12,
+    "invalid": 0,
+    "worked": 0.417,
+    "failed": 0.583,
+    "undecided": 0.0,
+    "early": 0.444,
+    "late": 0.333
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 3,
+    "invalid": 0,
+    "worked": 0.667,
+    "failed": 0.333,
+    "undecided": 0.0
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   }
+  },
+  "3d": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 5,
+    "invalid": 0,
+    "worked": 0.6,
+    "failed": 0.4,
+    "undecided": 0.0
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 0.5,
+    "failed": 0.5,
+    "undecided": 0.0
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 3,
+    "invalid": 0,
+    "worked": 0.667,
+    "failed": 0.333,
+    "undecided": 0.0
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 0,
+    "invalid": 0
+   }
+  },
+  "1w": {
+   "N.U|SFP tek başına (hepsi)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "N.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 0.0,
+    "failed": 1.0,
+    "undecided": 0.0
+   },
+   "N.U|SFP, bizim RSI yok": {
+    "n": 0,
+    "invalid": 0
+   },
+   "N.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 0,
+    "invalid": 0
+   },
+   "P.U|SFP tek başına (hepsi)": {
+    "n": 2,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "P.U|SFP + bizim RSI (bu dilimde veya altında)": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "P.U|SFP, bizim RSI yok": {
+    "n": 1,
+    "invalid": 0,
+    "worked": 1.0,
+    "failed": 0.0,
+    "undecided": 0.0
+   },
+   "P.U|SFP + barbar (etiketten sonra giriş)": {
+    "n": 0,
+    "invalid": 0
+   }
+  }
+ },
+ "sfp_counts": {
+  "1h": {
+   "N.U": {
+    "sfp": 116,
+    "iptal": 74
+   },
+   "P.U": {
+    "sfp": 128,
+    "iptal": 53
+   }
+  },
+  "2h": {
+   "N.U": {
+    "sfp": 61,
+    "iptal": 43
+   },
+   "P.U": {
+    "sfp": 73,
+    "iptal": 33
+   }
+  },
+  "4h": {
+   "N.U": {
+    "sfp": 40,
+    "iptal": 26
+   },
+   "P.U": {
+    "sfp": 46,
+    "iptal": 18
+   }
+  },
+  "6h": {
+   "N.U": {
+    "sfp": 23,
+    "iptal": 19
+   },
+   "P.U": {
+    "sfp": 35,
+    "iptal": 8
+   }
+  },
+  "8h": {
+   "N.U": {
+    "sfp": 19,
+    "iptal": 15
+   },
+   "P.U": {
+    "sfp": 27,
+    "iptal": 5
+   }
+  },
+  "12h": {
+   "N.U": {
+    "sfp": 16,
+    "iptal": 14
+   },
+   "P.U": {
+    "sfp": 21,
+    "iptal": 6
+   }
+  },
+  "1d": {
+   "N.U": {
+    "sfp": 13,
+    "iptal": 8
+   },
+   "P.U": {
+    "sfp": 16,
+    "iptal": 4
+   }
+  },
+  "3d": {
+   "N.U": {
+    "sfp": 2,
+    "iptal": 3
+   },
+   "P.U": {
+    "sfp": 7,
+    "iptal": 2
+   }
+  },
+  "1w": {
+   "N.U": {
+    "sfp": 2,
+    "iptal": 2
+   },
+   "P.U": {
+    "sfp": 4,
+    "iptal": 1
+   }
+  }
+ }
+}

@@ -10,6 +10,7 @@ export const ROUTES = {
   assistant: "/asistan",
   portfolio: "/portfoy",
   signals: "/piyasa",
+  notifications: "/bildirimler",
 } as const;
 
 export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES];

@@ -4,9 +4,9 @@ import Card from "../components/Card";
 import Field from "../components/Field";
 import OptionGroup from "../components/OptionGroup";
 import PrimaryButton from "../components/PrimaryButton";
-import { calculateIq, getProfile, saveProfile } from "../api/financeApi";
+import { calculateIq, getProfile, keptFields, saveProfile } from "../api/financeApi";
 import { colors, spacing } from "../theme";
-import type { AuthSession, IqResult, ProfileForm } from "../types";
+import type { AuthSession, IqResult, KeptProfileFields, ProfileForm } from "../types";
 
 interface Props {
   session: AuthSession;
@@ -32,6 +32,8 @@ const impatienceHints: Record<number, string> = {
   5: "I want results right away",
 };
 
+const FROM_ITEMS_HINT = "Total of your monthly payment items (edit them on the web).";
+
 // the form keeps digits only, so a saved 1250.50 (possible from web/API) must be loaded as "1251",
 // not "1250.5" - otherwise stripping the dot on save would turn it into 12505
 function toWholeAmount(value: number): string {
@@ -44,6 +46,7 @@ const AMOUNT_MAX_DIGITS = 15;
 
 export default function ProfileScreen({ session, onCalculated, onLogout }: Props) {
   const [form, setForm] = useState<ProfileForm>(emptyForm);
+  const [kept, setKept] = useState<KeptProfileFields>({});
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -54,6 +57,7 @@ export default function ProfileScreen({ session, onCalculated, onLogout }: Props
     getProfile(session.userId)
       .then((profile) => {
         if (!active || !profile) return;
+        setKept(keptFields(profile));
         setForm({
           monthlyIncome: toWholeAmount(profile.monthlyIncome),
           monthlyExpenses: toWholeAmount(profile.monthlyExpenses),
@@ -71,6 +75,13 @@ export default function ProfileScreen({ session, onCalculated, onLogout }: Props
     };
   }, [session.userId]);
 
+  // with payment items (entered on the web) the Finance service computes these two totals from them
+  const items = kept.monthlyPayments ?? [];
+  const fromItems = {
+    expenses: items.some((item) => item.category !== "CREDIT"),
+    credit: items.some((item) => item.category === "CREDIT"),
+  };
+
   // amounts are whole numbers: keep digits only, so "30.000" or "30,000" (Turkish/English grouping) becomes 30000
   const update = (key: keyof ProfileForm) => (value: string) =>
     setForm((prev) => ({ ...prev, [key]: value.replace(/\D/g, "") }));
@@ -84,7 +95,7 @@ export default function ProfileScreen({ session, onCalculated, onLogout }: Props
     setSubmitting(true);
     setError("");
     try {
-      await saveProfile(session.userId, form);
+      await saveProfile(session.userId, form, kept);
       const result = await calculateIq(session.userId);
       onCalculated(result);
     } catch (err) {
@@ -113,8 +124,26 @@ export default function ProfileScreen({ session, onCalculated, onLogout }: Props
 
         <Card title="Monthly">
           <Field label="Income" value={form.monthlyIncome} onChangeText={update("monthlyIncome")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 50000" />
-          <Field label="Expenses" value={form.monthlyExpenses} onChangeText={update("monthlyExpenses")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 25000" />
-          <Field label="Debt payment" value={form.monthlyDebtPayment} onChangeText={update("monthlyDebtPayment")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 5000" />
+          <Field
+            label="Expenses"
+            value={form.monthlyExpenses}
+            onChangeText={update("monthlyExpenses")}
+            keyboardType="number-pad"
+            maxLength={AMOUNT_MAX_DIGITS}
+            placeholder="e.g. 25000"
+            editable={!fromItems.expenses}
+            hint={fromItems.expenses ? FROM_ITEMS_HINT : undefined}
+          />
+          <Field
+            label="Debt payment"
+            value={form.monthlyDebtPayment}
+            onChangeText={update("monthlyDebtPayment")}
+            keyboardType="number-pad"
+            maxLength={AMOUNT_MAX_DIGITS}
+            placeholder="e.g. 5000"
+            editable={!fromItems.credit}
+            hint={fromItems.credit ? FROM_ITEMS_HINT : undefined}
+          />
         </Card>
 
         <Card title="Balances">

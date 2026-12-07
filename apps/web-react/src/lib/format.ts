@@ -83,3 +83,8 @@ export function groupDigits(digits: string): string {
 export function wholeAmountDigits(value: number): string {
   return Number.isFinite(value) && value > 0 ? String(Math.round(value)) : "";
 }
+
+// today as a Turkish calendar date, "2026-12-07" (the Notification Service counts days in Turkish time too)
+export function todayInTurkey(): string {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: TIME_ZONE });
+}

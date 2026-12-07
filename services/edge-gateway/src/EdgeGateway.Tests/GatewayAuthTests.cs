@@ -67,6 +67,8 @@ public class GatewayAuthTests : IClassFixture<GatewayFactory>
     [InlineData("/api/Profiles/u2/calculate-iq")]
     [InlineData("/api/financial-iq/u2/latest")]
     [InlineData("/api/portfolio/u2/proposal")]
+    [InlineData("/api/notifications/u2/alerts")]
+    [InlineData("/api/notifications/u2/spending")]
     public async Task ValidTokenForAnotherUser_Is403(string otherUsersPath)
     {
         var response = await _client.SendAsync(TestTokens.Get(otherUsersPath, TestTokens.Create("u1")));

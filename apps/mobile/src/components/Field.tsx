@@ -11,6 +11,9 @@ interface Props {
   secureTextEntry?: boolean;
   autoCapitalize?: "none" | "sentences";
   maxLength?: number;
+  // false = shown but not editable (e.g. a total computed from other data)
+  editable?: boolean;
+  hint?: string;
 }
 
 export default function Field({
@@ -22,12 +25,15 @@ export default function Field({
   secureTextEntry = false,
   autoCapitalize = "none",
   maxLength,
+  editable = true,
+  hint,
 }: Props) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, !editable && styles.readOnly]}
+        editable={editable}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -38,6 +44,7 @@ export default function Field({
         maxLength={maxLength}
         autoCorrect={false}
       />
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
 }
@@ -55,4 +62,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
+  readOnly: { backgroundColor: colors.background, color: colors.muted },
+  hint: { fontSize: 12, color: colors.muted, marginTop: spacing.xs },
 });

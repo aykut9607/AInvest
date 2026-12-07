@@ -164,8 +164,9 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
       {option === "AINVEST" && !unavailable.includes("AINVEST") ? (
         <div className="option-details">
           <p className="text-sm">
-            AInvest önerisi, kural tabanlı onay puanı eşiği geçen koşullu planlardan oluşur; emir değil, sanal takip içindir.
-            Güncel planlar <Link to={ROUTES.signals}>Piyasa (4.4)</Link> sayfasında.
+            AInvest önerisi bir dağılım değil: kural tabanlı algoritmanın Bitcoin'de (Binance BTCUSDT perp) açtığı sanal işlemlerdir; gerçek
+            emir gönderilmez. Tek işlemde riske edilen para Finansal IQ'na göre kasanın %1–3'üdür. Sanal kasa, açık ve kapanan işlemler{" "}
+            <Link to={ROUTES.signals}>Piyasa (4.4)</Link> sayfasında.
           </p>
         </div>
       ) : null}

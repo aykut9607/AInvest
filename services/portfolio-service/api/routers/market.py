@@ -13,7 +13,6 @@ from db.models import MarketScan, VirtualMissedTrade, VirtualTrade
 from schemas.envelope import Envelope
 from services import backtest, market, trade_story
 from signals.live import plan as planning
-from signals.live.score import tables
 
 router = APIRouter(prefix="/api/portfolio", tags=["market"])
 
@@ -34,21 +33,22 @@ def trade_out(db, t: VirtualTrade, full: bool = False) -> dict:
 
 @router.get("/market/view", response_model=Envelope[dict])
 def view(caller: Caller, db: Db):
-    """Per asset: the newest scan, the open virtual trades, the limits and what the score was worth in the past."""
+    """Per asset the engine scans: the newest scan and the open virtual trades; the setups of the algorithm with their risk at the account's IQ."""
     items = []
-    for asset, table in tables().items():
+    for asset in market.ASSETS:
         scan = db.get(MarketScan, asset)
         opened = [trade_out(db, t) for t in market.open_trades(db, asset)]
         items.append({"asset": NAMES.get(asset, asset), "status": "CONFIRMED" if opened else "NO_VIEW", "scan": scan.payload if scan else None,
-                      "scannedAt": market.utc(scan.scanned_at).isoformat() if scan else None, "openTrades": opened, "weights": table["weights"], "limits": table["limits"],
-                      "evidence": table["evidence"], "base": table["base"]})
-    return Envelope[dict].ok({"items": items, "disclaimer": DISCLAIMER}, "Market view loaded.")
+                      "scannedAt": market.utc(scan.scanned_at).isoformat() if scan else None, "openTrades": opened})
+    a = market.account_out(db)
+    return Envelope[dict].ok({"items": items, "iqScore": a["iqScore"], "maxRiskPercent": a["maxRiskPercent"], "maxRiskUsd": a["maxRiskUsd"],
+                              "setups": market.setups_out(a["iqScore"], a["equity"]), "disclaimer": DISCLAIMER}, "Market view loaded.")
 
 
 @router.get("/market/trades", response_model=Envelope[dict])
 def trades(caller: Caller, db: Db, asset: str | None = None, status: str | None = None, limit: int = 100):
     """The ledger, newest first. status = OPEN (also partly closed) or CLOSED."""
-    query = select(VirtualTrade).order_by(VirtualTrade.opened_at.desc()).limit(max(1, min(500, limit)))
+    query = select(VirtualTrade).where(VirtualTrade.account_id == market.ACCOUNT).order_by(VirtualTrade.opened_at.desc()).limit(max(1, min(500, limit)))
     if asset:
         query = query.where(VirtualTrade.asset == next((k for k, v in NAMES.items() if v == asset), asset))
     if status in ("OPEN", "CLOSED"):
@@ -70,7 +70,7 @@ def trade(trade_id: str, caller: Caller, db: Db):
 @router.get("/market/missed", response_model=Envelope[dict])
 def missed(caller: Caller, db: Db, asset: str | None = None, limit: int = 100):
     """Conditions that were met while the engine was off: no trade, no money, only a note and what would have happened."""
-    query = select(VirtualMissedTrade).order_by(VirtualMissedTrade.at.desc()).limit(max(1, min(500, limit)))
+    query = select(VirtualMissedTrade).where(VirtualMissedTrade.account_id == market.ACCOUNT).order_by(VirtualMissedTrade.at.desc()).limit(max(1, min(500, limit)))
     if asset:
         query = query.where(VirtualMissedTrade.asset == next((k for k, v in NAMES.items() if v == asset), asset))
     return Envelope[dict].ok({"items": [{"asset": NAMES.get(m.asset, m.asset), **market.missed_out(m)} for m in db.scalars(query)], "disclaimer": DISCLAIMER}, "Missed trades loaded.")
@@ -83,7 +83,7 @@ def account(caller: Caller, db: Db):
 
 @router.get("/market/performance", response_model=Envelope[dict])
 def performance(caller: Caller, db: Db):
-    return Envelope[dict].ok({"source": "FORWARD", "account": market.account_out(db), **market.performance(list(db.scalars(select(VirtualTrade))))}, "Performance loaded.")
+    return Envelope[dict].ok({"source": "FORWARD", "account": market.account_out(db), **market.performance(list(db.scalars(select(VirtualTrade).where(VirtualTrade.account_id == market.ACCOUNT))))}, "Performance loaded.")
 
 
 @router.get("/market/backtest", response_model=Envelope[dict])
@@ -112,13 +112,16 @@ def rehearsed_trade(trade_id: str, caller: Caller):
 
 @router.get("/{user_id}/market-plan", response_model=Envelope[dict])
 def market_plan(user_id: Owner, upstream: Data, db: Db):
-    """The open virtual trades with this user's own size."""
+    """The open virtual trades with this user's own size (the algorithm's risk scaled by the user's IQ, plan.size) and the setups' risk
+    for this IQ on a 1,000 USD account."""
     try:
         iq = upstream.iq(user_id)
     except (MissingData, UpstreamError) as error:
         return failure(error)
     items = []
     for t in market.open_trades(db):
-        s = planning.size(iq.score, t.plan["stop_percent"], t.kind)
+        ev = t.plan.get("evidence") or {}
+        s = planning.size(iq.score, t.plan["stop_percent"], t.kind, ev.get("risk_percent"), ev.get("size", 1.0), ev.get("share", 1.0))
         items.append(trade_out(db, t) | {"size": {"marginPercent": s.margin_percent, "leverage": s.leverage, "notionalPercent": s.notional_percent, "riskPercent": s.risk_percent}})
-    return Envelope[dict].ok({"iqScore": iq.score, "items": items, "disclaimer": DISCLAIMER}, "Plan loaded.")
+    return Envelope[dict].ok({"iqScore": iq.score, "maxRiskPercent": planning.iq_risk_cap(iq.score), "setups": market.setups_out(iq.score, 1000.0), "items": items,
+                              "disclaimer": DISCLAIMER}, "Plan loaded.")

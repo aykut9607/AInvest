@@ -51,6 +51,31 @@ def test_gateway_connection_error():
         _client(handler).profile()
 
 
+def test_cash_forecast_is_read_from_the_notification_service_as_plain_json():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        return httpx.Response(200, json={"today": "2026-12-07", "pace": {}, "plan": {}})
+
+    data = _client(handler)
+    assert data.cash_forecast()["today"] == "2026-12-07"
+    data.cash_forecast()
+    assert seen == ["/api/notifications/user-1/forecast"]
+
+
+@pytest.mark.parametrize("status", [404, 403, 502])
+def test_cash_forecast_is_optional(status):
+    # no profile there, a denied call or the Notification Service down: the warnings go on without the date
+    assert _client(lambda r: httpx.Response(status)).cash_forecast() is None
+
+
+def test_cash_forecast_connection_error_is_none():
+    def handler(request):
+        raise httpx.ConnectError("refused")
+    assert _client(handler).cash_forecast() is None
+
+
 # --- HTTP API ---------------------------------------------------------------------------------------------------------
 @pytest.fixture
 def api(balanced_user):

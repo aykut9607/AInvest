@@ -1,0 +1,31 @@
+# Folder ownership (docs/ekip/AINVEST-DURUM-VE-GOREV-DAGILIMI-2026-12-07.md, section 4).
+# A pull request that touches a folder asks its owner for a review automatically, so nobody edits
+# the other's service unnoticed. The last matching line wins.
+
+# Shared by default: root files, infra, docs, solution file
+*                                       @aykut9607 @ahmetzturk
+
+# Ahmet: Kafka (Phase 4) runs through these two services, so they are his for the rest of the project
+/services/finance-profile-service/      @ahmetzturk
+/services/financial-iq-service/         @ahmetzturk
+/services/ai-rag-service/               @ahmetzturk
+/evaluation/                            @ahmetzturk
+/apps/web-react/                        @ahmetzturk
+/apps/mobile/                           @ahmetzturk
+
+# Aykut
+/services/notification-service/         @aykut9607
+/services/edge-gateway/                 @aykut9607
+/services/identity-service/             @aykut9607
+/services/market-data-service/          @aykut9607
+/services/portfolio-service/            @aykut9607
+/.github/                               @aykut9607
+/docker-compose.apps.yml                @aykut9607
+/docker-compose.observability.yml       @aykut9607
+
+# Dockerfiles are written by Aykut (Phase 7), also inside Ahmet's services
+**/Dockerfile                           @aykut9607
+**/.dockerignore                        @aykut9607
+
+# Contracts change only with both approvals (the review rule, CODEOWNERS cannot require two people)
+/contracts/                             @aykut9607 @ahmetzturk

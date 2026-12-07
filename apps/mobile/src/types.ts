@@ -19,7 +19,25 @@ export interface ProfileForm {
   impatienceLevel: number;
 }
 
-export interface FinancialProfile {
+export interface MonthlyPayment {
+  category: "RENT" | "HOME" | "CAR" | "BILLS" | "CREDIT" | "OTHER";
+  name?: string | null;
+  amount: number;
+  dueDay?: number | null;
+}
+
+// saved profile fields this app does not edit (set on the web). PUT replaces the whole profile, so they are sent back
+// unchanged on save; leaving them out would delete the payment items, the salary day and the payment habits
+export interface KeptProfileFields {
+  incomeDay?: number | null;
+  monthlyPayments?: MonthlyPayment[];
+  billsOnTime?: string | null;
+  minimumPaymentMonths?: string | null;
+  latePayments?: string | null;
+  riskPreference?: string | null;
+}
+
+export interface FinancialProfile extends KeptProfileFields {
   userId: string;
   monthlyIncome: number;
   monthlyExpenses: number;

@@ -8,7 +8,7 @@ import ErrorBox from "../ErrorBox";
 import Spinner from "../Spinner";
 import { PlanLine } from "./charts";
 import { ScoreBars, Stat, Tabs } from "./parts";
-import { FRAMES, assetName, kindName, percent, plain, price, rule, signed, signedUsd, usd, zone } from "./text";
+import { FRAMES, assetName, percent, plain, price, rule, setupName, signed, signedUsd, usd, zone } from "./text";
 
 // one virtual (or backtest) trade: plan, fills, why it was opened, the two analyses and every confirmation
 export default function TradeDrawer({ id, source, onClose }: { id: string; source: TradeSource; onClose: () => void }) {
@@ -34,7 +34,7 @@ export default function TradeDrawer({ id, source, onClose }: { id: string; sourc
       >
         <div className="cluster-between">
           <h2 className="market-drawer-title">
-            {t ? `${assetName(t.asset)} ${t.direction}` : "İşlem"} {t ? <Badge tone="info">{kindName(t.kind)}</Badge> : null}
+            {t ? `${assetName(t.asset)} ${t.direction}` : "İşlem"} {t?.setup ? <Badge tone="info">{setupName(t.setup)}</Badge> : null}
           </h2>
           <button type="button" className="market-close" onClick={onClose} aria-label="Kapat" autoFocus>
             ×
@@ -68,13 +68,19 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
         />
         <Stat label="En yüksek kazanç" value={percent(t.maxProfit.roiPercent)} hint={`fiyatta ${percent(t.maxProfit.percent, 2)}`} />
         <Stat label="Kaldıraç · teminat" value={`${t.leverage}x`} hint={`${usd(t.marginUsd)} teminat, ${usd(t.notionalUsd)} pozisyon`} />
+        <Stat
+          label="1R (stopta kayıp)"
+          value={t.sizing?.riskUsd !== undefined ? usd(t.sizing.riskUsd) : "–"}
+          hint={t.sizing?.maxRiskUsd !== undefined ? `IQ ${t.sizing.iq} tavanı ${usd(t.sizing.maxRiskUsd)}` : undefined}
+        />
         <Stat label="Kasa" value={t.balanceAfter !== null ? usd(t.balanceAfter) : "–"} hint={`önce ${usd(t.balanceBefore)}`} />
       </div>
 
       <h3 className="market-h3">Plan ve gerçekleşen</h3>
       <PlanLine trade={t} />
       <p className="text-secondary text-sm">
-        Giriş {price(t.entry)} · stop {price(t.stop)} ({percent(t.stopPercent, 2)}) · dolu noktalar gerçekleşti
+        Giriş {price(t.entry)} · stop {price(t.stop)} ({percent(t.stopPercent, 2)})
+        {t.status !== "CLOSED" && t.stopNow !== t.stop ? ` · stop şimdi ${price(t.stopNow)}` : ""} · dolu noktalar gerçekleşti
       </p>
       <div className="table-wrap">
         <table className="table">
@@ -96,7 +102,7 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
               <td />
             </tr>
             {[...t.takeProfits, ...(t.stopped ? [t.stopped] : [])].map((f) => (
-              <tr key={f.zone}>
+              <tr key={`${f.zone}-${f.atTsi}`}>
                 <td>{zone(f.zone)}</td>
                 <td className="num">{price(f.price)}</td>
                 <td className="num">{plain(f.units, 0)}</td>
@@ -104,6 +110,35 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
                 <td className={`num ${f.pnlUsd > 0 ? "market-text-good" : "market-text-bad"}`}>{signedUsd(f.pnlUsd)}</td>
               </tr>
             ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 className="market-h3">Kâr hedefleri</h3>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Hedef</th>
+              <th className="num">Fiyat</th>
+              <th className="num">Kapanan pay</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody>
+            {t.steps
+              .filter((s) => s.units > 0 && s.price > 0)
+              .map((s) => {
+                const hit = t.takeProfits.find((f) => f.zone === s.zone);
+                return (
+                  <tr key={s.zone}>
+                    <td>{zone(s.zone)}</td>
+                    <td className="num">{price(s.price)}</td>
+                    <td className="num">{percent(s.units)}</td>
+                    <td className={hit ? "market-text-good" : ""}>{hit ? `alındı · ${hit.atTsi}` : t.status === "CLOSED" ? "ulaşılmadı" : "bekliyor"}</td>
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
       </div>

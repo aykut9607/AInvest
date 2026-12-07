@@ -54,7 +54,10 @@ def plans(asset: str, seed: int, scanner: Scanner) -> tuple[list, dict]:
         fr = scanner.frames[frame]
         j, b = fr.closed_at(when), fr.x.bars
         f = fibs.draw(b.high, b.low, j, side, float(b.atr[j - 1]))
-        p = f and planning.make(asset, side, kind, when, s.total, entry, f.extreme, f, frame, s.categories, {}, (), tags)
+        # the fib is drawn on the trigger frame; for gold and the S&P its bars come from another source than the 15m entry, so in rare cases
+        # its extreme lies a hair on the wrong side of the entry: then there is no gap, the stop is the entry plus the room
+        extreme = f.extreme if f and side * (f.extreme - entry) <= 0 else entry
+        p = f and planning.make(asset, side, kind, when, s.total, entry, extreme, f, frame, s.categories, {}, (), tags)
         if not p:
             left["fib" if f is None else "half" if side * (entry - f.scalp(planning.ENTRY_HALF)) > 0 else "reward"] += 1
             continue
@@ -62,8 +65,9 @@ def plans(asset: str, seed: int, scanner: Scanner) -> tuple[list, dict]:
     return out, dict(left)
 
 
-def play(todo: list, series: dict[str, tuple], iq: int = IQ, start: float = START) -> list[dict]:
-    """Every trade with its fills; all assets are paid from one compounding account. `series`: asset -> (open time, open, high, low, close) of the 15m bars."""
+def play(todo: list, series: dict[str, tuple], iq: int = IQ, start: float = START, capacity: dict[str, int] | None = None) -> list[dict]:
+    """Every trade with its fills; all assets are paid from one compounding account. `series`: asset -> (open time, open, high, low, close) of the 15m bars.
+    capacity (research, 5 Dec 2026): slot -> how many trades of that slot may be open at once (default 1, the live engine)."""
     todo = sorted(todo, key=lambda p: p.time)
     times = np.unique(np.concatenate([s[0] for s in series.values()]))
     balance, live, done, k, i = start, [], [], 0, 0
@@ -79,7 +83,7 @@ def play(todo: list, series: dict[str, tuple], iq: int = IQ, start: float = STAR
             b = int(np.searchsorted(t, times[i]))
             if b >= len(t) or t[b] != times[i]:
                 continue
-            for x in pos.candle(o[b], h[b], lo[b], c[b]):
+            for x in pos.candle(o[b], h[b], lo[b], c[b], float(times[i] + BASE)):
                 pnl = rec["notionalUsd"] * x.percent / 100
                 balance += pnl
                 rec["fills"].append({"time": int(times[i] + BASE), "zone": x.kind, "price": round(float(x.price), 2), "units": x.units, "left": x.units_left, "pnlUsd": round(float(pnl), 2)})
@@ -91,13 +95,18 @@ def play(todo: list, series: dict[str, tuple], iq: int = IQ, start: float = STAR
         while k < len(todo) and todo[k].time <= now:
             p = todo[k]
             k += 1
-            if p.time < now or any(r["asset"] == p.asset and r["direction"] == p.direction for r, _ in live):
+            ev = p.evidence or {}
+            rule = ev.get("rule")
+            key = ev.get("slot", rule)          # v1 / H ...: each setup its own slot (services.market.slot); M2 golden: one per leg
+            busy = sum(r["asset"] == p.asset and r["direction"] == p.direction and r.get("slot") == key for r, _ in live)
+            if p.time < now or busy >= (capacity or {}).get(key, 1):
                 continue
-            s = planning.size(iq, p.stop_percent, p.kind)
+            s = planning.size(iq, p.stop_percent, p.kind, ev.get("risk_percent"), ev.get("size", 1.0), ev.get("share", 1.0))
             notional = balance * s.notional_percent / 100
             rec = {"asset": p.asset, "direction": p.direction, "kind": p.kind, "time": int(p.time), "entry": p.entry, "stop": p.stop, "stopPercent": p.stop_percent, "leverage": s.leverage,
                    "marginUsd": round(float(balance * s.margin_percent / 100), 2), "notionalUsd": float(notional), "balanceBefore": round(float(balance), 2), "score": p.score, "frame": p.trigger_frame,
-                   "categories": p.categories, "confirmations": p.confirmations, "steps": p.steps, "redrawn": p.fib["redrawn"], "fills": []}
+                   "categories": p.categories, "confirmations": p.confirmations, "steps": p.steps, "redrawn": p.fib["redrawn"], "fills": [], "rule": rule,
+                   "slot": key, "riskUsd": round(float(balance * s.risk_percent / 100), 4)}
             balance -= notional * FEE_SIDE / 100
             live.append((rec, Position(1 if p.direction == "LONG" else -1, p.entry, p.stop, p.steps)))
         i += 1

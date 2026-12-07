@@ -136,6 +136,9 @@ def _table(*pairs: tuple[str, str]) -> tuple[tuple[Decimal, Decimal], ...]:
 
 V3_INVESTMENT_LIQUID_SHARE = Decimal("0.5")   # liquid assets = cash + half of the investments, everywhere
 V3_EXPENSE_FLOOR_SHARE = Decimal("0.10")      # expenses below 10 % of income count as 10 % ("Expenses look too low")
+# reserve months, the 6-month target and the runway are measured in expenses of at least this much (IQ
+# ScoringRules.ExpenseFloorTl, 26 Nov correction): the 10 % income floor there made more income lower the score
+V3_RESERVE_EXPENSE_FLOOR_TL = Decimal(2000)
 V3_RESERVE_TARGET_MONTHS = Decimal(6)         # emergency target; only liquid assets above it offset the debt
 V3_MONTHLY_INTEREST = Decimal("0.035")        # debt service is at least this interest (DebtPayoffRules in the IQ)
 V3_WARNING_SHARE = Decimal("0.6")             # a factor below 60 % of its maximum always carries a warning

@@ -19,7 +19,8 @@ from services.baskets import ASSET_LABELS, ASSETS, DISCLAIMER, INSTITUTION_LABEL
 router = APIRouter(prefix="/api/portfolio/{user_id}", tags=["portfolio"])
 
 OPTIONS = ["INSTITUTION", "CUSTOM", "STANDARD", "AINVEST"]
-NOT_READY = ["AINVEST"]          # 4.4: shown as "being prepared"
+NOT_READY: list[str] = []          # options shown as "being prepared" (none since the 4.4 engine runs, 7 Dec 2026)
+MARKET = ["AINVEST"]          # 4.4: no allocation; its virtual trades are on the market page (/api/portfolio/market/...)
 
 
 def owner(user_id: str, caller: Annotated[str, Depends(current_user_id)]) -> str:
@@ -85,7 +86,7 @@ def save_preferences(user_id: Owner, body: Preferences, upstream: Data, db: Db):
     try:
         iq = upstream.iq(user_id)
         allocation.check_risk(body.risk_level, allocation.risk_ceiling(iq.segment, iq.applied_rule, upstream.profile(user_id), iq.adjustment)[0])
-        if body.option not in NOT_READY:
+        if body.option not in NOT_READY + MARKET:
             basket_for(body)          # refuse an impossible choice before storing it
     except (MissingData, UpstreamError, allocation.AllocationError) as error:
         return failure(error)
@@ -100,8 +101,10 @@ def create_proposal(user_id: Owner, upstream: Data, db: Db):
     if row is None:
         return failure(MissingData("No portfolio choice yet."))
     choice = Preferences.model_validate(row.choice)
+    if choice.option in MARKET:
+        return JSONResponse(Envelope[None].error("The AInvest option is not an allocation: its virtual trades are on the market page.").model_dump(), status_code=409)
     if choice.option in NOT_READY:
-        return JSONResponse(Envelope[None].error("The AInvest view is being prepared.").model_dump(), status_code=409)
+        return JSONResponse(Envelope[None].error("This option is being prepared.").model_dump(), status_code=409)
     try:
         iq, profile = upstream.iq(user_id), upstream.profile(user_id)
         ceiling, why = allocation.risk_ceiling(iq.segment, iq.applied_rule, profile, iq.adjustment)

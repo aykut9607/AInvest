@@ -6,6 +6,7 @@
 .market-stat b { font-size: var(--text-xl); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 .market-text-good { color: var(--color-good-ink); }
 .market-text-bad { color: var(--color-critical-ink); }
+.market-sub { display: block; color: var(--color-text-muted); font-size: var(--text-xs); font-weight: normal; white-space: normal; }
 
 .market-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-bottom: 1px solid var(--color-border); }
 .market-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: var(--space-2) var(--space-3); color: var(--color-text-secondary); font-weight: var(--weight-semibold); cursor: pointer; display: flex; gap: var(--space-2); align-items: center; }

@@ -36,7 +36,7 @@ FAMILIES = [
     Family("pa", "Price action", "PRICE_ACTION.md", "pa-visuals.html"),
     Family("smc", "Smart money", "SMART_MONEY.md", "smc-visuals.html"),
     Family("pro", "Profesyonel", "PROFESSIONAL.md", "pro-visuals.html"),
-    Family("mentor", "Mentor bakışı", "MENTOR_VIEW.md", "mentor-visuals.html"),
+    Family("portal", "Portal bakışı", "PORTAL_VIEW.md", "portal-visuals.html"),
     Family("kitap", "Kitaplar", "BOOKS.md", "book-visuals.html"),
     Family("risk", "Risk ve davranış", "RISK.md", None),
 ]
@@ -63,7 +63,7 @@ LINKS: dict[tuple[str, str], str] = {
     ("pro", "Hacim profili"): "PR-01 PR-02", ("pro", "NPOC"): "PR-10", ("pro", "RSI"): "PR-20 PR-23", ("pro", "CVD"): "PR-40",
     ("pro", "Emilim"): "PR-42", ("pro", "FVG: %50"): "PR-30 PR-31", ("pro", "SFP 1d"): "PR-60 PR-60a", ("pro", "SFP 4h"): "PR-60",
     ("pro", "Son CME"): "PR-50", ("pro", "Open interest"): "PR-70 SM-95",
-    ("mentor", "Pazartesi EXT"): "MB-20", ("mentor", "Hafta EXT"): "MB-20", ("mentor", "Kaos"): "MB-10",
+    ("portal", "Pazartesi EXT"): "MB-20", ("portal", "Hafta EXT"): "MB-20", ("portal", "Kaos"): "MB-10",
     ("kitap", "Günlük VWAP"): "BK-01 BK-04 BK-10", ("kitap", "Hacimli kırılım"): "BK-25",
 }
 

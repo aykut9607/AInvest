@@ -5,10 +5,12 @@ import com.ainvest.identity.api.dto.LoginRequest;
 import com.ainvest.identity.api.dto.RefreshRequest;
 import com.ainvest.identity.api.dto.RegisterRequest;
 import com.ainvest.identity.config.JwtService;
+import com.ainvest.identity.domain.model.RefreshSession;
 import com.ainvest.identity.domain.model.User;
 import com.ainvest.identity.exception.EmailAlreadyExistsException;
 import com.ainvest.identity.exception.InvalidCredentialsException;
 import com.ainvest.identity.exception.InvalidRefreshTokenException;
+import com.ainvest.identity.infrastructure.repository.RefreshSessionRepository;
 import com.ainvest.identity.infrastructure.repository.UserRepository;
 import com.ainvest.identity.logging.SecurityEventLogger;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,37 +18,45 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// plain unit tests: the repository is mocked, so no database is needed
+// plain unit tests: the repositories are mocked, so no database is needed
 class AuthServiceTest {
 
     private UserRepository userRepository;
     private SecurityEventLogger securityEvents;
     private AuthService authService;
 
-    // the single "row" the mocked repository knows about
+    // the single "row" the mocked user repository knows about, and the refresh_sessions "table"
     private User storedUser;
+    private final List<RefreshSession> sessions = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
+        RefreshSessionRepository sessionRepository = mock(RefreshSessionRepository.class);
 
         JwtService jwtService = new JwtService();
         ReflectionTestUtils.setField(jwtService, "secret", "test-only-secret-key-that-is-long-enough-for-hs512-signing-1234567890");
         ReflectionTestUtils.setField(jwtService, "accessTokenExpirationMs", 900_000L);
 
         securityEvents = mock(SecurityEventLogger.class);
-        authService = new AuthService(userRepository, new BCryptPasswordEncoder(), jwtService, securityEvents);
+        authService = new AuthService(userRepository, sessionRepository, new BCryptPasswordEncoder(), jwtService, securityEvents);
         ReflectionTestUtils.setField(authService, "refreshTokenExpirationMs", 604_800_000L);
 
         // save() plays the database: assigns an id and remembers the user
@@ -59,10 +69,35 @@ class AuthServiceTest {
         when(userRepository.findByEmail(anyString())).thenAnswer(invocation ->
                 storedUser != null && storedUser.getEmail().equals(invocation.getArgument(0))
                         ? Optional.of(storedUser) : Optional.empty());
-        // only the hash that is currently stored on the user matches
-        when(userRepository.findByRefreshTokenHash(anyString())).thenAnswer(invocation ->
-                storedUser != null && invocation.getArgument(0).equals(storedUser.getRefreshTokenHash())
-                        ? Optional.of(storedUser) : Optional.empty());
+
+        when(sessionRepository.save(any(RefreshSession.class))).thenAnswer(invocation -> {
+            RefreshSession session = invocation.getArgument(0);
+            session.setId(UUID.randomUUID());
+            sessions.add(session);
+            return session;
+        });
+        when(sessionRepository.findByTokenHash(anyString())).thenAnswer(invocation ->
+                sessions.stream().filter(s -> s.getTokenHash().equals(invocation.getArgument(0))).findFirst());
+        when(sessionRepository.deleteByTokenHash(anyString())).thenAnswer(invocation -> {
+            int before = sessions.size();
+            sessions.removeIf(s -> s.getTokenHash().equals(invocation.getArgument(0)));
+            return before - sessions.size();
+        });
+        when(sessionRepository.deleteExpired(any(), any())).thenAnswer(invocation -> {
+            int before = sessions.size();
+            Instant now = invocation.getArgument(1);
+            sessions.removeIf(s -> s.getUser().getId().equals(invocation.getArgument(0)) && s.getExpiresAt().isBefore(now));
+            return before - sessions.size();
+        });
+        when(sessionRepository.findByUserIdOrderByCreatedAtDesc(any())).thenAnswer(invocation -> sessions.stream()
+                .filter(s -> s.getUser().getId().equals(invocation.getArgument(0)))
+                .sorted(Comparator.comparing(RefreshSession::getCreatedAt).reversed())
+                .toList());
+        doAnswer(invocation -> {
+            Collection<RefreshSession> ended = invocation.getArgument(0);
+            sessions.removeAll(List.copyOf(ended));
+            return null;
+        }).when(sessionRepository).deleteAll(any());
     }
 
     @Test
@@ -78,7 +113,8 @@ class AuthServiceTest {
     void register_StoresHashNotRawToken() {
         AuthResponse response = authService.register(new RegisterRequest("a@ainvest.dev", "Secret123"));
 
-        assertNotEquals(response.refreshToken(), storedUser.getRefreshTokenHash());
+        assertEquals(1, sessions.size());
+        assertNotEquals(response.refreshToken(), sessions.get(0).getTokenHash());
         assertNotEquals("Secret123", storedUser.getPasswordHash());
     }
 
@@ -99,14 +135,41 @@ class AuthServiceTest {
     }
 
     @Test
-    void login_IssuesANewRefreshToken_AndTheOldOneStopsWorking() {
-        AuthResponse registered = authService.register(new RegisterRequest("a@ainvest.dev", "Secret123"));
-        AuthResponse loggedIn = authService.login(new LoginRequest("a@ainvest.dev", "Secret123"));
+    void login_OnASecondDevice_KeepsTheFirstDevicesSession() {
+        AuthResponse web = authService.register(new RegisterRequest("a@ainvest.dev", "Secret123"));
+        AuthResponse phone = authService.login(new LoginRequest("a@ainvest.dev", "Secret123"));
 
-        assertNotEquals(registered.refreshToken(), loggedIn.refreshToken());
+        assertNotEquals(web.refreshToken(), phone.refreshToken());
+        // signing in on the phone used to end the web session (one token per user); now both keep working
+        assertDoesNotThrow(() -> authService.refresh(new RefreshRequest(web.refreshToken())));
+        assertDoesNotThrow(() -> authService.refresh(new RefreshRequest(phone.refreshToken())));
+    }
+
+    @Test
+    void login_BeyondTheSessionLimit_EndsTheOldestSession() {
+        AuthResponse first = authService.register(new RegisterRequest("a@ainvest.dev", "Secret123"));
+        sessions.get(0).setCreatedAt(Instant.now().minusSeconds(60));
+        for (int i = 1; i < AuthService.MAX_SESSIONS_PER_USER; i++) {
+            authService.login(new LoginRequest("a@ainvest.dev", "Secret123"));
+        }
+        assertEquals(AuthService.MAX_SESSIONS_PER_USER, sessions.size());
+
+        AuthResponse newest = authService.login(new LoginRequest("a@ainvest.dev", "Secret123"));
+
+        assertEquals(AuthService.MAX_SESSIONS_PER_USER, sessions.size());
+        assertThrows(InvalidRefreshTokenException.class, () -> authService.refresh(new RefreshRequest(first.refreshToken())));
+        assertDoesNotThrow(() -> authService.refresh(new RefreshRequest(newest.refreshToken())));
+    }
+
+    @Test
+    void refresh_WithAnExpiredSession_IsRejectedAndTheSessionRemoved() {
+        AuthResponse registered = authService.register(new RegisterRequest("a@ainvest.dev", "Secret123"));
+        sessions.get(0).setExpiresAt(Instant.now().minusSeconds(1));
+
         assertThrows(InvalidRefreshTokenException.class,
                 () -> authService.refresh(new RefreshRequest(registered.refreshToken())));
-        assertDoesNotThrow(() -> authService.refresh(new RefreshRequest(loggedIn.refreshToken())));
+        assertTrue(sessions.isEmpty());
+        verify(securityEvents).refreshRejected("expired-token");
     }
 
     @Test

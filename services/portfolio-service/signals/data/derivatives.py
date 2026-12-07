@@ -102,8 +102,33 @@ def download(today: date | None = None) -> dict[str, int]:
             "funding rows": len(rates)}
 
 
+def oi_5m(today: date | None = None) -> dict[str, int]:
+    """The 5-minute open interest as it is in the archive (no hourly reduction) -> data/raw/binance/BTCUSDT_oi_5m.csv.
+
+    Uses the verified zips already in _zips; only the days not there yet are fetched (and checked against Binance's SHA-256).
+    A 5-minute row is stamped with its create_time: it is known at that time (the hourly file keeps the same no-look-ahead rule)."""
+    today = today or datetime.now(timezone.utc).date()
+    folder = RAW_DIR / "binance" / "_zips" / "um"
+    days = [OI_FIRST + timedelta(days=i) for i in range((today - OI_FIRST).days)]
+    names = {d: f"{SYMBOL}-metrics-{d:%Y-%m-%d}.zip" for d in days}
+    missing = [d for d in days if not (folder / names[d]).exists()]
+    fetched = [_archive(f"daily/metrics/{SYMBOL}/{names[d]}") for d in missing]
+    rows = []
+    for d in days:
+        local = folder / names[d]
+        if local.exists():
+            with zipfile.ZipFile(local) as archive:
+                rows += parse_metrics(archive.read(archive.namelist()[0]).decode())
+    rows = sorted(dict(rows).items())
+    with (RAW_DIR / "binance" / f"{SYMBOL}_oi_5m.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["time", "open_interest_btc"])
+        writer.writerows([t.isoformat(), v] for t, v in rows)
+    return {"days": len(days), "fetched": sum(t is not None for t in fetched), "not in archive": sum(t is None for t in fetched), "rows": len(rows)}
+
+
 def load(name: str) -> list[tuple[datetime, float]]:
-    """"oi_1h" or "funding", oldest first."""
+    """"oi_1h", "oi_5m" or "funding", oldest first."""
     with (RAW_DIR / "binance" / f"{SYMBOL}_{name}.csv").open(encoding="utf-8") as handle:
         reader = csv.reader(handle)
         next(reader)

@@ -30,6 +30,11 @@ public class FinancialProfileResponse: IDto
 
     public string? LatePayments { get; set; }
 
+    public int? IncomeDay { get; set; }
+
+    // in the order the user entered them; empty = no breakdown
+    public List<MonthlyPaymentDto> MonthlyPayments { get; set; } = new();
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

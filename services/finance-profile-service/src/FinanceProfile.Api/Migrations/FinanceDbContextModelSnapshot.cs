@@ -52,6 +52,10 @@ namespace FinanceProfile.Api.Migrations
                         .HasDefaultValue(3)
                         .HasColumnName("impatience_level");
 
+                    b.Property<int?>("IncomeDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("income_day");
+
                     b.Property<decimal>("InvestmentAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -119,6 +123,8 @@ namespace FinanceProfile.Api.Migrations
 
                             t.HasCheckConstraint("financial_profiles_impatience_level_check", "impatience_level BETWEEN 1 AND 5");
 
+                            t.HasCheckConstraint("financial_profiles_income_day_check", "income_day BETWEEN 1 AND 31");
+
                             t.HasCheckConstraint("financial_profiles_investment_amount_check", "investment_amount >= 0");
 
                             t.HasCheckConstraint("financial_profiles_late_payments_check", "late_payments IN ('NONE', 'ONCE', 'TWICE_OR_MORE')");
@@ -135,6 +141,73 @@ namespace FinanceProfile.Api.Migrations
 
                             t.HasCheckConstraint("financial_profiles_total_debt_check", "total_debt >= 0");
                         });
+                });
+
+            modelBuilder.Entity("FinanceProfile.Api.Domain.Entities.MonthlyPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("category");
+
+                    b.Property<int?>("DueDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("due_day");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("monthly_payments_pkey");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("ix_monthly_payments_profile_id");
+
+                    b.ToTable("monthly_payments", null, t =>
+                        {
+                            t.HasCheckConstraint("monthly_payments_amount_check", "amount > 0");
+
+                            t.HasCheckConstraint("monthly_payments_category_check", "category IN ('RENT', 'HOME', 'CAR', 'BILLS', 'CREDIT', 'OTHER')");
+
+                            t.HasCheckConstraint("monthly_payments_due_day_check", "due_day BETWEEN 1 AND 31");
+                        });
+                });
+
+            modelBuilder.Entity("FinanceProfile.Api.Domain.Entities.MonthlyPayment", b =>
+                {
+                    b.HasOne("FinanceProfile.Api.Domain.Entities.FinancialProfile", null)
+                        .WithMany("MonthlyPayments")
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("monthly_payments_profile_id_fkey");
+                });
+
+            modelBuilder.Entity("FinanceProfile.Api.Domain.Entities.FinancialProfile", b =>
+                {
+                    b.Navigation("MonthlyPayments");
                 });
 #pragma warning restore 612, 618
         }

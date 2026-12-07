@@ -205,7 +205,7 @@ def choose(client, **body):
 
 def test_options(client, services):
     d = client.get(f"{URL}/options", headers=ME).json()["data"]
-    assert d["maxRisk"] == "HIGH" and d["unavailableOptions"] == ["AINVEST"]
+    assert d["maxRisk"] == "HIGH" and d["unavailableOptions"] == []
     i = d["investable"]
     assert {k: i[k] for k in ("sharePercent", "monthlyAmount", "oneTimeAmount")} == {"sharePercent": 58, "monthlyAmount": 5800, "oneTimeAmount": 3480}
     # the screen shows where they come from: 58 % of the monthly surplus and of the cash above the 3-month fund
@@ -265,7 +265,8 @@ def test_every_error_has_the_same_shape(client, services):
     assert all(set(r.json()) == {"data", "success", "message"} and r.json()["success"] is False and r.json()["message"] for r in answers)
 
 
-def test_the_ainvest_option_is_not_ready_yet(client, services):
+def test_the_ainvest_option_is_selectable_and_lives_on_the_market_page(client, services):
+    assert client.get(f"{URL}/options", headers=ME).json()["data"]["unavailableOptions"] == []
     assert choose(client, option="AINVEST").status_code == 200
     assert client.post(f"{URL}/proposal", headers=ME).status_code == 409
 

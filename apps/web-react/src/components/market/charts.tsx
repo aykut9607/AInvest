@@ -65,7 +65,9 @@ export function BalanceChart({ points, start }: { points: { time: number; balanc
 }
 
 // stop, entry and targets on one price line; what was reached is filled
-export function PlanLine({ trade }: { trade: MarketTrade }) {
+export function PlanLine({ trade: raw }: { trade: MarketTrade }) {
+  // steps without a price (a time limit) or without units (a marker) are not points on the price line
+  const trade = { ...raw, steps: raw.steps.filter((s) => s.price > 0 && s.units > 0) };
   if (!trade.steps.length) return null;
   const W = 1000,
     side = trade.direction === "LONG" ? 1 : -1;
