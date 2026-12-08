@@ -131,7 +131,7 @@ public class ForecastEngine {
     }
 
     // day 31 (or 29, 30) in a shorter month falls on its last day: rent due "on the 31st" is paid on 28 February
-    static int effectiveDay(int dayOfMonth, LocalDate inMonth) {
+    public static int effectiveDay(int dayOfMonth, LocalDate inMonth) {
         return Math.min(dayOfMonth, inMonth.lengthOfMonth());
     }
 

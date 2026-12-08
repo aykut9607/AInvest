@@ -2,6 +2,7 @@ package com.ainvest.notification.integration;
 
 import com.ainvest.notification.domain.forecast.FinanceSnapshot;
 import com.ainvest.notification.domain.forecast.ScheduledPayment;
+import com.ainvest.notification.domain.reminder.ReminderQueue;
 import com.ainvest.notification.exception.ProfileNotFoundException;
 import com.ainvest.notification.infrastructure.client.FinanceProfileClient;
 import com.ainvest.notification.scheduling.DailyAlertJob;
@@ -38,7 +39,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Finance Profile replaced. Needs the postgres container, like Identity's contextLoads test. Each run uses its own
  * user id and removes its rows at the end.
  */
-@SpringBootTest(properties = "notification.scheduler.enabled=true")
+// the reminder tick is off: it would evaluate the test user from its own thread while a test counts new warnings
+@SpringBootTest(properties = {"notification.scheduler.enabled=true", "notification.reminders.enabled=false"})
 @AutoConfigureMockMvc
 class NotificationFlowTest {
 
@@ -50,6 +52,8 @@ class NotificationFlowTest {
     private JdbcTemplate jdbc;
     @Autowired
     private DailyAlertJob dailyJob;
+    @Autowired
+    private ReminderQueue reminders;
     @MockitoBean
     private FinanceProfileClient finance;
 
@@ -93,6 +97,12 @@ class NotificationFlowTest {
                 .andExpect(jsonPath("$.newAlerts[?(@.type == 'PAYMENT_DUE')].severity").value("WARNING"));
         Integer stored = jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id = ?", Integer.class, userId);
         assertThat(stored).isPositive();
+        // the same check planned the next rent reminders into the heap (this month's rent is already inside the window)
+        LocalDate rentDue = LocalDate.now(ISTANBUL).plusDays(2);
+        assertThat(reminders.planned(userId)).isNotEmpty()
+                .allSatisfy(r -> assertThat(r.label()).isEqualTo("Kira"))
+                .allSatisfy(r -> assertThat(r.dueDate()).isAfter(rentDue))
+                .allSatisfy(r -> assertThat(r.fireAt()).isAfter(Instant.now()));
 
         // 2. asking again: the same warnings, none of them new (dedupe), nothing added to the inbox
         mvc.perform(get("/api/notifications/{u}/alerts", userId))
