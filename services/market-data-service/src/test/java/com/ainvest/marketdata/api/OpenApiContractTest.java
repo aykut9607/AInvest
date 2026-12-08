@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * After an intended change: {@code .\mvnw.cmd test -Dtest=OpenApiContractTest -Dopenapi.write=true}, then review the
  * diff of the yaml file like any other change.
  */
-@SpringBootTest
+@SpringBootTest(properties = "market-data.snapshots.enabled=false")
 @AutoConfigureMockMvc
 class OpenApiContractTest {
 

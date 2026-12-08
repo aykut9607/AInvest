@@ -17,3 +17,12 @@ GET {{MarketData}}/actuator/health
 
 ### 6. circuit breaker details
 GET {{MarketData}}/actuator/circuitbreakers
+
+### 7. stored rate (no outside call; 404 until the first hourly fetch, about 10 s after start)
+GET {{MarketData}}/api/market/fx/latest?base=USD&symbol=TRY
+
+### 8. stored rates of the last 30 days, newest first (days 1-90)
+GET {{MarketData}}/api/market/fx/history?base=EUR&symbol=TRY&days=30
+
+### 9. untracked pair -> 404 with the tracked list
+GET {{MarketData}}/api/market/fx/latest?base=USD&symbol=JPY

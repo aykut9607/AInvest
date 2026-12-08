@@ -37,6 +37,12 @@
             <artifactId>resilience4j-spring-boot3</artifactId>
             <version>${resilience4j.version}</version>
         </dependency>
+        <!-- Couchbase SDK for the rate snapshots (ADR-0005); Spring Boot manages the version and builds the Cluster
+             only when spring.couchbase.connection-string is set (MARKET_SNAPSHOT_STORE=couchbase) -->
+        <dependency>
+            <groupId>com.couchbase.client</groupId>
+            <artifactId>java-client</artifactId>
+        </dependency>
         <!-- the OpenAPI document (contracts/openapi/market-data-service.yaml) and Swagger UI, like Identity and Notification -->
         <dependency>
             <groupId>org.springdoc</groupId>

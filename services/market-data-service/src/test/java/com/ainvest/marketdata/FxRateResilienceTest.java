@@ -24,7 +24,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // the real Spring app with the real Resilience4j settings, only the FX provider is fake and the waits are short
 @SpringBootTest(properties = {
         "market-data.fx.read-timeout=300ms",
-        "resilience4j.retry.instances.fxRates.wait-duration=10ms"
+        "resilience4j.retry.instances.fxRates.wait-duration=10ms",
+        // the hourly fetch would call the fake provider and disturb the breaker counts
+        "market-data.snapshots.enabled=false"
 })
 @AutoConfigureMockMvc
 class FxRateResilienceTest {
