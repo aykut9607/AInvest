@@ -1,0 +1,12 @@
+# Every JSON file in infra/observability/grafana/dashboards is loaded into the "AInvest" folder.
+apiVersion: 1
+
+providers:
+  - name: ainvest
+    folder: AInvest
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

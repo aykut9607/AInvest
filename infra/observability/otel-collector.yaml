@@ -1,0 +1,43 @@
+# OpenTelemetry Collector (Phase 6, ADR-0010): the one address every service exports to.
+# Traces go to Tempo; metrics are offered to Prometheus on :8889 (Prometheus scrapes them).
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # keeps the collector inside its memory limit when a burst arrives (drops instead of crashing)
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  batch: {}
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # service.name becomes the job label (one dashboard query splits by service); the other resource attributes
+    # are in target_info (resource_to_telemetry_conversion is switched off for good in this collector version)
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus]

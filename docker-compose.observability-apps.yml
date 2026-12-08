@@ -1,0 +1,42 @@
+# Points the application containers of docker-compose.apps.yml at the collector of docker-compose.observability.yml.
+# Use all four files together (see docker-compose.observability.yml). Without this file nothing leaves the services.
+
+x-otel-dotnet: &otel-dotnet
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+
+x-otel-spring: &otel-spring
+  MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+  MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "true"
+  MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://otel-collector:4318/v1/metrics
+  # Micrometer sends milliseconds by default; seconds gives http_server_requests_seconds_* like the other services
+  MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT: seconds
+
+x-otel-python: &otel-python
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+
+services:
+  gateway:
+    environment: *otel-dotnet
+    depends_on: [otel-collector]
+  finance:
+    environment: *otel-dotnet
+    depends_on: [otel-collector]
+  iq:
+    environment: *otel-dotnet
+    depends_on: [otel-collector]
+  identity:
+    environment: *otel-spring
+    depends_on: [otel-collector]
+  notification:
+    environment: *otel-spring
+    depends_on: [otel-collector]
+  market-data:
+    environment: *otel-spring
+    depends_on: [otel-collector]
+  portfolio:
+    environment: *otel-python
+    depends_on: [otel-collector]
+  ai:
+    environment: *otel-python
+    depends_on: [otel-collector]
