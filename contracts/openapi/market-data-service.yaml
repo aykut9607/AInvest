@@ -2,10 +2,12 @@
 # Regenerate: cd services/market-data-service; .\mvnw.cmd test -Dtest=OpenApiContractTest -Dopenapi.write=true
 openapi: 3.1.0
 info:
-  description: "Market data. Today: an exchange rate from Frankfurter (ECB rates),\
+  description: "Market data: exchange rates from Frankfurter (ECB rates). /fx is live,\
     \ behind Resilience4j (timeout, retry, circuit breaker; 503 + Retry-After when\
-    \ the source is down). Any valid token is enough; the data is the same for every\
-    \ user."
+    \ the source is down). /fx/latest and /fx/history read the stored snapshots of\
+    \ the tracked pairs (fetched every hour, stored when the published rate changed,\
+    \ kept 90 days; Couchbase in docker-compose). Any valid token is enough; the data\
+    \ is the same for every user."
   title: AInvest Market Data Service
   version: 1.0.0
 servers:
@@ -39,8 +41,79 @@ paths:
           description: OK
       tags:
       - market-controller
+  /api/market/fx/history:
+    get:
+      operationId: getHistory
+      parameters:
+      - in: query
+        name: base
+        required: false
+        schema:
+          type: string
+          default: USD
+      - in: query
+        name: symbol
+        required: false
+        schema:
+          type: string
+          default: TRY
+      - in: query
+        name: days
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 30
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FxHistoryResponse"
+          description: OK
+      tags:
+      - market-controller
+  /api/market/fx/latest:
+    get:
+      operationId: getLatestSnapshot
+      parameters:
+      - in: query
+        name: base
+        required: false
+        schema:
+          type: string
+          default: USD
+      - in: query
+        name: symbol
+        required: false
+        schema:
+          type: string
+          default: TRY
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FxSnapshotResponse"
+          description: OK
+      tags:
+      - market-controller
 components:
   schemas:
+    FxHistoryResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        days:
+          type: integer
+          format: int32
+        snapshots:
+          type: array
+          items:
+            $ref: "#/components/schemas/FxSnapshotResponse"
+        symbol:
+          type: string
     FxRateResponse:
       type: object
       properties:
@@ -49,6 +122,23 @@ components:
         date:
           type: string
           format: date
+        rate:
+          type: number
+        source:
+          type: string
+        symbol:
+          type: string
+    FxSnapshotResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        date:
+          type: string
+          format: date
+        fetchedAt:
+          type: string
+          format: date-time
         rate:
           type: number
         source:

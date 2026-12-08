@@ -20,6 +20,9 @@ import java.math.BigDecimal;
 @Component
 public class FxRateClient {
 
+    // stored with every snapshot and returned with every rate
+    public static final String SOURCE = "frankfurter (ECB reference rates)";
+
     private final RestClient fxRestClient;
 
     public FxRateClient(RestClient fxRestClient) {
