@@ -31,6 +31,7 @@ jobs:
       mobile: ${{ steps.filter.outputs.mobile }}
       contracts: ${{ steps.filter.outputs.contracts }}
       docker: ${{ steps.filter.outputs.docker }}
+      smoke: ${{ steps.filter.outputs.smoke }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -75,6 +76,14 @@ jobs:
               - '**/Dockerfile'
               - '**/.dockerignore'
               - 'docker-compose*.yml'
+              - '.github/workflows/ci.yml'
+            # the whole stack in containers, end to end through the gateway
+            smoke:
+              - 'services/**'
+              - 'apps/web-react/**'
+              - 'docker-compose*.yml'
+              - 'infra/**'
+              - '.github/scripts/smoke.py'
               - '.github/workflows/ci.yml'
 
   dotnet:
@@ -276,9 +285,38 @@ jobs:
       # tagged with the commit it was built from; not pushed to a registry yet
       - run: docker build --target ${{ matrix.target }} -t ainvest/${{ matrix.image }}:${{ github.sha }} ${{ matrix.context }}
 
+  smoke:
+    name: Compose smoke test
+    needs: changes
+    # on main always; on a pull request when a service, the web app, a compose file or the seed changed
+    if: github.event_name == 'push' || needs.changes.outputs.smoke == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.sha }}
+      LLM_ENABLED: "false"            # no Ollama on the runner: the AI answers with its templates
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.apps.yml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build and start the stack
+        run: $COMPOSE up -d --build --quiet-pull postgres sqlserver web
+      - name: Smoke test through the gateway
+        run: python .github/scripts/smoke.py
+      - name: Container state and logs (on failure)
+        if: failure()
+        run: |
+          $COMPOSE ps -a
+          $COMPOSE logs --no-color --tail 80
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down -v
+
   passed:
     name: CI passed
-    needs: [changes, dotnet, identity, notification, market, ai, portfolio, web, mobile, contracts, docker]
+    needs: [changes, dotnet, identity, notification, market, ai, portfolio, web, mobile, contracts, docker, smoke]
     if: always()
     runs-on: ubuntu-latest
     steps:
