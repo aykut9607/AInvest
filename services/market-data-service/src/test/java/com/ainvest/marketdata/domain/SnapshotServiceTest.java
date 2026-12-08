@@ -25,6 +25,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SnapshotServiceTest {
@@ -41,7 +43,7 @@ class SnapshotServiceTest {
     void setUp() {
         clock = new MutableClock(NOW);
         SnapshotProperties properties = new SnapshotProperties(true, "memory", List.of("USD/TRY", "eur/try"),
-                Duration.ofDays(90), "market", 500);
+                Duration.ofHours(1), Duration.ofMinutes(5), Duration.ofDays(90), "market", 500);
         store = new InMemorySnapshotStore(properties, clock);
         service = new SnapshotService(client, store, clock, properties);
     }
@@ -103,6 +105,29 @@ class SnapshotServiceTest {
     }
 
     @Test
+    void failedPair_isTriedAgainAfterTheRetryDelay_successfulOneOnlyAfterTheInterval() {
+        when(client.fetchRate("USD", "TRY"))
+                .thenThrow(new MarketDataUnavailableException("FX provider is unavailable", null))
+                .thenReturn(quote("USD", "TRY", "43.1520", TODAY));
+        when(client.fetchRate("EUR", "TRY")).thenReturn(quote("EUR", "TRY", "50.0100", TODAY));
+        assertThat(service.collect()).isEqualTo(new SnapshotService.Summary(1, 1, 0, 1));
+
+        // 4 minutes later nothing is due
+        clock.advance(Duration.ofMinutes(4));
+        assertThat(service.collect()).isEqualTo(new SnapshotService.Summary(0, 0, 0, 0));
+
+        // 5 minutes after the failure only USD/TRY is tried again
+        clock.advance(Duration.ofMinutes(1));
+        assertThat(service.collect()).isEqualTo(new SnapshotService.Summary(1, 1, 0, 0));
+        verify(client, times(1)).fetchRate("EUR", "TRY");
+
+        // an hour after its success EUR/TRY is fetched again
+        clock.advance(Duration.ofMinutes(55));
+        assertThat(service.collect()).isEqualTo(new SnapshotService.Summary(1, 0, 1, 0));
+        verify(client, times(2)).fetchRate("EUR", "TRY");
+    }
+
+    @Test
     void history_keepsOnlyTheAskedDays() {
         when(client.fetchRate("EUR", "TRY")).thenReturn(quote("EUR", "TRY", "50.0100", TODAY));
         when(client.fetchRate("USD", "TRY")).thenReturn(quote("USD", "TRY", "43.0000", TODAY.minusDays(10)));
@@ -145,7 +170,7 @@ class SnapshotServiceTest {
 
     @Test
     void mistypedPairInTheSettings_stopsTheStart() {
-        SnapshotProperties bad = new SnapshotProperties(true, "memory", List.of("USDTRY"), Duration.ofDays(90), "market", 500);
+        SnapshotProperties bad = new SnapshotProperties(true, "memory", List.of("USDTRY"), Duration.ofHours(1), Duration.ofMinutes(5), Duration.ofDays(90), "market", 500);
 
         assertThatThrownBy(() -> new SnapshotService(client, store, clock, bad))
                 .isInstanceOf(InvalidCurrencyException.class)

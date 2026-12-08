@@ -24,7 +24,7 @@ class InMemorySnapshotStoreTest {
     @Test
     void keepsAtMostMaxPerPair_droppingTheOldest_andPairsAreSeparate() {
         InMemorySnapshotStore store = new InMemorySnapshotStore(
-                new SnapshotProperties(true, "memory", List.of("USD/TRY"), Duration.ofDays(90), "market", 3),
+                new SnapshotProperties(true, "memory", List.of("USD/TRY"), Duration.ofHours(1), Duration.ofMinutes(5), Duration.ofDays(90), "market", 3),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         for (int i = 4; i >= 0; i--) {
             store.save(snapshot("USD", "TRY", "43." + i, NOW.minus(Duration.ofHours(i))));

@@ -15,6 +15,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 // fetches the tracked pairs and keeps a snapshot only when the published rate changed, then serves the stored
@@ -31,6 +33,10 @@ public class SnapshotService {
     private final SnapshotStore store;
     private final Clock clock;
     private final List<CurrencyPair> pairs;
+    private final Duration interval;
+    private final Duration retryDelay;
+    // when each pair is due next; a pair not in the map is due now (first round after start)
+    private final Map<CurrencyPair, Instant> nextFetch = new ConcurrentHashMap<>();
 
     public SnapshotService(FxRateClient fxRateClient, SnapshotStore store, Clock clock, SnapshotProperties properties) {
         this.fxRateClient = fxRateClient;
@@ -38,18 +44,28 @@ public class SnapshotService {
         this.clock = clock;
         // a mistyped pair stops the service at start, not at the first fetch an hour later
         this.pairs = properties.pairs().stream().map(CurrencyPair::parse).distinct().toList();
+        this.interval = properties.interval();
+        this.retryDelay = properties.retryDelay();
     }
 
     public record Summary(int fetched, int saved, int unchanged, int failed) {
     }
 
-    // one round over the tracked pairs. A failing pair (provider down, store down) is counted and logged; the
-    // others still run. Each fetch goes through the Resilience4j client (retry, circuit breaker)
+    // one round over the pairs that are due. A pair fetched successfully is due again after interval (1 h); a
+    // failing one (provider down, store down, network not ready right after start) after retryDelay (5 min), so one
+    // bad round does not leave the rates empty for an hour. The others still run. Each fetch goes through the
+    // Resilience4j client (retry, circuit breaker)
     public Summary collect() {
         int saved = 0;
         int unchanged = 0;
         int failed = 0;
+        int attempted = 0;
         for (CurrencyPair pair : pairs) {
+            Instant now = clock.instant();
+            if (now.isBefore(nextFetch.getOrDefault(pair, Instant.MIN))) {
+                continue;
+            }
+            attempted++;
             try {
                 FxQuote quote = fxRateClient.fetchRate(pair.base(), pair.symbol());
                 boolean same = store.latest(pair).map(last -> last.samePublication(quote)).orElse(false);
@@ -60,12 +76,16 @@ public class SnapshotService {
                             clock.instant(), FxRateClient.SOURCE));
                     saved++;
                 }
+                nextFetch.put(pair, now.plus(interval));
             } catch (RuntimeException e) {
                 failed++;
-                log.warn("FX snapshot for {} failed: {}", pair, e.getMessage());
+                nextFetch.put(pair, now.plus(retryDelay));
+                Throwable cause = e.getCause() == null ? e : e.getCause();
+                log.warn("FX snapshot for {} failed: {} (cause: {}: {}); next try in {}", pair, e.getMessage(),
+                        cause.getClass().getSimpleName(), cause.getMessage(), retryDelay);
             }
         }
-        return new Summary(pairs.size() - failed, saved, unchanged, failed);
+        return new Summary(attempted - failed, saved, unchanged, failed);
     }
 
     public FxSnapshot latest(String base, String symbol) {
