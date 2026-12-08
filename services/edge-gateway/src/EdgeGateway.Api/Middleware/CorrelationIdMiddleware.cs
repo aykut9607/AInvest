@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace EdgeGateway.Api.Middleware;
@@ -24,6 +25,8 @@ public partial class CorrelationIdMiddleware
             correlationId = Guid.NewGuid().ToString();
 
         context.Request.Headers[HeaderName] = correlationId;
+        // the same id on the request's span, so a trace can be found by the id a user or a log line shows
+        Activity.Current?.SetTag("correlation.id", correlationId);
 
         context.Response.OnStarting(() =>
         {

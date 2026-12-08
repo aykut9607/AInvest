@@ -1,11 +1,13 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using EdgeGateway.Api.Middleware;
+using EdgeGateway.Api.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Yarp.ReverseProxy.Transforms;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry("edge-gateway");
 
 var jwt = builder.Configuration.GetSection("Jwt");
 // no fallback secret on purpose: without the real one the gateway must not start (a default would be a backdoor)

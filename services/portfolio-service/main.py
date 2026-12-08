@@ -3,6 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from api.routers import health, market, portfolio
+from core.telemetry import setup_telemetry
 from schemas.envelope import Envelope
 
 # Portfolio Service (:8084): the user's portfolio preferences and the deterministic allocation (4.1-4.3), and the
@@ -10,6 +11,7 @@ from schemas.envelope import Envelope
 # the AI service only reads the result and explains it. Reached through the edge gateway (/api/portfolio/...),
 # no CORS: browsers never call it directly.
 app = FastAPI(title="AInvest Portfolio Service", version="0.2.0")
+setup_telemetry(app)
 
 
 @app.exception_handler(HTTPException)
