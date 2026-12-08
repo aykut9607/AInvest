@@ -1,0 +1,1609 @@
+# Generated from the code (FastAPI) by tests/test_openapi_contract.py; do not edit by hand.
+# Regenerate: cd services/portfolio-service; $env:OPENAPI_WRITE = "1"; .\venv\Scripts\python.exe -m pytest tests/test_openapi_contract.py
+{
+  "components": {
+    "schemas": {
+      "AllocationOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "asset": {
+            "title": "Asset",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "oneTimeAmount": {
+            "title": "Onetimeamount",
+            "type": "number"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "asset",
+          "label",
+          "percent",
+          "amount",
+          "oneTimeAmount"
+        ],
+        "title": "AllocationOut",
+        "type": "object"
+      },
+      "BasedOn": {
+        "properties": {
+          "appliedRule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appliedrule"
+          },
+          "iqCalculatedAt": {
+            "title": "Iqcalculatedat",
+            "type": "string"
+          },
+          "iqScore": {
+            "title": "Iqscore",
+            "type": "integer"
+          },
+          "resultVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultversion"
+          },
+          "scoringVersion": {
+            "title": "Scoringversion",
+            "type": "string"
+          },
+          "segment": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Segment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "iqScore",
+          "segment",
+          "appliedRule",
+          "iqCalculatedAt",
+          "scoringVersion"
+        ],
+        "title": "BasedOn",
+        "type": "object"
+      },
+      "Envelope_Options_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Options"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "Envelope[Options]",
+        "type": "object"
+      },
+      "Envelope_Preferences_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Preferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "Envelope[Preferences]",
+        "type": "object"
+      },
+      "Envelope_Proposal_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Proposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "Envelope[Proposal]",
+        "type": "object"
+      },
+      "Envelope_dict_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "title": "Envelope[dict]",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InvestableBasis": {
+        "description": "Where the amounts come from (optional): surplus = income - expenses - installment; emergency fund = reserve_months x expenses;\nfree cash = cash above that fund; reserve = cash + half of the investments (the IQ counts it the same way).",
+        "properties": {
+          "cashReserve": {
+            "title": "Cashreserve",
+            "type": "number"
+          },
+          "emergencyFund": {
+            "title": "Emergencyfund",
+            "type": "number"
+          },
+          "freeCash": {
+            "title": "Freecash",
+            "type": "number"
+          },
+          "investmentAmount": {
+            "title": "Investmentamount",
+            "type": "number"
+          },
+          "monthlyDebtPayment": {
+            "title": "Monthlydebtpayment",
+            "type": "number"
+          },
+          "monthlyExpenses": {
+            "title": "Monthlyexpenses",
+            "type": "number"
+          },
+          "monthlyIncome": {
+            "title": "Monthlyincome",
+            "type": "number"
+          },
+          "monthlySurplus": {
+            "title": "Monthlysurplus",
+            "type": "number"
+          },
+          "reserve": {
+            "title": "Reserve",
+            "type": "number"
+          },
+          "reserveMonths": {
+            "title": "Reservemonths",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "monthlyIncome",
+          "monthlyExpenses",
+          "monthlyDebtPayment",
+          "monthlySurplus",
+          "cashReserve",
+          "investmentAmount",
+          "reserve",
+          "emergencyFund",
+          "freeCash",
+          "reserveMonths"
+        ],
+        "title": "InvestableBasis",
+        "type": "object"
+      },
+      "InvestableOut": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestableBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "monthlyAmount": {
+            "title": "Monthlyamount",
+            "type": "number"
+          },
+          "oneTimeAmount": {
+            "title": "Onetimeamount",
+            "type": "number"
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "sharePercent": {
+            "title": "Sharepercent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sharePercent",
+          "monthlyAmount",
+          "oneTimeAmount"
+        ],
+        "title": "InvestableOut",
+        "type": "object"
+      },
+      "NamedCode": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ],
+        "title": "NamedCode",
+        "type": "object"
+      },
+      "Options": {
+        "properties": {
+          "assetInfo": {
+            "items": {
+              "$ref": "#/components/schemas/NamedCode"
+            },
+            "title": "Assetinfo",
+            "type": "array"
+          },
+          "assets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "institutionStyleInfo": {
+            "items": {
+              "$ref": "#/components/schemas/StyleInfo"
+            },
+            "title": "Institutionstyleinfo",
+            "type": "array"
+          },
+          "institutionStyles": {
+            "items": {
+              "enum": [
+                "ZIRAAT",
+                "ISBANK",
+                "YAPIKREDI"
+              ],
+              "type": "string"
+            },
+            "title": "Institutionstyles",
+            "type": "array"
+          },
+          "investable": {
+            "$ref": "#/components/schemas/InvestableOut"
+          },
+          "iqScore": {
+            "title": "Iqscore",
+            "type": "integer"
+          },
+          "maxRisk": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Maxrisk",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "enum": [
+                "INSTITUTION",
+                "CUSTOM",
+                "STANDARD",
+                "AINVEST"
+              ],
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "segment": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Segment",
+            "type": "string"
+          },
+          "unavailableOptions": {
+            "items": {
+              "enum": [
+                "INSTITUTION",
+                "CUSTOM",
+                "STANDARD",
+                "AINVEST"
+              ],
+              "type": "string"
+            },
+            "title": "Unavailableoptions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "iqScore",
+          "segment",
+          "maxRisk",
+          "investable",
+          "options",
+          "unavailableOptions",
+          "institutionStyles",
+          "institutionStyleInfo",
+          "assets",
+          "assetInfo",
+          "reasons"
+        ],
+        "title": "Options",
+        "type": "object"
+      },
+      "Preferences": {
+        "additionalProperties": false,
+        "properties": {
+          "excludedAssets": {
+            "items": {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Excludedassets",
+            "type": "array"
+          },
+          "focusAssets": {
+            "items": {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Focusassets",
+            "type": "array"
+          },
+          "institutionStyle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ZIRAAT",
+                  "ISBANK",
+                  "YAPIKREDI"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institutionstyle"
+          },
+          "option": {
+            "enum": [
+              "INSTITUTION",
+              "CUSTOM",
+              "STANDARD",
+              "AINVEST"
+            ],
+            "title": "Option",
+            "type": "string"
+          },
+          "riskLevel": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Risklevel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option",
+          "riskLevel"
+        ],
+        "title": "Preferences",
+        "type": "object"
+      },
+      "Proposal": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationOut"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "basedOn": {
+            "$ref": "#/components/schemas/BasedOn"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "investable": {
+            "$ref": "#/components/schemas/InvestableOut"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          },
+          "proposalId": {
+            "title": "Proposalid",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/RiskOut"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "default": false,
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposalId",
+          "userId",
+          "createdAt",
+          "basedOn",
+          "preferences",
+          "risk",
+          "investable",
+          "allocations",
+          "reasons",
+          "disclaimer"
+        ],
+        "title": "Proposal",
+        "type": "object"
+      },
+      "RiskOut": {
+        "properties": {
+          "chosen": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Chosen",
+            "type": "string"
+          },
+          "maxAllowed": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Maxallowed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chosen",
+          "maxAllowed"
+        ],
+        "title": "RiskOut",
+        "type": "object"
+      },
+      "Source": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "period",
+          "url"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "StyleInfo": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "description",
+          "source"
+        ],
+        "title": "StyleInfo",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Portfolio preferences and the deterministic allocation (4.1-4.3) and the 4.4 market view with its virtual trades. Reached only through the edge gateway with a bearer token: /api/portfolio/{userId}/** must be the caller's own id (the gateway writes X-User-Id); /api/portfolio/market/** needs any valid token. Every answer and every error has the envelope { data, success, message }.",
+    "title": "AInvest Portfolio Service",
+    "version": "0.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/portfolio/market/account": {
+      "get": {
+        "operationId": "account_api_portfolio_market_account_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Account",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/backtest": {
+      "get": {
+        "description": "The last year played again with the same rules: every asset alone, all three from one account, and the trades of that common account.",
+        "operationId": "rehearsal_api_portfolio_market_backtest_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rehearsal",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/backtest/{trade_id}": {
+      "get": {
+        "operationId": "rehearsed_trade_api_portfolio_market_backtest__trade_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trade_id",
+            "required": true,
+            "schema": {
+              "title": "Trade Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rehearsed Trade",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/missed": {
+      "get": {
+        "description": "Conditions that were met while the engine was off: no trade, no money, only a note and what would have happened.",
+        "operationId": "missed_api_portfolio_market_missed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asset",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asset"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Missed",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/performance": {
+      "get": {
+        "operationId": "performance_api_portfolio_market_performance_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Performance",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/trades": {
+      "get": {
+        "description": "The ledger, newest first. status = OPEN (also partly closed) or CLOSED.",
+        "operationId": "trades_api_portfolio_market_trades_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asset",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asset"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trades",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/trades/{trade_id}": {
+      "get": {
+        "description": "One trade with every event and confirmation, and its story for a trader and for everyone (the AI service may rephrase it, not compute).",
+        "operationId": "trade_api_portfolio_market_trades__trade_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trade_id",
+            "required": true,
+            "schema": {
+              "title": "Trade Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trade",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/view": {
+      "get": {
+        "description": "Per asset the engine scans: the newest scan and the open virtual trades; the setups of the algorithm with their risk at the account's IQ.",
+        "operationId": "view_api_portfolio_market_view_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "View",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/{user_id}/latest": {
+      "get": {
+        "operationId": "latest_api_portfolio__user_id__latest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Proposal_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Latest",
+        "tags": [
+          "portfolio"
+        ]
+      }
+    },
+    "/api/portfolio/{user_id}/market-plan": {
+      "get": {
+        "description": "The open virtual trades with this user's own size (the algorithm's risk scaled by the user's IQ, plan.size) and the setups' risk\nfor this IQ on a 1,000 USD account.",
+        "operationId": "market_plan_api_portfolio__user_id__market_plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Market Plan",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/{user_id}/options": {
+      "get": {
+        "operationId": "options_api_portfolio__user_id__options_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Options_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Options",
+        "tags": [
+          "portfolio"
+        ]
+      }
+    },
+    "/api/portfolio/{user_id}/preferences": {
+      "get": {
+        "operationId": "read_preferences_api_portfolio__user_id__preferences_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Preferences_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Preferences",
+        "tags": [
+          "portfolio"
+        ]
+      },
+      "put": {
+        "operationId": "save_preferences_api_portfolio__user_id__preferences_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Preferences_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Preferences",
+        "tags": [
+          "portfolio"
+        ]
+      }
+    },
+    "/api/portfolio/{user_id}/proposal": {
+      "post": {
+        "operationId": "create_proposal_api_portfolio__user_id__proposal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Proposal_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Proposal",
+        "tags": [
+          "portfolio"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Liveness: the process answers (same shape as the other services' /health).",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/db-check": {
+      "get": {
+        "description": "Readiness: portfolio_db answers. Health endpoints are unauthenticated, so nothing but the status is returned.",
+        "operationId": "db_check_health_db_check_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Db Check",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Edge gateway (the only way in)",
+      "url": "http://localhost:5000"
+    }
+  ]
+}

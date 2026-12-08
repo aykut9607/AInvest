@@ -1,6 +1,62 @@
-openapi: 3.0.3
+# Generated from the code (springdoc) by OpenApiContractTest; do not edit by hand.
+# Regenerate: cd services/market-data-service; .\mvnw.cmd test -Dtest=OpenApiContractTest -Dopenapi.write=true
+openapi: 3.1.0
 info:
-  title: market-data-service
-  version: 0.1.0-draft
-  description: "Placeholder — filled in during the phase this service is built (see roadmap Section 12)."
-paths: {}
+  description: "Market data. Today: an exchange rate from Frankfurter (ECB rates),\
+    \ behind Resilience4j (timeout, retry, circuit breaker; 503 + Retry-After when\
+    \ the source is down). Any valid token is enough; the data is the same for every\
+    \ user."
+  title: AInvest Market Data Service
+  version: 1.0.0
+servers:
+- description: Edge gateway (the only way in)
+  url: http://localhost:5000
+security:
+- bearer: []
+paths:
+  /api/market/fx:
+    get:
+      operationId: getFxRate
+      parameters:
+      - in: query
+        name: base
+        required: false
+        schema:
+          type: string
+          default: USD
+      - in: query
+        name: symbol
+        required: false
+        schema:
+          type: string
+          default: TRY
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FxRateResponse"
+          description: OK
+      tags:
+      - market-controller
+components:
+  schemas:
+    FxRateResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        date:
+          type: string
+          format: date
+        rate:
+          type: number
+        source:
+          type: string
+        symbol:
+          type: string
+  securitySchemes:
+    bearer:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

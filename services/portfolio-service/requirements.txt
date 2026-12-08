@@ -5,6 +5,11 @@ pydantic-settings==2.12.0
 SQLAlchemy==2.0.45
 psycopg[binary]==3.3.2
 alembic==1.17.2
+# OpenTelemetry (core/telemetry.py): only used when OTEL_EXPORTER_OTLP_ENDPOINT is set
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.1
+opentelemetry-instrumentation-fastapi==0.67b1
+opentelemetry-instrumentation-httpx==0.67b1
 # only for the one-time gold/S&P download (signals/data/download.py); brings pandas
 yfinance==1.8.0
 pytest==9.0.2

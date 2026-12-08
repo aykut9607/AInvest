@@ -1,6 +1,526 @@
-openapi: 3.0.3
+# Generated from the code (springdoc) by OpenApiContractTest; do not edit by hand.
+# Regenerate: cd services/notification-service; .\mvnw.cmd test -Dtest=OpenApiContractTest -Dopenapi.write=true
+openapi: 3.1.0
 info:
-  title: notification-service
-  version: 0.1.0-draft
-  description: "Placeholder — filled in during the phase this service is built (see roadmap Section 12)."
-paths: {}
+  description: "Warnings before a money problem happens (upcoming payments, budget,\
+    \ a payment the cash forecast cannot cover), the cash forecast, spending records\
+    \ and the inbox. Every number and sentence is computed in code; `facts` carries\
+    \ the numbers."
+  title: AInvest Notification Service
+  version: 1.0.0
+servers:
+- description: Edge gateway (the only way in)
+  url: http://localhost:5000
+security:
+- bearer: []
+paths:
+  /api/notifications/{userId}/alerts:
+    get:
+      operationId: alerts
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AlertsResponse"
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/forecast:
+    get:
+      operationId: forecast
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Forecast"
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/inbox:
+    get:
+      operationId: inbox
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: unreadOnly
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InboxResponse"
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/inbox/read-all:
+    post:
+      operationId: markAllRead
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int32
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/inbox/{id}/read:
+    post:
+      operationId: markRead
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/settings:
+    get:
+      operationId: settings
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SettingsResponse"
+          description: OK
+      tags:
+      - notification-controller
+    put:
+      operationId: saveSettings
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SettingsResponse"
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/spending:
+    get:
+      operationId: listSpending
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpendingResponse"
+          description: OK
+      tags:
+      - notification-controller
+    post:
+      operationId: recordSpending
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpendingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SpendingCreatedResponse"
+          description: OK
+      tags:
+      - notification-controller
+  /api/notifications/{userId}/spending/{id}:
+    delete:
+      operationId: deleteSpending
+      parameters:
+      - in: path
+        name: userId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+      tags:
+      - notification-controller
+components:
+  schemas:
+    Alert:
+      type: object
+      properties:
+        dedupeKey:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        facts:
+          type: object
+          additionalProperties: {}
+        message:
+          type: string
+        severity:
+          type: string
+          enum:
+          - CRITICAL
+          - WARNING
+          - INFO
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+          - PAYMENT_DUE
+          - SHORTFALL_RISK
+          - MONTHLY_DEFICIT
+          - BUDGET_EXCEEDED
+          - BUDGET_NEAR
+          - LARGE_SPENDING
+          - SETUP
+    AlertsResponse:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        cashAsOf:
+          type: string
+          format: date
+        cashNow:
+          type: number
+        fixedMonthly:
+          type: number
+        incomeDay:
+          type: integer
+          format: int32
+        limitSource:
+          type: string
+        monthSpent:
+          type: number
+        monthlyIncome:
+          type: number
+        monthlyLimit:
+          type: number
+        newCount:
+          type: integer
+          format: int32
+        plannedMonthlySpending:
+          type: number
+        spendingLast30Days:
+          type: number
+        today:
+          type: string
+          format: date
+    CashEvent:
+      type: object
+      properties:
+        amount:
+          type: number
+        balanceAfter:
+          type: number
+        balanceBefore:
+          type: number
+        category:
+          type: string
+        date:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - INCOME
+          - PAYMENT
+        label:
+          type: string
+    Forecast:
+      type: object
+      properties:
+        cashAsOf:
+          type: string
+          format: date
+        cashNow:
+          type: number
+        fixedMonthly:
+          type: number
+        horizonEnd:
+          type: string
+          format: date
+        incomeDay:
+          type: integer
+          format: int32
+        monthlyIncome:
+          type: number
+        pace:
+          $ref: "#/components/schemas/Scenario"
+        plan:
+          $ref: "#/components/schemas/Scenario"
+        plannedVariableMonthly:
+          type: number
+        profileCash:
+          type: number
+        spendingLast30Days:
+          type: number
+        spendingSinceProfile:
+          type: number
+        today:
+          type: string
+          format: date
+    InboxResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        unreadCount:
+          type: integer
+          format: int64
+    Item:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        eventDate:
+          type: string
+          format: date
+        facts:
+          type: object
+          additionalProperties: {}
+        id:
+          type: integer
+          format: int64
+        message:
+          type: string
+        readAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+    MonthEnd:
+      type: object
+      properties:
+        balance:
+          type: number
+        date:
+          type: string
+          format: date
+    Scenario:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashEvent"
+        firstShortfall:
+          $ref: "#/components/schemas/Shortfall"
+        lowestBalance:
+          type: number
+        lowestBalanceDate:
+          type: string
+          format: date
+        monthEnds:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthEnd"
+        monthlyVariableSpending:
+          type: number
+        name:
+          type: string
+          enum:
+          - PLAN
+          - PACE
+    SettingsRequest:
+      type: object
+      properties:
+        monthlyLimit:
+          type: number
+          maximum: 999999999999999
+          minimum: 0
+        reminderDays:
+          type: integer
+          format: int32
+          maximum: 7
+          minimum: 0
+      required:
+      - reminderDays
+    SettingsResponse:
+      type: object
+      properties:
+        monthlyLimit:
+          type: number
+        reminderDays:
+          type: integer
+          format: int32
+    Shortfall:
+      type: object
+      properties:
+        amount:
+          type: number
+        balanceBefore:
+          type: number
+        category:
+          type: string
+        date:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - PAYMENT
+          - CASH_OUT
+        label:
+          type: string
+        missing:
+          type: number
+    SpendingCreatedResponse:
+      type: object
+      properties:
+        alertsAvailable:
+          type: boolean
+        newAlerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        spending:
+          $ref: "#/components/schemas/SpendingResponse"
+    SpendingRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          maximum: 999999999999999
+          minimum: 0.01
+        category:
+          type: string
+        note:
+          type: string
+          maxLength: 120
+          minLength: 0
+        spentOn:
+          type: string
+          format: date
+      required:
+      - amount
+    SpendingResponse:
+      type: object
+      properties:
+        amount:
+          type: number
+        category:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: integer
+          format: int64
+        note:
+          type: string
+        spentOn:
+          type: string
+          format: date
+  securitySchemes:
+    bearer:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

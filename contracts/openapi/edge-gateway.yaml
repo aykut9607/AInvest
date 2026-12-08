@@ -1,6 +1,124 @@
-openapi: 3.0.3
+# Written by hand (the gateway forwards; it has one endpoint of its own). Keep x-routes in step with
+# services/edge-gateway/src/EdgeGateway.Api/appsettings.json: GatewayContractTests fails when a route is missing here.
+# The forwarded endpoints are described by each service's own file in this folder.
+openapi: 3.1.0
 info:
-  title: edge-gateway
-  version: 0.1.0-draft
-  description: "Placeholder — filled in during the phase this service is built (see roadmap Section 12)."
-paths: {}
+  title: AInvest Edge Gateway
+  version: 1.0.0
+  description: |
+    The only way in for the web and mobile clients (YARP, .NET). For every request it:
+
+    - validates the JWT from Identity: HS512, issuer `ainvest-identity`, audience `ainvest-api`, lifetime with 30 s skew;
+    - checks that `{userId}` in the URL is the token's `sub` (policy `sameUser`; otherwise 403, OWASP API1 / BOLA);
+    - removes any `X-User-Id` the client sent and writes the token's `sub` instead (the services trust only this header);
+    - keeps a safe `X-Correlation-ID` or creates one, passes it on and returns it; the same id is the `correlation.id`
+      tag of the request's trace span (OpenTelemetry);
+    - limits `POST /auth/login` to 5 attempts a minute per IP and `/ai/**` to 10 requests a minute per user (429 + `Retry-After`);
+    - allows CORS only for `http://localhost:5173`.
+
+    Deliberately not routed (404): `GET /api/Profiles` (lists everyone), `POST /api/financial-iq/calculate`
+    (service to service), the services' `/actuator` and health endpoints.
+servers:
+  - url: http://localhost:5000
+paths:
+  /health:
+    get:
+      operationId: gatewayHealth
+      summary: The gateway itself is up (does not check the services behind it)
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service: { type: string, examples: [EdgeGateway.Api] }
+                  status: { type: string, examples: [Healthy] }
+                  timestamp: { type: string, format: date-time }
+x-routes:
+  # route id -> path, methods, service (OpenAPI file), authorization, rate limit
+  - id: identity-login
+    path: /auth/login
+    methods: [POST]
+    service: identity-service.yaml
+    authorization: anonymous
+    rateLimit: 5 per minute per IP
+  - id: identity-auth
+    path: /auth/{**rest}
+    service: identity-service.yaml
+    authorization: anonymous
+  - id: finance-profiles
+    path: /api/Profiles/{userId}/{**rest}
+    service: finance-profile-service.yaml
+    authorization: sameUser
+  - id: iq-read
+    path: /api/financial-iq/{userId}/{**rest}
+    methods: [GET]
+    service: financial-iq-service.yaml
+    authorization: sameUser
+  - id: iq-scoring-rules
+    path: /api/financial-iq/scoring-rules/{**rest}
+    methods: [GET]
+    service: financial-iq-service.yaml
+    authorization: valid token
+  - id: ai-explain
+    path: /ai/{**rest}
+    service: ai-rag-service.yaml
+    authorization: valid token
+    rateLimit: 10 per minute per user (token sub)
+  - id: market-data
+    path: /api/market/{**rest}
+    methods: [GET]
+    service: market-data-service.yaml
+    authorization: valid token
+  - id: portfolio-user
+    path: /api/portfolio/{userId}/{**rest}
+    service: portfolio-service.yaml
+    authorization: sameUser
+  - id: portfolio-market
+    path: /api/portfolio/market/{**rest}
+    methods: [GET]
+    service: portfolio-service.yaml
+    authorization: valid token
+  - id: notification-user
+    path: /api/notifications/{userId}/{**rest}
+    service: notification-service.yaml
+    authorization: sameUser
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from POST /auth/login or /auth/refresh (15 minutes)
+  headers:
+    X-Correlation-ID:
+      description: Request id, 1-64 characters of letters, digits, '.', '_' or '-'; anything else is replaced by a new GUID
+      schema:
+        type: string
+        pattern: "^[A-Za-z0-9._-]{1,64}$"
+    Retry-After:
+      description: Seconds until the limit window opens again
+      schema:
+        type: integer
+  responses:
+    Unauthorized:
+      description: No token, or the token is invalid or expired
+    Forbidden:
+      description: The token is valid but {userId} in the URL is not its sub
+    NotFound:
+      description: No route for this path or method (including the deliberately closed ones)
+    TooManyRequests:
+      description: Login or /ai limit reached
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+    BadGateway:
+      description: The service behind the route is down (empty body)
+security:
+  - bearer: []

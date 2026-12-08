@@ -7,6 +7,8 @@ import com.ainvest.notification.domain.forecast.Forecast;
 import com.ainvest.notification.domain.forecast.ForecastEngine;
 import com.ainvest.notification.domain.forecast.Spending;
 import com.ainvest.notification.domain.model.BudgetSettings;
+import com.ainvest.notification.domain.reminder.ReminderPlanner;
+import com.ainvest.notification.domain.reminder.ReminderQueue;
 import com.ainvest.notification.domain.model.SpendingEntry;
 import com.ainvest.notification.infrastructure.client.FinanceProfileClient;
 import com.ainvest.notification.infrastructure.repository.BudgetSettingsRepository;
@@ -33,13 +35,18 @@ public class AlertService {
     private final InboxWriter inbox;
     private final ForecastEngine forecastEngine;
     private final AlertEngine alertEngine;
+    private final ReminderQueue reminders;
+    private final ReminderPlanner planner;
     private final Clock clock;
     private final int horizonMonths;
 
     public AlertService(FinanceProfileClient finance, SpendingEntryRepository spendingRepository,
                         BudgetSettingsRepository settingsRepository, WatchedUserRepository watchedUsers, InboxWriter inbox,
-                        ForecastEngine forecastEngine, AlertEngine alertEngine, Clock clock,
+                        ForecastEngine forecastEngine, AlertEngine alertEngine, ReminderQueue reminders,
+                        ReminderPlanner planner, Clock clock,
                         @Value("${notification.horizon-months}") int horizonMonths) {
+        this.reminders = reminders;
+        this.planner = planner;
         this.finance = finance;
         this.spendingRepository = spendingRepository;
         this.settingsRepository = settingsRepository;
@@ -51,23 +58,25 @@ public class AlertService {
         this.horizonMonths = horizonMonths;
     }
 
-    // evaluates now and puts the warnings that are new into the inbox (each warning once, see dedupe_key)
+    // evaluates now and puts the warnings that are new into the inbox (each warning once, see dedupe_key), then plans
+    // the user's next payment reminder moments into the heap (ReminderScheduler fires them)
     public Evaluation check(String userId) {
         watchedUsers.watch(userId);
-        Evaluation evaluation = evaluate(userId);
+        FinanceSnapshot profile = finance.getProfile(userId);
+        Evaluation evaluation = evaluate(userId, profile);
         List<Alert> added = inbox.storeNew(userId, evaluation.alerts());
+        reminders.replace(userId, planner.plan(userId, profile, evaluation.reminderDays(), clock.instant()));
         return new Evaluation(evaluation.forecast(), evaluation.alerts(), added, evaluation.monthSpent(),
                 evaluation.monthlyLimit(), evaluation.limitSource(), evaluation.reminderDays());
     }
 
     public Forecast forecast(String userId) {
         watchedUsers.watch(userId);
-        return evaluate(userId).forecast();
+        return evaluate(userId, finance.getProfile(userId)).forecast();
     }
 
-    Evaluation evaluate(String userId) {
+    Evaluation evaluate(String userId, FinanceSnapshot profile) {
         LocalDate today = LocalDate.now(clock);
-        FinanceSnapshot profile = finance.getProfile(userId);
         List<Spending> spendings = loadSpendings(userId, profile, today);
 
         BudgetSettings saved = settingsRepository.findById(userId).orElse(null);

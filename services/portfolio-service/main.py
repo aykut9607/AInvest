@@ -3,13 +3,26 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from api.routers import health, market, portfolio
+from core.telemetry import setup_telemetry
 from schemas.envelope import Envelope
 
 # Portfolio Service (:8084): the user's portfolio preferences and the deterministic allocation (4.1-4.3), and the
 # 4.4 "AInvest view" module (rule-based confirmation score, backtested). Every number is computed here in code;
 # the AI service only reads the result and explains it. Reached through the edge gateway (/api/portfolio/...),
 # no CORS: browsers never call it directly.
-app = FastAPI(title="AInvest Portfolio Service", version="0.2.0")
+app = FastAPI(
+    title="AInvest Portfolio Service",
+    version="0.2.0",
+    description=(
+        "Portfolio preferences and the deterministic allocation (4.1-4.3) and the 4.4 market view with its virtual "
+        "trades. Reached only through the edge gateway with a bearer token: /api/portfolio/{userId}/** must be the "
+        "caller's own id (the gateway writes X-User-Id); /api/portfolio/market/** needs any valid token. Every answer "
+        "and every error has the envelope { data, success, message }."
+    ),
+    # the document is contracts/openapi/portfolio-service.yaml (tests/test_openapi_contract.py keeps it equal)
+    servers=[{"url": "http://localhost:5000", "description": "Edge gateway (the only way in)"}],
+)
+setup_telemetry(app)
 
 
 @app.exception_handler(HTTPException)
