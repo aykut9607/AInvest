@@ -1,6 +1,270 @@
-openapi: 3.0.3
-info:
-  title: financial-iq-service
-  version: 0.1.0-draft
-  description: "Placeholder — filled in during the phase this service is built (see roadmap Section 12)."
-paths: {}
+# Generated from the code (Swashbuckle) by FinancialIQ.Tests/OpenApiContractTests.cs; do not edit by hand.
+# Regenerate: $env:OPENAPI_WRITE = "1"; dotnet test services/financial-iq-service/src/FinancialIQ.Tests --filter OpenApiContractTests
+{
+  "components": {
+    "schemas": {
+      "CalculateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cashReserve": {
+            "format": "double",
+            "type": "number"
+          },
+          "impatienceLevel": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "investmentAmount": {
+            "format": "double",
+            "type": "number"
+          },
+          "monthlyDebtPayment": {
+            "format": "double",
+            "type": "number"
+          },
+          "monthlyExpenses": {
+            "format": "double",
+            "type": "number"
+          },
+          "monthlyIncome": {
+            "format": "double",
+            "type": "number"
+          },
+          "totalDebt": {
+            "format": "double",
+            "type": "number"
+          },
+          "userId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DebtPayoffRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "monthlyInterestRate": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "monthlyPayment": {
+            "format": "double",
+            "type": "number"
+          },
+          "totalDebt": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "FinancialIQ.Api",
+    "version": "1.0"
+  },
+  "openapi": "3.0.4",
+  "paths": {
+    "/api/financial-iq/calculate": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Source-Event-Id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "FinancialIqResults"
+        ]
+      }
+    },
+    "/api/financial-iq/debt-payoff": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/DebtPayoffRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DebtPayoffRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DebtPayoffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "FinancialIqResults"
+        ]
+      }
+    },
+    "/api/financial-iq/scoring-rules": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "FinancialIqResults"
+        ]
+      }
+    },
+    "/api/financial-iq/scoring-rules/{version}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "FinancialIqResults"
+        ]
+      }
+    },
+    "/api/financial-iq/{userId}/history": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "take",
+            "schema": {
+              "default": 12,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "FinancialIqResults"
+        ]
+      }
+    },
+    "/api/financial-iq/{userId}/latest": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "FinancialIqResults"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/db-check": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "FinancialIqResults"
+    },
+    {
+      "name": "Health"
+    }
+  ]
+}

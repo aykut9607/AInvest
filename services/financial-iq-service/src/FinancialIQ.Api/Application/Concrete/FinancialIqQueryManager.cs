@@ -4,6 +4,7 @@ using FinancialIQ.Api.Application.Results;
 using FinancialIQ.Api.Domain.Dtos;
 using FinancialIQ.Api.Domain.Entities;
 using FinancialIQ.Api.Infrastructure.Abstract;
+using FinancialIQ.Api.Infrastructure.Caching;
 
 namespace FinancialIQ.Api.Application.Concrete;
 
@@ -15,9 +16,17 @@ public class FinancialIqQueryManager : IFinancialIqQueryService
     // upper limit for one history request, so a caller cannot ask for an unbounded result set
     private const int MaxHistoryTake = 100;
 
-    public FinancialIqQueryManager(IFinancialIqReadDal readDal)
+    // Faz 4: cache-aside for /latest (Redis when Redis:Enabled, otherwise a cache that always misses)
+    private readonly ILatestResultCache _cache;
+
+    public FinancialIqQueryManager(IFinancialIqReadDal readDal) : this(readDal, new NoLatestResultCache())
+    {
+    }
+
+    public FinancialIqQueryManager(IFinancialIqReadDal readDal, ILatestResultCache cache)
     {
         _readDal = readDal;
+        _cache = cache;
     }
 
     public async Task<IDataResult<FinancialIqResultResponse>> GetLatestAsync(string userId)
@@ -25,9 +34,16 @@ public class FinancialIqQueryManager : IFinancialIqQueryService
         if (!IsValidUserId(userId))
             return new ErrorDataResult<FinancialIqResultResponse>(Messages.InvalidUserId);
 
+        var cached = await _cache.GetAsync(userId);
+        if (cached != null)
+            return new SuccessDataResult<FinancialIqResultResponse>(cached, Messages.FinancialIqResultRetrieved);
+
         var latest = await _readDal.GetLatestAsync(userId);
         if (latest == null)
             return new ErrorDataResult<FinancialIqResultResponse>(Messages.FinancialIqResultNotFound);
+
+        // "not found" is not cached: the first calculation must show up at once
+        await _cache.SetAsync(userId, latest);
 
         return new SuccessDataResult<FinancialIqResultResponse>(latest, Messages.FinancialIqResultRetrieved);
     }

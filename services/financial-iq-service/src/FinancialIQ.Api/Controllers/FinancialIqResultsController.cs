@@ -20,10 +20,16 @@ public class FinancialIqResultsController : ControllerBase
     }
 
     // Command — calculates and saves the score
+    // Headers (both optional, both only matter when Kafka is on): X-Correlation-ID goes into the Kafka event;
+    // X-Source-Event-Id = the finance.profile.updated.v1 event of the profile save being scored (idempotency key
+    // shared with that event, so the REST call and the event score the save once)
     [HttpPost("calculate")]
-    public async Task<IActionResult> Calculate(CalculateRequest request)
+    public async Task<IActionResult> Calculate(
+        CalculateRequest request,
+        [FromHeader(Name = "X-Correlation-ID")] string? correlationId,
+        [FromHeader(Name = "X-Source-Event-Id")] Guid? sourceEventId)
     {
-        var result = await _commands.CalculateAsync(request);
+        var result = await _commands.CalculateAsync(request, correlationId, sourceEventId);
 
         if (!result.Success)
             return BadRequest(result);

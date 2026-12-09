@@ -10,6 +10,10 @@ public class FinancialIqDbContext  : DbContext
     public DbSet<FinancialIqResult> FinancialIqResults { get; set; }
     public DbSet<IqHistory> IqHistories { get; set; }
     public DbSet<ScoringRuleVersion> ScoringRuleVersions { get; set; }
+    // Faz 4: idempotency, transactional outbox and the AI saga state
+    public DbSet<ProcessedEvent> ProcessedEvents { get; set; }
+    public DbSet<OutboxMessage> OutboxMessages { get; set; }
+    public DbSet<IqAiStatus> IqAiStatuses { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -96,6 +100,62 @@ public class FinancialIqDbContext  : DbContext
                   .IsUnique()
                   .HasFilter("[is_active] = 1")
                   .HasDatabaseName("UX_scoring_rule_versions_single_active");
+        });
+
+        modelBuilder.Entity<ProcessedEvent>(entity =>
+        {
+            entity.ToTable("processed_events");
+
+            // the event id itself is the key: a second insert of the same id is impossible (idempotency)
+            entity.HasKey(p => p.EventId);
+            entity.Property(p => p.EventId).HasColumnName("event_id").ValueGeneratedNever();
+            entity.Property(p => p.EventType).HasColumnName("event_type").HasMaxLength(ProcessedEvent.EventTypeMaxLength);
+            entity.Property(p => p.ProcessedAt)
+                  .HasColumnName("processed_at")
+                  .HasColumnType("datetime2(3)")
+                  .HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("outbox_messages");
+
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Id).HasColumnName("id").UseIdentityColumn();
+            entity.Property(p => p.EventId).HasColumnName("event_id");
+            entity.Property(p => p.EventType).HasColumnName("event_type").HasMaxLength(ProcessedEvent.EventTypeMaxLength);
+            entity.Property(p => p.MessageKey).HasColumnName("message_key").HasMaxLength(FinancialIqResult.UserIdMaxLength);
+            entity.Property(p => p.Payload).HasColumnName("payload");
+            entity.Property(p => p.OccurredAt).HasColumnName("occurred_at").HasColumnType("datetime2(3)");
+            entity.Property(p => p.PublishedAt).HasColumnName("published_at").HasColumnType("datetime2(3)");
+            entity.Property(p => p.Attempts).HasColumnName("attempts");
+            entity.Property(p => p.LastError).HasColumnName("last_error").HasMaxLength(OutboxMessage.LastErrorMaxLength);
+
+            entity.HasIndex(p => p.EventId)
+                  .IsUnique()
+                  .HasDatabaseName("UX_outbox_messages_event_id");
+
+            // filtered index: only the rows still waiting to be sent, so the publisher's poll stays a tiny seek
+            // however many sent rows pile up (same idea as IX_financial_iq_results_low_segment)
+            entity.HasIndex(p => p.Id)
+                  .HasFilter("[published_at] IS NULL")
+                  .HasDatabaseName("IX_outbox_messages_unpublished");
+        });
+
+        modelBuilder.Entity<IqAiStatus>(entity =>
+        {
+            entity.ToTable("financial_iq_ai_status", t =>
+                t.HasCheckConstraint("CK_financial_iq_ai_status_ai_status",
+                    "[ai_status] IN (N'PENDING_AI', N'COMPLETE', N'INVALIDATED')"));
+
+            // one row per user, like financial_iq_results
+            entity.HasKey(p => p.UserId);
+            entity.Property(p => p.UserId).HasColumnName("user_id").HasMaxLength(FinancialIqResult.UserIdMaxLength);
+            entity.Property(p => p.ResultVersion).HasColumnName("result_version");
+            entity.Property(p => p.AiStatus).HasColumnName("ai_status").HasMaxLength(IqAiStatus.AiStatusMaxLength);
+            entity.Property(p => p.AiExplanation).HasColumnName("ai_explanation");
+            entity.Property(p => p.IqEventId).HasColumnName("iq_event_id");
+            entity.Property(p => p.UpdatedAt).HasColumnName("updated_at").HasColumnType("datetime2(3)");
         });
     }
 }
