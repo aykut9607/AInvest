@@ -9,6 +9,7 @@ public class FinanceDbContext : DbContext
 
     public DbSet<FinancialProfile> FinancialProfiles { get; set; }
     public DbSet<MonthlyPayment> MonthlyPayments { get; set; }
+    public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,6 +83,34 @@ public class FinanceDbContext : DbContext
             entity.Property(p => p.Amount).HasColumnName("amount").HasPrecision(18, 2);
             entity.Property(p => p.DueDay).HasColumnName("due_day").IsRequired(false);
             entity.Property(p => p.SortOrder).HasColumnName("sort_order");
+        });
+
+        // transactional outbox (Faz 4): written with the profile change, published by OutboxPublisher
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("outbox_messages", t =>
+                t.HasCheckConstraint("outbox_messages_attempts_check", "attempts >= 0"));
+            entity.HasKey(m => m.Id).HasName("outbox_messages_pkey");
+            entity.HasIndex(m => m.EventId).IsUnique().HasDatabaseName("outbox_messages_event_id_key");
+            // the publisher's only query: the oldest rows that are neither published nor dead-lettered. The partial
+            // index stays as small as the backlog (usually empty) however many published rows the table keeps
+            entity.HasIndex(m => m.Id).HasDatabaseName("ix_outbox_messages_pending")
+                .HasFilter("published_at IS NULL AND dead_lettered_at IS NULL");
+            // calculate-iq asks for the user's latest profile event (X-Source-Event-Id): a seek, however long the table
+            entity.HasIndex(m => new { m.AggregateKey, m.EventType, m.Id }).HasDatabaseName("ix_outbox_messages_user_event");
+
+            entity.Property(m => m.Id).HasColumnName("id").UseIdentityAlwaysColumn();
+            entity.Property(m => m.EventId).HasColumnName("event_id");
+            entity.Property(m => m.EventType).HasColumnName("event_type").HasMaxLength(OutboxMessage.EventTypeMaxLength);
+            entity.Property(m => m.AggregateKey).HasColumnName("aggregate_key").HasMaxLength(FinancialProfile.UserIdMaxLength);
+            entity.Property(m => m.CorrelationId).HasColumnName("correlation_id").HasMaxLength(OutboxMessage.CorrelationIdMaxLength);
+            entity.Property(m => m.Payload).HasColumnName("payload").HasColumnType("jsonb");
+            entity.Property(m => m.OccurredAt).HasColumnName("occurred_at");
+            entity.Property(m => m.PublishedAt).HasColumnName("published_at");
+            entity.Property(m => m.Attempts).HasColumnName("attempts");
+            entity.Property(m => m.NextAttemptAt).HasColumnName("next_attempt_at");
+            entity.Property(m => m.LastError).HasColumnName("last_error").HasMaxLength(OutboxMessage.LastErrorMaxLength);
+            entity.Property(m => m.DeadLetteredAt).HasColumnName("dead_lettered_at");
         });
     }
 

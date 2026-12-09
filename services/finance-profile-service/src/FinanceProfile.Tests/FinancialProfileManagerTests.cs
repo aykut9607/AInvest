@@ -13,7 +13,7 @@ public class FinancialProfileManagerTests
 {
     private readonly FakeProfileDal _dal = new();
     private readonly FakeIqClient _iqClient = new();
-    private FinancialProfileManager Manager => new(_dal, _iqClient);
+    private FinancialProfileManager Manager => new(_dal, _iqClient, new DisabledProfileEvents());
 
     private static UpsertFinancialProfileRequest ValidRequest() => new()
     {
@@ -451,12 +451,14 @@ public class FinancialProfileManagerTests
     {
         public List<FinancialProfile> Saved { get; } = new();
 
-        public Task UpsertAsync(FinancialProfile entity)
+        public Task UpsertAsync(FinancialProfile entity, Func<FinancialProfile, OutboxMessage?>? outboxMessage = null)
         {
             Saved.RemoveAll(p => p.UserId == entity.UserId);
             Saved.Add(entity);
             return Task.CompletedTask;
         }
+
+        public Task<Guid?> GetLatestEventIdAsync(string userId, string eventType) => Task.FromResult<Guid?>(null);
 
         public Task<FinancialProfile?> GetAsync(Expression<Func<FinancialProfile, bool>> filter)
             => Task.FromResult(Saved.AsQueryable().FirstOrDefault(filter));
@@ -469,11 +471,18 @@ public class FinancialProfileManagerTests
         public Task DeleteAsync(FinancialProfile entity) => throw new NotSupportedException();
     }
 
+    // Kafka:Enabled=false, the default (the outbox has its own tests in Outbox/)
+    private sealed class DisabledProfileEvents : FinanceProfile.Api.Application.Abstract.IProfileEventOutbox
+    {
+        public bool Enabled => false;
+        public OutboxMessage ProfileUpdated(FinancialProfileResponse profile) => throw new InvalidOperationException("disabled");
+    }
+
     private sealed class FakeIqClient : IFinancialIqClient
     {
         public FinancialIqCalculateRequest? LastRequest { get; private set; }
 
-        public Task<IDataResult<FinancialIqCalculateResponse>> CalculateAsync(FinancialIqCalculateRequest request)
+        public Task<IDataResult<FinancialIqCalculateResponse>> CalculateAsync(FinancialIqCalculateRequest request, Guid? sourceEventId = null)
         {
             LastRequest = request;
             IDataResult<FinancialIqCalculateResponse> result =

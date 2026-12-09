@@ -10,10 +10,11 @@ public class EfFinancialProfileDal : EfEntityRepositoryBase<FinancialProfile, Fi
     {
     }
 
-    public async Task UpsertAsync(FinancialProfile entity)
+    public async Task UpsertAsync(FinancialProfile entity, Func<FinancialProfile, OutboxMessage?>? outboxMessage = null)
     {
         var existingEntity= await _context.FinancialProfiles.FirstOrDefaultAsync
         (p=> p.UserId==entity.UserId);
+        var stored = existingEntity ?? entity;
         if (existingEntity == null)
         {
             entity.Id=Guid.NewGuid();
@@ -36,6 +37,17 @@ public class EfFinancialProfileDal : EfEntityRepositoryBase<FinancialProfile, Fi
                 existingEntity.MonthlyPayments.Add(payment);
             }
         }
+        // transactional outbox: one SaveChanges = one transaction, so the event row exists exactly when the
+        // profile change is committed (no event for a failed save, no lost event for a saved one)
+        if (outboxMessage?.Invoke(stored) is { } message)
+            await _context.OutboxMessages.AddAsync(message);
         await _context.SaveChangesAsync();
     }
+
+    public async Task<Guid?> GetLatestEventIdAsync(string userId, string eventType)
+        => await _context.OutboxMessages
+            .Where(m => m.AggregateKey == userId && m.EventType == eventType)
+            .OrderByDescending(m => m.Id)
+            .Select(m => (Guid?)m.EventId)
+            .FirstOrDefaultAsync();
 }

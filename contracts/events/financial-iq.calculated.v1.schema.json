@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ainvest/events/financial-iq.calculated.v1",
+  "title": "financial-iq.calculated.v1",
+  "description": "v1 DRAFT, pending Aykut's approval (contracts/ changes need both developers). Producer: Financial IQ (outbox), after every saved calculation (REST or event); the result's ai_status becomes PENDING_AI. Consumer: AI (explains the score and answers with ai.insight.generated.v1 or ai.insight.failed.v1).",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "user_id",
+    "correlation_id",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "UUID v4, new for every event. The idempotency key: a consumer stores it in processed_events in the same transaction as its effect and skips an id it has already seen."
+    },
+    "event_type": {
+      "const": "financial-iq.calculated.v1",
+      "description": "Same as the topic name."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+      "description": "When the change happened (UTC, ends with Z), not when the message was sent."
+    },
+    "user_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The user the event is about (the token's sub). Also the Kafka message key, so one user's events stay in order on one partition."
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$",
+      "description": "X-Correlation-ID of the request that caused the event (the gateway forwards it), or a new UUID when there was none. Consumers copy it to the events they publish in turn, so one trace links the whole chain."
+    },
+    "payload": {
+      "type": "object",
+      "description": "The saved result.",
+      "required": [
+        "resultId",
+        "score",
+        "segment",
+        "factorBreakdown",
+        "scoringVersion",
+        "resultVersion",
+        "calculatedAt",
+        "causeEventId"
+      ],
+      "properties": {
+        "resultId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "IQ result id."
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "segment": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "factorBreakdown": {
+          "type": "object",
+          "required": [
+            "version"
+          ],
+          "description": "Same object as in GET /api/financial-iq/{userId}/latest; its shape per version is contracts/schemas/factor-breakdown.v<N>.schema.json."
+        },
+        "scoringVersion": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        },
+        "resultVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "IQ's resultVersion (rowversion of the result row). Compared only for equality."
+        },
+        "calculatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+          "description": "When the result was saved."
+        },
+        "causeEventId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": ""
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "event_id of the finance.profile.updated.v1 that triggered the calculation; null when it was triggered by REST (POST /api/Profiles/{userId}/calculate-iq)."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "8d4a1f0e-2c3b-4a5d-9e6f-7a8b9c0d1e2f",
+      "event_type": "financial-iq.calculated.v1",
+      "occurred_at": "2026-12-08T10:00:00.123Z",
+      "user_id": "3f2b8c1e-5d4a-4e6b-9c7d-1a2b3c4d5e6f",
+      "correlation_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+      "payload": {
+        "resultId": "0b9e8d7c-6a5f-4e3d-8c2b-1a0f9e8d7c6b",
+        "score": 27,
+        "segment": "LOW",
+        "factorBreakdown": {
+          "version": "v3",
+          "factors": {
+            "CashReserveMonths": 2,
+            "InstallmentToIncome": 12,
+            "NetDebtToIncome": 6,
+            "SavingsRate": 7,
+            "Impatience": 0
+          },
+          "factorMaximums": {
+            "CashReserveMonths": 30,
+            "InstallmentToIncome": 25,
+            "NetDebtToIncome": 10,
+            "SavingsRate": 30,
+            "Impatience": 5
+          },
+          "warnings": [
+            "Low cash reserve"
+          ],
+          "appliedRule": null
+        },
+        "scoringVersion": "v3",
+        "resultVersion": 4012,
+        "calculatedAt": "2026-12-08T10:00:01.456Z",
+        "causeEventId": "8d4a1f0e-2c3b-4a5d-9e6f-7a8b9c0d1e2f"
+      }
+    }
+  ]
+}

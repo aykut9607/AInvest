@@ -14,12 +14,15 @@ public class FinancialProfileManager : IFinancialProfileService
 {
         private readonly IFinancialProfileDal _financialProfileDal;
         private readonly IFinancialIqClient _financialIqClient;
+        private readonly IProfileEventOutbox _profileEvents;
 
 
-    public FinancialProfileManager(IFinancialProfileDal financialProfileDal, IFinancialIqClient financialIqClient)
+    public FinancialProfileManager(IFinancialProfileDal financialProfileDal, IFinancialIqClient financialIqClient,
+        IProfileEventOutbox profileEvents)
     {
         _financialProfileDal = financialProfileDal;
         _financialIqClient = financialIqClient;
+        _profileEvents = profileEvents;
     }
 
     public async Task<IDataResult<List<FinancialProfileResponse>>> GetAllAsync()
@@ -83,7 +86,22 @@ public class FinancialProfileManager : IFinancialProfileService
         if (entity.MonthlyExpenses > FinancialProfile.MaxAmount || entity.MonthlyDebtPayment > FinancialProfile.MaxAmount)
          return new ErrorResult(Messages.AmountTooLarge);
 
-            await _financialProfileDal.UpsertAsync(entity);
+        // Faz 4 (Kafka:Enabled): finance.profile.updated.v1 goes into the outbox in the same transaction as the
+        // profile, its payload the stored profile exactly as GET returns it. Off: nothing but the profile is written.
+        // A save that changes nothing publishes nothing (the consumers would only redo the same work)
+        Func<FinancialProfile, OutboxMessage?>? profileUpdated = null;
+        if (_profileEvents.Enabled)
+        {
+            var existing = await _financialProfileDal.GetAsync(x => x.UserId == id);
+            // snapshot now: the upsert below changes the same tracked entity
+            var before = existing == null ? null : MapToResponse(existing);
+            profileUpdated = stored =>
+            {
+                var after = MapToResponse(stored);
+                return before != null && HasSameContent(before, after) ? null : _profileEvents.ProfileUpdated(after);
+            };
+        }
+            await _financialProfileDal.UpsertAsync(entity, profileUpdated);
             return new SuccessResult(Messages.FinancialProfileSaved);
         
     }
@@ -175,6 +193,29 @@ public class FinancialProfileManager : IFinancialProfileService
             && (p.Name == null || p.Name.Trim().Length <= MonthlyPayment.NameMaxLength));
     }
 
+    // same profile apart from the bookkeeping fields (id, createdAt, updatedAt). Compared as values, not as JSON:
+    // Postgres returns 30000.00 for a request's 30000, which is the same amount
+    private static bool HasSameContent(FinancialProfileResponse a, FinancialProfileResponse b)
+        => a.UserId == b.UserId
+           && a.MonthlyIncome == b.MonthlyIncome
+           && a.MonthlyExpenses == b.MonthlyExpenses
+           && a.MonthlyDebtPayment == b.MonthlyDebtPayment
+           && a.TotalDebt == b.TotalDebt
+           && a.CashReserve == b.CashReserve
+           && a.InvestmentAmount == b.InvestmentAmount
+           && a.RiskPreference == b.RiskPreference
+           && a.ImpatienceLevel == b.ImpatienceLevel
+           && a.BillsOnTime == b.BillsOnTime
+           && a.MinimumPaymentMonths == b.MinimumPaymentMonths
+           && a.LatePayments == b.LatePayments
+           && a.IncomeDay == b.IncomeDay
+           && a.MonthlyPayments.Count == b.MonthlyPayments.Count
+           && a.MonthlyPayments.Zip(b.MonthlyPayments).All(pair =>
+               pair.First.Category == pair.Second.Category
+               && pair.First.Name == pair.Second.Name
+               && pair.First.Amount == pair.Second.Amount
+               && pair.First.DueDay == pair.Second.DueDay);
+
     private static bool IsAllowedOrNull(string? value, string[] allowed)
         => value == null || allowed.Contains(value);
 
@@ -199,7 +240,13 @@ public class FinancialProfileManager : IFinancialProfileService
             // the payment discipline answers are not sent either: collected and shown only, not scored yet
             ImpatienceLevel = profile.ImpatienceLevel
         };
-        return await _financialIqClient.CalculateAsync(iqRequest);
+        // Faz 4: the event_id of the user's latest profile event goes along as X-Source-Event-Id. IQ uses it as the
+        // idempotency key of the Kafka path too, so the event and this REST call calculate the same profile once
+        // (whichever arrives first saves the result, the other gets it back). Off: no header, as before
+        var sourceEventId = _profileEvents.Enabled
+            ? await _financialProfileDal.GetLatestEventIdAsync(userId, ProfileEventOutbox.ProfileUpdatedEventType)
+            : null;
+        return await _financialIqClient.CalculateAsync(iqRequest, sourceEventId);
     }
 
     public async Task<IDataResult<System.Text.Json.JsonElement?>> GetDebtPayoffAsync(string userId, decimal? monthlyInterestRate)

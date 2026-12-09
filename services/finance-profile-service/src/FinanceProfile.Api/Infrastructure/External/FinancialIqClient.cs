@@ -19,9 +19,9 @@ public class FinancialIqClient: IFinancialIqClient
         _httpClientFactory = httpClientFactory;
     }
 
-    public Task<IDataResult<FinancialIqCalculateResponse>> CalculateAsync(FinancialIqCalculateRequest request)
+    public Task<IDataResult<FinancialIqCalculateResponse>> CalculateAsync(FinancialIqCalculateRequest request, Guid? sourceEventId = null)
         => PostAsync<FinancialIqCalculateResponse>("/api/financial-iq/calculate", request,
-            Messages.FinancialIqCalculationFailed, Messages.FinancialIqCalculated);
+            Messages.FinancialIqCalculationFailed, Messages.FinancialIqCalculated, sourceEventId);
 
     public Task<IDataResult<JsonElement?>> GetDebtPayoffAsync(FinancialIqDebtPayoffRequest request)
         // successMessage null: keep IQ's message, it says why ("the payment does not cover the interest")
@@ -29,14 +29,18 @@ public class FinancialIqClient: IFinancialIqClient
             Messages.DebtPayoffFailed, successMessage: null);
 
     // one place for "call IQ and turn every way it can go wrong into a result" (same Polly pipeline for both calls)
-    private async Task<IDataResult<T>> PostAsync<T>(string path, object body, string failedMessage, string? successMessage)
+    private async Task<IDataResult<T>> PostAsync<T>(string path, object body, string failedMessage, string? successMessage,
+        Guid? sourceEventId = null)
     {
         var client = _httpClientFactory.CreateClient("FinancialIqService");
 
         HttpResponseMessage response;
         try
         {
-            response = await client.PostAsJsonAsync(path, body);
+            using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+            if (sourceEventId is { } eventId)
+                request.Headers.Add(IFinancialIqClient.SourceEventIdHeader, eventId.ToString());
+            response = await client.SendAsync(request);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
                                        or TimeoutRejectedException or BrokenCircuitException)
