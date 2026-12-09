@@ -185,6 +185,7 @@ export const FALLBACK_REASON_LABELS: Record<FallbackReason, string> = {
   UNVERIFIED_NUMBERS: "Model veride olmayan sayı yazdı",
   BLOCKED_INPUT: "Enjeksiyon filtresi soruyu engelledi",
   UNSUPPORTED: "Desteklenmeyen konu: sabit cevap",
+  UNSAFE_ADVICE: "Model al-sat tavsiyesi verdi",
 };
 
 export function fallbackReasonLabel(reason: string | null | undefined): string {

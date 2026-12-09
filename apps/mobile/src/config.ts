@@ -8,3 +8,6 @@ const HOST = "localhost";
 export const GATEWAY_URL = `http://${HOST}:5000`;
 
 export const REQUEST_TIMEOUT_MS = 10000;
+
+// /ai/** runs the local language model behind the gateway: an answer can take tens of seconds on a laptop GPU
+export const AI_REQUEST_TIMEOUT_MS = 70000;

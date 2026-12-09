@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Alert, DebtPayoff } from "../../types/api";
+import type { Alert, DebtPayoff, IqResult } from "../../types/api";
 import { BREAKDOWN, LATEST, TREND } from "./testFixtures";
 import {
+  aiStatusLine,
   balanceSeries,
   currentResult,
   debtState,
@@ -10,6 +11,7 @@ import {
   factorTone,
   formatMonths,
   freshCalculation,
+  knownAiStatus,
   parsePercentInput,
   percentToRate,
   percentToText,
@@ -62,6 +64,29 @@ describe("currentResult", () => {
     const fromFresh = currentResult({ score: 92, segment: "HIGH", factorBreakdown: BREAKDOWN }, undefined);
     expect(fromFresh?.key).toBe(currentResult(undefined, LATEST)?.key);
     expect(currentResult(fresh, undefined)?.key).not.toBe(fromFresh?.key);
+  });
+
+  it("carries the optional aiStatus / aiExplanation of /latest, and nothing when they are absent or unknown", () => {
+    expect(currentResult(undefined, LATEST)).toMatchObject({ aiStatus: null, aiExplanation: null });
+    expect(currentResult(fresh, undefined)).toMatchObject({ aiStatus: null, aiExplanation: null });
+    expect(currentResult(undefined, { ...LATEST, aiStatus: "COMPLETE", aiExplanation: "Skorun güçlü." })).toMatchObject({
+      aiStatus: "COMPLETE",
+      aiExplanation: "Skorun güçlü.",
+    });
+    expect(currentResult(undefined, { ...LATEST, aiStatus: "PENDING_AI", aiExplanation: "  " })?.aiExplanation).toBeNull();
+    const unknown = { ...LATEST, aiStatus: "SOMETHING_NEW" } as unknown as IqResult;
+    expect(currentResult(undefined, unknown)?.aiStatus).toBeNull();
+  });
+});
+
+describe("aiStatusLine", () => {
+  it("names each saga state and is silent without one", () => {
+    expect(aiStatusLine("PENDING_AI")?.label).toBe("Açıklama hazırlanıyor");
+    expect(aiStatusLine("COMPLETE")?.tone).toBe("good");
+    expect(aiStatusLine("INVALIDATED")?.label).toBe("Açıklama geçersiz, yeniden hesapla");
+    expect(aiStatusLine(null)).toBeNull();
+    expect(knownAiStatus("COMPLETE")).toBe("COMPLETE");
+    expect(knownAiStatus(undefined)).toBeNull();
   });
 });
 

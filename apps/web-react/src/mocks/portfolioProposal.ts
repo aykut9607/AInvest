@@ -1,7 +1,7 @@
 import type { PortfolioProposal } from "../types/api";
 
 // The example of contracts/schemas/portfolio-proposal.draft.schema.json (also services/ai-rag-service/adapters/
-// portfolio_sample.py), used while the Portfolio Service does not exist (VITE_PORTFOLIO_SOURCE=mock).
+// portfolio_sample.py), used only with VITE_PORTFOLIO_SOURCE=mock (a demo without the Portfolio Service).
 // It belongs to a demo user with IQ 88 (income 20,000, expenses 8,000, installment 2,000, cash 30,000), not to the
 // signed-in user: show it as sample data. The numbers were computed by the planned service's rules, never by the
 // frontend.

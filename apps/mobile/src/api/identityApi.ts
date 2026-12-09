@@ -1,6 +1,6 @@
 import { GATEWAY_URL } from "../config";
 import type { AuthSession } from "../types";
-import { ApiError, messageFrom, request } from "./http";
+import { ApiError, messageFrom, request, tooManyRequestsMessage } from "./http";
 
 interface AuthResponse {
   accessToken: string;
@@ -28,8 +28,7 @@ async function authenticate(path: string, payload: object, fallback: string): Pr
   });
 
   if (status === 429) {
-    const wait = retryAfterSeconds ? ` Try again in ${retryAfterSeconds} seconds.` : " Try again in a minute.";
-    throw new ApiError(`Too many attempts.${wait}`, status);
+    throw new ApiError(tooManyRequestsMessage("Too many attempts.", retryAfterSeconds), status);
   }
   if (status !== 200 || !body?.accessToken) {
     throw new ApiError(messageFrom(body, fallback), status);

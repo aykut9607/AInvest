@@ -9,9 +9,13 @@ function trimTrailingSlash(url: string): string {
 
 export const GATEWAY_URL = trimTrailingSlash(env.VITE_GATEWAY_URL?.trim() || "http://localhost:5000");
 
-// "mock" until the Portfolio Service exists (the gateway on main has no /api/portfolio route yet)
+// "service" (default): the Portfolio Service through the gateway (/api/portfolio/**). "mock" still works for a demo
+// without the service: the draft schema's example proposal (src/mocks/portfolioProposal.ts).
 export type PortfolioSource = "mock" | "service";
-export const PORTFOLIO_SOURCE: PortfolioSource = env.VITE_PORTFOLIO_SOURCE?.trim() === "service" ? "service" : "mock";
+export function portfolioSourceFrom(value: string | undefined): PortfolioSource {
+  return value?.trim().toLowerCase() === "mock" ? "mock" : "service";
+}
+export const PORTFOLIO_SOURCE: PortfolioSource = portfolioSourceFrom(env.VITE_PORTFOLIO_SOURCE);
 
 export const REQUEST_TIMEOUT_MS = 10_000;
 // the AI service waits up to 60 s for the local model; give it 10 s more before giving up on our side

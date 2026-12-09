@@ -19,6 +19,7 @@ import Notice from "../components/Notice";
 import SeverityBadge from "../components/SeverityBadge";
 import PageHeader from "../components/PageHeader";
 import Spinner from "../components/Spinner";
+import AlertsCoach from "../components/notifications/AlertsCoach";
 import NotificationAlertList from "../components/notifications/NotificationAlertList";
 import SpendingQuickAdd from "../components/notifications/SpendingQuickAdd";
 import "../components/notifications/notifications.css";
@@ -262,7 +263,8 @@ function SettingsCard({ onSaved }: { onSaved: () => void }) {
 }
 
 // Bildirimler: the forecast numbers, the warnings right now, a new spending, the inbox, this month's spending and
-// the settings. Every number and sentence comes from the Notification Service.
+// the settings. Every number and sentence comes from the Notification Service; on request the Coach retells the
+// current warnings (GET /ai/explain-alerts, numbers only from the warnings' facts).
 export default function NotificationsPage() {
   // bumped after anything that can change the warnings (a spending, a deletion, new settings)
   const [version, setVersion] = useState(0);
@@ -300,7 +302,7 @@ export default function NotificationsPage() {
             <Summary summary={summary} />
             <Card title="Şu anki uyarılar" subtitle="Bugünkü duruma göre. Rakamlar profilinden ve girdiğin harcamalardan hesaplanıyor.">
               {summary.alerts.length > 0 ? (
-                <div data-testid="current-alerts">
+                <div className="stack" data-testid="current-alerts">
                   <NotificationAlertList
                     label="Şu anki uyarılar"
                     alerts={summary.alerts.map((alert) => ({
@@ -311,6 +313,8 @@ export default function NotificationsPage() {
                       meta: alert.eventDate ? formatShortDate(alert.eventDate) : undefined,
                     }))}
                   />
+                  {/* new warnings (a spending, new settings) start without the old answer */}
+                  <AlertsCoach key={version} />
                 </div>
               ) : (
                 <Notice tone="good">Şu an bir sorun görünmüyor. Ödemelerin nakdinle karşılanıyor.</Notice>

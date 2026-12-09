@@ -166,7 +166,7 @@ function PortfolioContent({ latestIq, userId }: { latestIq: IqResult; userId: st
 }
 
 // Portfolio (CLAUDE.md 8.4): the user picks an option and a risk level up to the IQ ceiling; the Portfolio Service
-// computes the allocation and the Coach explains it. Until the service exists the proposal is the schema's sample.
+// computes the allocation and the Coach explains it. With VITE_PORTFOLIO_SOURCE=mock the proposal is the schema's sample.
 export default function PortfolioPage() {
   const { session } = useAuth();
   const latest = useAsync(useCallback((signal: AbortSignal) => getLatestIq({ signal }), []));
