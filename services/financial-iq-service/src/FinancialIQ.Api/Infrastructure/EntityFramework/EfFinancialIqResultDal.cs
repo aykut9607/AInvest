@@ -14,7 +14,10 @@ public class EfFinancialIqResultDal : EfEntityRepositoryBase<FinancialIqResult, 
 
     // one call to usp_SaveIqResult: the database decides insert or update (MERGE) and writes the history row
     // in the same transaction. Values travel as typed parameters, never as SQL text, so no SQL injection.
-    public async Task SaveAsync(FinancialIqResult entity)
+    public Task SaveAsync(FinancialIqResult entity) => ExecuteSaveProcedureAsync(_context, entity);
+
+    // shared with EfIqEventDal, which runs the same procedure inside its own transaction (outbox, processed events)
+    internal static async Task ExecuteSaveProcedureAsync(FinancialIqDbContext context, FinancialIqResult entity)
     {
         var parameters = new[]
         {
@@ -27,7 +30,7 @@ public class EfFinancialIqResultDal : EfEntityRepositoryBase<FinancialIqResult, 
             new SqlParameter("@ScoringVersion", SqlDbType.NVarChar, ScoringRuleVersion.VersionMaxLength) { Value = entity.ScoringVersion }
         };
 
-        await _context.Database.ExecuteSqlRawAsync(
+        await context.Database.ExecuteSqlRawAsync(
             "EXEC dbo.usp_SaveIqResult @UserId, @Score, @Segment, @FactorBreakdown, @ScoringVersion",
             parameters);
     }

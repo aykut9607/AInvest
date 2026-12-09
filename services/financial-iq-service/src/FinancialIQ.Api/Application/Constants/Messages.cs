@@ -21,4 +21,6 @@ public static class Messages
     public const string ScoringRulesRetrieved = "Scoring rules retrieved successfully.";
     public const string ScoringVersionNotFound = "Scoring version not found.";
     public const string DebtNotPaidOffWithinLimit = "The debt is not paid off within 600 months (50 years) with this payment.";
+    public const string FinancialIqResultAlreadyCalculated = "This profile change was already scored; the current result is returned.";
+    public const string EventAlreadyProcessed = "This event was already processed; it was skipped.";
 }

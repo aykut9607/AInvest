@@ -89,6 +89,43 @@ namespace FinancialIQ.Api.Migrations
                     b.ToTable("financial_iq_results", (string)null);
                 });
 
+            modelBuilder.Entity("FinancialIQ.Api.Domain.Entities.IqAiStatus", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("AiExplanation")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ai_explanation");
+
+                    b.Property<string>("AiStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("ai_status");
+
+                    b.Property<Guid?>("IqEventId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("iq_event_id");
+
+                    b.Property<long>("ResultVersion")
+                        .HasColumnType("bigint")
+                        .HasColumnName("result_version");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("financial_iq_ai_status", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_financial_iq_ai_status_ai_status", "[ai_status] IN (N'PENDING_AI', N'COMPLETE', N'INVALIDATED')");
+                        });
+                });
+
             modelBuilder.Entity("FinancialIQ.Api.Domain.Entities.IqHistory", b =>
                 {
                     b.Property<long>("Id")
@@ -145,6 +182,89 @@ namespace FinancialIQ.Api.Migrations
                         {
                             t.HasCheckConstraint("CK_iq_history_score", "[score] BETWEEN 0 AND 100");
                         });
+                });
+
+            modelBuilder.Entity("FinancialIQ.Api.Domain.Entities.OutboxMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int")
+                        .HasColumnName("attempts");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("event_id");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<string>("MessageKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("message_key");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("published_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_outbox_messages_event_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_outbox_messages_unpublished")
+                        .HasFilter("[published_at] IS NULL");
+
+                    b.ToTable("outbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("FinancialIQ.Api.Domain.Entities.ProcessedEvent", b =>
+                {
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("event_id");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("event_type");
+
+                    b.Property<DateTime>("ProcessedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("processed_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("processed_events", (string)null);
                 });
 
             modelBuilder.Entity("FinancialIQ.Api.Domain.Entities.ScoringRuleVersion", b =>

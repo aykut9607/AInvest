@@ -42,7 +42,9 @@ public class EfFinancialIqReadDal : IFinancialIqReadDal
             FactorBreakdown = FactorBreakdownJson.ToElement(row.FactorBreakdown),
             CreatedAt = row.CreatedAt,
             UpdatedAt = row.UpdatedAt,
-            ResultVersion = row.ResultVersion
+            ResultVersion = row.ResultVersion,
+            AiStatus = row.AiStatus,
+            AiExplanation = row.AiExplanation
         };
     }
 
@@ -58,6 +60,9 @@ public class EfFinancialIqReadDal : IFinancialIqReadDal
         public DateTime UpdatedAt { get; set; }
         // CONVERT(bigint, row_version) in the procedure
         public long ResultVersion { get; set; }
+        // LEFT JOIN financial_iq_ai_status on the same result version (AddEventProcessing); null = no saga
+        public string? AiStatus { get; set; }
+        public string? AiExplanation { get; set; }
     }
 
     public async Task<List<IqTrendPointResponse>> GetTrendAsync(string userId, int take)

@@ -3,7 +3,11 @@ using FinancialIQ.Api.Application.Constants;
 using FinancialIQ.Api.Application.Results;
 using FinancialIQ.Api.Domain.Entities;
 using FinancialIQ.Api.Domain.Dtos;
+using FinancialIQ.Api.Domain.Events;
 using FinancialIQ.Api.Infrastructure.Abstract;
+using FinancialIQ.Api.Infrastructure.Caching;
+using FinancialIQ.Api.Infrastructure.Messaging;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
 
 namespace FinancialIQ.Api.Application.Concrete;
@@ -18,12 +22,42 @@ public class FinancialIqCommandManager : IFinancialIqCommandService
     internal static readonly IReadOnlyDictionary<string, int> FactorMaximums =
         ScoringRules.Factors.ToDictionary(f => f.Name, f => f.MaxPoints);
 
+    // Faz 4 (all optional: without them, or with Kafka off, the manager works exactly as before)
+    private readonly IIqEventDal? _events;
+    private readonly ILatestResultCache _cache;
+    private readonly bool _kafkaEnabled;
+
     public FinancialIqCommandManager(IFinancialIqResultDal dal)
+        : this(dal, null, new NoLatestResultCache(), Options.Create(new KafkaOptions()))
     {
-        _dal = dal;
     }
 
-    public async Task<IDataResult<FinancialIqResultResponse>> CalculateAsync(CalculateRequest request)
+    public FinancialIqCommandManager(IFinancialIqResultDal dal, IIqEventDal? events, ILatestResultCache cache, IOptions<KafkaOptions> kafka)
+    {
+        _dal = dal;
+        _events = events;
+        _cache = cache;
+        _kafkaEnabled = kafka.Value.Enabled && events != null;
+    }
+
+    public Task<IDataResult<FinancialIqResultResponse>> CalculateAsync(CalculateRequest request, string? correlationId = null, Guid? sourceEventId = null)
+    {
+        // X-Source-Event-Id: Finance's REST call for the same profile save its finance.profile.updated.v1 announces.
+        // Both carry one idempotency key, so whichever comes first scores and the other one is a no-op (no second
+        // history row, no second calculated event). Only with Kafka on; without it the header changes nothing
+        var cause = sourceEventId is { } id && id != Guid.Empty && _kafkaEnabled
+            ? new ProcessedEvent { EventId = id, EventType = EventTypes.ProfileUpdated }
+            : null;
+        return CalculateCoreAsync(request, cause, correlationId, duplicateReturnsLatest: true);
+    }
+
+    public Task<IDataResult<FinancialIqResultResponse>> CalculateFromEventAsync(CalculateRequest request, Guid eventId, string correlationId)
+        => CalculateCoreAsync(request, new ProcessedEvent { EventId = eventId, EventType = EventTypes.ProfileUpdated }, correlationId,
+            duplicateReturnsLatest: false);
+
+    // duplicateReturnsLatest: the REST caller still needs a score in the response, the Kafka consumer only "skipped"
+    private async Task<IDataResult<FinancialIqResultResponse>> CalculateCoreAsync(
+        CalculateRequest request, ProcessedEvent? cause, string? correlationId, bool duplicateReturnsLatest)
     {
         // without a user id the result could not be found again (and empty ids would all share one row)
         if (string.IsNullOrWhiteSpace(request.UserId) || request.UserId.Length > FinancialIqResult.UserIdMaxLength)
@@ -51,11 +85,56 @@ public class FinancialIqCommandManager : IFinancialIqCommandService
             UpdatedAt = DateTime.UtcNow
         };
 
-        await _dal.SaveAsync(entity);
+        FinancialIqResult? saved;
+        if (_kafkaEnabled || cause != null)
+        {
+            // Faz 4: result + history + outbox event (+ the processed event id) in one transaction
+            if (_events == null)
+                throw new InvalidOperationException("Event-driven calculation needs IIqEventDal (Kafka:Enabled).");
 
-        var saved = await _dal.GetAsync(x => x.UserId == request.UserId);
-        return new SuccessDataResult<FinancialIqResultResponse>(MapToResponse(saved!), Messages.FinancialIqResultCalculated);
+            saved = await _events.SaveWithEventsAsync(entity, cause, s => CalculatedEvent(s, cause?.EventId, correlationId));
+            if (saved == null)
+            {
+                // this profile save was already scored (by its Kafka event): answer with that result, write nothing
+                var latest = duplicateReturnsLatest ? await _dal.GetAsync(x => x.UserId == request.UserId) : null;
+                return latest == null
+                    ? new ErrorDataResult<FinancialIqResultResponse>(Messages.EventAlreadyProcessed)
+                    : new SuccessDataResult<FinancialIqResultResponse>(MapToResponse(latest), Messages.FinancialIqResultAlreadyCalculated);
+            }
+        }
+        else
+        {
+            await _dal.SaveAsync(entity);
+            saved = await _dal.GetAsync(x => x.UserId == request.UserId);
+        }
+
+        // the cached /latest of this user is out of date now
+        await _cache.InvalidateAsync(request.UserId);
+
+        var response = MapToResponse(saved!);
+        // the AI saga of this result has started (optional field, absent when Kafka is off)
+        if (_kafkaEnabled || cause != null)
+            response.AiStatus = AiStatuses.PendingAi;
+        return new SuccessDataResult<FinancialIqResultResponse>(response, Messages.FinancialIqResultCalculated);
     }
+
+    // financial-iq.calculated.v1 for a saved result, as an outbox row (sent later by OutboxPublisherService)
+    internal static OutboxMessage CalculatedEvent(FinancialIqResult saved, Guid? causeEventId, string? correlationId)
+    {
+        var envelope = EventEnvelope.Create(EventTypes.IqCalculated, saved.UserId, correlationId, new IqCalculatedPayload(
+            saved.Id, saved.Score, saved.Segment, FactorBreakdownJson.ToElement(saved.FactorBreakdown), saved.ScoringVersion,
+            ResultVersion.FromRowVersion(saved.RowVersion), DateTime.SpecifyKind(saved.UpdatedAt, DateTimeKind.Utc), causeEventId));
+        return ToOutbox(envelope);
+    }
+
+    internal static OutboxMessage ToOutbox(EventEnvelope envelope) => new()
+    {
+        EventId = envelope.EventId,
+        EventType = envelope.EventType,
+        MessageKey = envelope.UserId,
+        Payload = envelope.ToJson(),
+        OccurredAt = envelope.OccurredAt
+    };
 
     // --- Core scoring logic (scoring v3, evaluation/IQ_V3_PROPOSAL.md section 8) ---
     // returns the breakdown as JSON text because that is how it is stored (nvarchar(max)); the API turns it into an object.
