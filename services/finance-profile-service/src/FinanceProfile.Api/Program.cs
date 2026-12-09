@@ -3,9 +3,14 @@ using FinanceProfile.Api.Application.Concrete;
 using FinanceProfile.Api.Infrastructure.Abstract;
 using FinanceProfile.Api.Infrastructure.EntityFramework;
 using FinanceProfile.Api.Infrastructure.External;
+using FinanceProfile.Api.Infrastructure.Messaging;
+using FinanceProfile.Api.Observability;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// traces + metrics; exported only when OTEL_EXPORTER_OTLP_ENDPOINT is set (Observability/Telemetry.cs)
+builder.AddTelemetry("finance-profile-service");
 
 builder.Services.AddControllers();
 
@@ -15,6 +20,9 @@ builder.Services.AddDbContext<FinanceDbContext>(options =>
 builder.Services.AddScoped<IFinancialProfileDal, EfFinancialProfileDal>();
 builder.Services.AddScoped<IFinancialProfileService, FinancialProfileManager>();
 builder.Services.AddScoped<IFinancialIqClient, FinancialIqClient>();
+
+// Faz 4: transactional outbox + Kafka publisher, off unless Kafka:Enabled=true (see Infrastructure/Messaging)
+builder.Services.AddFinanceEvents(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -49,3 +57,6 @@ app.UseCors();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+// lets the integration tests start the real application (WebApplicationFactory<Program>)
+public partial class Program;

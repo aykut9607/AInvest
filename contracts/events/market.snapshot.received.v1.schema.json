@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ainvest/events/market.snapshot.received.v1",
+  "title": "market.snapshot.received.v1",
+  "description": "v1 DRAFT, pending Aykut's approval (contracts/ changes need both developers). Producer: Market Data (Aykut, later; schema only, no code yet), when a new FX rate is stored. Consumer: AI. Not about a user: user_id (and so the message key) is the fixed value \"market\", which keeps all snapshots in order on one partition (low volume: a few per hour). Open question for Aykut, see README.md.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "user_id",
+    "correlation_id",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "UUID v4, new for every event. The idempotency key: a consumer stores it in processed_events in the same transaction as its effect and skips an id it has already seen."
+    },
+    "event_type": {
+      "const": "market.snapshot.received.v1",
+      "description": "Same as the topic name."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+      "description": "When the change happened (UTC, ends with Z), not when the message was sent."
+    },
+    "user_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The user the event is about (the token's sub). Also the Kafka message key, so one user's events stay in order on one partition."
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$",
+      "description": "X-Correlation-ID of the request that caused the event (the gateway forwards it), or a new UUID when there was none. Consumers copy it to the events they publish in turn, so one trace links the whole chain."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Same fields as GET /api/market/fx/latest items.",
+      "required": [
+        "base",
+        "symbol",
+        "rate",
+        "date",
+        "source",
+        "fetchedAt"
+      ],
+      "properties": {
+        "base": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "rate": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "Publication date of the rate (provider's date)."
+        },
+        "source": {
+          "type": "string",
+          "description": "e.g. frankfurter"
+        },
+        "fetchedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+          "description": "When Market Data fetched it."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "8d4a1f0e-2c3b-4a5d-9e6f-7a8b9c0d1e2f",
+      "event_type": "market.snapshot.received.v1",
+      "occurred_at": "2026-12-08T10:00:00.123Z",
+      "user_id": "market",
+      "correlation_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+      "payload": {
+        "base": "USD",
+        "symbol": "TRY",
+        "rate": 42.71,
+        "date": "2026-12-08",
+        "source": "frankfurter",
+        "fetchedAt": "2026-12-08T10:00:00Z"
+      }
+    }
+  ]
+}

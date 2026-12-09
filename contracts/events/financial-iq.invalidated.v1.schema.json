@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ainvest/events/financial-iq.invalidated.v1",
+  "title": "financial-iq.invalidated.v1",
+  "description": "v1 DRAFT, pending Aykut's approval (contracts/ changes need both developers). Producer: Financial IQ, the compensation step of the saga (after ai.insight.failed.v1). Consumers: anyone who built on the result (Portfolio, Notification) treats it as not explained / to be recalculated.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "user_id",
+    "correlation_id",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "UUID v4, new for every event. The idempotency key: a consumer stores it in processed_events in the same transaction as its effect and skips an id it has already seen."
+    },
+    "event_type": {
+      "const": "financial-iq.invalidated.v1",
+      "description": "Same as the topic name."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+      "description": "When the change happened (UTC, ends with Z), not when the message was sent."
+    },
+    "user_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The user the event is about (the token's sub). Also the Kafka message key, so one user's events stay in order on one partition."
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$",
+      "description": "X-Correlation-ID of the request that caused the event (the gateway forwards it), or a new UUID when there was none. Consumers copy it to the events they publish in turn, so one trace links the whole chain."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Which result was invalidated and why.",
+      "required": [
+        "resultVersion",
+        "reason",
+        "causeEventId"
+      ],
+      "properties": {
+        "resultVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "IQ's resultVersion (rowversion of the result row). Compared only for equality."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Copied from ai.insight.failed.v1, e.g. LLM_UNAVAILABLE."
+        },
+        "causeEventId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "event_id of the ai.insight.failed.v1 that caused it."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "8d4a1f0e-2c3b-4a5d-9e6f-7a8b9c0d1e2f",
+      "event_type": "financial-iq.invalidated.v1",
+      "occurred_at": "2026-12-08T10:00:00.123Z",
+      "user_id": "3f2b8c1e-5d4a-4e6b-9c7d-1a2b3c4d5e6f",
+      "correlation_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+      "payload": {
+        "resultVersion": 4012,
+        "reason": "LLM_UNAVAILABLE",
+        "causeEventId": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a"
+      }
+    }
+  ]
+}

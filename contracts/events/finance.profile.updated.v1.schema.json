@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ainvest/events/finance.profile.updated.v1",
+  "title": "finance.profile.updated.v1",
+  "description": "v1 DRAFT, pending Aykut's approval (contracts/ changes need both developers). Producer: Finance Profile, through its transactional outbox (written in the same database transaction as the PUT /api/Profiles/{userId} upsert, published by a background worker; at-least-once, so a consumer may see the same event_id twice). Consumers: Financial IQ (recalculates the score), Notification (refreshes its forecast). Sent for every upsert that changes the profile; a save that changes nothing publishes nothing. Financial IQ also receives this event_id as X-Source-Event-Id on the REST calculate call, so the two paths calculate one profile state only once.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "user_id",
+    "correlation_id",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "UUID v4, new for every event. The idempotency key: a consumer stores it in processed_events in the same transaction as its effect and skips an id it has already seen."
+    },
+    "event_type": {
+      "const": "finance.profile.updated.v1",
+      "description": "Same as the topic name."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+      "description": "When the change happened (UTC, ends with Z), not when the message was sent."
+    },
+    "user_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The user the event is about (the token's sub). Also the Kafka message key, so one user's events stay in order on one partition."
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$",
+      "description": "X-Correlation-ID of the request that caused the event (the gateway forwards it), or a new UUID when there was none. Consumers copy it to the events they publish in turn, so one trace links the whole chain."
+    },
+    "payload": {
+      "type": "object",
+      "description": "The whole profile after the change, field for field the `data` of GET /api/Profiles/{userId}. A consumer never needs to call Finance back. New optional fields may be added; consumers ignore unknown fields.",
+      "required": [
+        "id",
+        "userId",
+        "monthlyIncome",
+        "monthlyExpenses",
+        "monthlyDebtPayment",
+        "totalDebt",
+        "cashReserve",
+        "investmentAmount",
+        "riskPreference",
+        "impatienceLevel",
+        "billsOnTime",
+        "minimumPaymentMonths",
+        "latePayments",
+        "incomeDay",
+        "monthlyPayments",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Profile id (Finance's primary key)."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Same as the envelope's user_id."
+        },
+        "monthlyIncome": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "monthlyExpenses": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sum of the non-CREDIT payments when the list is given, otherwise as entered."
+        },
+        "monthlyDebtPayment": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sum of the CREDIT payments when the list has any, otherwise as entered."
+        },
+        "totalDebt": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Total outstanding debt."
+        },
+        "cashReserve": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Cash savings."
+        },
+        "investmentAmount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Investments."
+        },
+        "riskPreference": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            null
+          ],
+          "description": "Optional answer; not a scoring input since v2."
+        },
+        "impatienceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "billsOnTime": {
+          "enum": [
+            "ALL",
+            "ALMOST_ALL",
+            "MOST",
+            "SOME",
+            "VERY_FEW",
+            null
+          ],
+          "description": "Payment discipline, null = not answered."
+        },
+        "minimumPaymentMonths": {
+          "enum": [
+            "NONE",
+            "ONE_TWO",
+            "THREE_FIVE",
+            "SIX_PLUS",
+            "NO_CARD",
+            null
+          ],
+          "description": "Payment discipline, null = not answered."
+        },
+        "latePayments": {
+          "enum": [
+            "NONE",
+            "ONCE",
+            "TWICE_OR_MORE",
+            null
+          ],
+          "description": "Payment discipline, null = not answered."
+        },
+        "incomeDay": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 31,
+          "description": "Salary day, null = not given."
+        },
+        "monthlyPayments": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "description": "One regular monthly payment (CREDIT items add up to monthlyDebtPayment, the others to monthlyExpenses).",
+            "required": [
+              "category",
+              "name",
+              "amount",
+              "dueDay"
+            ],
+            "properties": {
+              "category": {
+                "enum": [
+                  "RENT",
+                  "HOME",
+                  "CAR",
+                  "BILLS",
+                  "CREDIT",
+                  "OTHER"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 60
+              },
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "dueDay": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 31
+              }
+            },
+            "additionalProperties": true
+          },
+          "description": "In the order the user entered them; empty = no breakdown."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+          "description": "When the profile was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$",
+          "description": "When this version of the profile was saved."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "8d4a1f0e-2c3b-4a5d-9e6f-7a8b9c0d1e2f",
+      "event_type": "finance.profile.updated.v1",
+      "occurred_at": "2026-12-08T10:00:00.123Z",
+      "user_id": "3f2b8c1e-5d4a-4e6b-9c7d-1a2b3c4d5e6f",
+      "correlation_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+      "payload": {
+        "id": "6a1c9e2d-7b3f-4c8a-9d0e-1f2a3b4c5d6e",
+        "userId": "3f2b8c1e-5d4a-4e6b-9c7d-1a2b3c4d5e6f",
+        "monthlyIncome": 30000,
+        "monthlyExpenses": 17500,
+        "monthlyDebtPayment": 4000,
+        "totalDebt": 90000,
+        "cashReserve": 3000,
+        "investmentAmount": 10000,
+        "riskPreference": null,
+        "impatienceLevel": 3,
+        "billsOnTime": "MOST",
+        "minimumPaymentMonths": null,
+        "latePayments": "NONE",
+        "incomeDay": 15,
+        "monthlyPayments": [
+          {
+            "category": "RENT",
+            "name": "Kira",
+            "amount": 15000,
+            "dueDay": 1
+          },
+          {
+            "category": "BILLS",
+            "name": null,
+            "amount": 2500,
+            "dueDay": 20
+          },
+          {
+            "category": "CREDIT",
+            "name": "Konut kredisi",
+            "amount": 4000,
+            "dueDay": 5
+          }
+        ],
+        "createdAt": "2026-11-26T08:30:00Z",
+        "updatedAt": "2026-12-08T10:00:00.123Z"
+      }
+    }
+  ]
+}

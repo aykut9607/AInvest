@@ -27,11 +27,18 @@ services:
     volumes:
       - sqlserver_data:/var/opt/mssql
 
+  # optional (Faz 4): only for the services started with Redis:Enabled=true. No persistence, a cache only.
   redis:
     image: redis:7-alpine
     container_name: ainvest-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   couchbase:
     image: couchbase:community-7.6.0
@@ -42,6 +49,11 @@ services:
     volumes:
       - couchbase_data:/opt/couchbase/var
 
+  # Faz 4 event bus, single node in KRaft mode (no ZooKeeper). Optional: nothing needs it unless a service runs with
+  # Kafka:Enabled=true / KAFKA_ENABLED=true.
+  #   docker compose up -d kafka kafka-init        (kafka-init creates the topics of contracts/events, then exits)
+  # Two listeners: localhost:9092 for the services started on the host (dotnet run, uvicorn), kafka:29092 for
+  # containers in this compose network. Automatic topic creation is off: a mistyped topic fails instead of appearing.
   kafka:
     image: apache/kafka:3.7.0
     container_name: ainvest-kafka
@@ -50,12 +62,50 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: HOST://:9092,DOCKER://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:29092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,HOST:PLAINTEXT,DOCKER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      # one broker: the internal topics cannot have more than one replica
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_RETENTION_HOURS: 168
+      # 16 GB machines: keep the JVM small (a dev broker needs little)
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    # no volume: a dev broker; the topics live in the container (kept by "docker compose stop", recreated by kafka-init)
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 15s
+
+  # one-shot: creates every topic of contracts/events and its <topic>.dlq twin (idempotent, safe to run again)
+  kafka-init:
+    image: apache/kafka:3.7.0
+    container_name: ainvest-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        for topic in finance.profile.updated.v1 financial-iq.calculated.v1 ai.insight.generated.v1 \
+                     ai.insight.failed.v1 financial-iq.invalidated.v1 market.snapshot.received.v1; do
+          for name in "$$topic" "$$topic.dlq"; do
+            /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists \
+              --topic "$$name" --partitions 3 --replication-factor 1
+          done
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list
 
 volumes:
   postgres_data:
