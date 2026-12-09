@@ -4,11 +4,14 @@ import { describe, expect, it } from "vitest";
 import DashboardPage from "../../pages/DashboardPage";
 import type { DashboardLocationState } from "../../lib/routes";
 import type { DebtPayoffResult } from "../../api/financeApi";
+import type { IqResult } from "../../types/api";
+import CoachCard from "./CoachCard";
+import { currentResult } from "./dashboardData";
 import { DebtPayoffBody } from "./DebtPayoffCard";
 import FactorBreakdownCard from "./FactorBreakdownCard";
 import { TrendView } from "./TrendCard";
 import { AlertList } from "./WarningsCard";
-import { BREAKDOWN, TREND, payoffFor } from "./testFixtures";
+import { BREAKDOWN, LATEST, TREND, payoffFor } from "./testFixtures";
 
 // Server rendering, no browser: effects (API calls) do not run, so the page shows what it can without the network.
 
@@ -59,6 +62,47 @@ describe("DashboardPage", () => {
   it("waits for /latest without route state, and ignores a foreign state", () => {
     expect(renderPage()).toContain("Hazırlanıyor");
     expect(renderPage({ from: "/asistan" })).toContain("Hazırlanıyor");
+  });
+});
+
+describe("CoachCard and the automatic explanation (aiStatus)", () => {
+  const renderCoach = (latest: IqResult) => {
+    const result = currentResult(undefined, latest);
+    if (!result) throw new Error("no result");
+    return renderToString(
+      <MemoryRouter>
+        <CoachCard result={result} />
+      </MemoryRouter>
+    );
+  };
+
+  it("changes nothing when /latest sends no aiStatus", () => {
+    const html = renderCoach(LATEST);
+    expect(html).not.toContain('data-testid="ai-status"');
+    expect(html).toContain("Skorumu açıkla");
+    expect(html).toContain("koça sor");
+  });
+
+  it("says the explanation is on the way", () => {
+    const html = renderCoach({ ...LATEST, aiStatus: "PENDING_AI", aiExplanation: null });
+    expect(html).toContain('data-status="PENDING_AI"');
+    expect(html).toContain("Açıklama hazırlanıyor");
+    expect(html).not.toContain('data-testid="ai-answer"');
+  });
+
+  it("shows the stored explanation when it is ready, without model badges", () => {
+    const html = renderCoach({ ...LATEST, aiStatus: "COMPLETE", aiExplanation: "Acil durum fonun güçlü." });
+    expect(html).toContain("Açıklama hazır");
+    expect(html).toContain("Acil durum fonun güçlü.");
+    expect(html).not.toContain("Sayılar doğrulandı");
+    expect(html).not.toContain("Şablon cevap");
+    expect(html).not.toContain("koça sor");
+  });
+
+  it("asks for a new calculation when the explanation was invalidated", () => {
+    const html = renderCoach({ ...LATEST, aiStatus: "INVALIDATED", aiExplanation: null });
+    expect(html).toContain("Açıklama geçersiz, yeniden hesapla");
+    expect(html).toContain('href="/profil"');
   });
 });
 

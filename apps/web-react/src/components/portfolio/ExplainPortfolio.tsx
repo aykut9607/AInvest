@@ -9,7 +9,7 @@ import ErrorBox from "../ErrorBox";
 import Notice from "../Notice";
 
 // "Öneriyi açıkla": the Coach explains the proposal (GET /ai/explain-portfolio). The AI service reads the proposal
-// itself (the sample while the Portfolio Service does not exist), so nothing is sent from here.
+// itself from the Portfolio Service (or its own sample, PORTFOLIO_SOURCE=sample), so nothing is sent from here.
 export default function ExplainPortfolio() {
   const [result, setResult] = useState<PortfolioExplanationResponse | null>(null);
   const [error, setError] = useState<unknown>(null);

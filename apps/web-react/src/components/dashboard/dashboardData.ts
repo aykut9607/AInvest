@@ -1,7 +1,7 @@
 // Pure data helpers of the dashboard (/panel): which result to show, alert order, factor tones, trend and debt rows,
 // the interest input. No React, no fetch; unit tested in dashboardData.test.ts.
 import { formatDateTime, formatNumber, formatShortDate, formatSigned } from "../../lib/format";
-import type { Alert, DebtPayoff, FactorBreakdown, IqCalculation, IqResult, IqTrendPoint, Segment, Severity } from "../../types/api";
+import type { AiStatus, Alert, DebtPayoff, FactorBreakdown, IqCalculation, IqResult, IqTrendPoint, Segment, Severity } from "../../types/api";
 
 // ---- the result on screen ------------------------------------------------------------------------------------------
 
@@ -14,6 +14,9 @@ export interface DashboardResult {
   calculatedAt: string | null;
   // changes whenever the content changes: resets the Coach answer for a new result
   key: string;
+  // the automatic AI explanation of the stored result (Kafka saga); null when /latest did not send one
+  aiStatus: AiStatus | null;
+  aiExplanation: string | null;
 }
 
 const SEGMENTS: Segment[] = ["LOW", "MEDIUM", "HIGH"];
@@ -42,6 +45,8 @@ export function currentResult(fresh: IqCalculation | undefined, latest: IqResult
       factorBreakdown: latest.factorBreakdown,
       calculatedAt: latest.updatedAt || latest.createdAt || null,
       key: resultKey(latest.score, latest.segment, latest.factorBreakdown),
+      aiStatus: knownAiStatus(latest.aiStatus),
+      aiExplanation: latest.aiExplanation?.trim() ? latest.aiExplanation : null,
     };
   }
   if (fresh) {
@@ -51,9 +56,40 @@ export function currentResult(fresh: IqCalculation | undefined, latest: IqResult
       factorBreakdown: fresh.factorBreakdown,
       calculatedAt: null,
       key: resultKey(fresh.score, fresh.segment, fresh.factorBreakdown),
+      aiStatus: null,
+      aiExplanation: null,
     };
   }
   return null;
+}
+
+// ---- automatic AI explanation (aiStatus of /latest) -------------------------------------------------------------------
+
+const AI_STATUSES: AiStatus[] = ["PENDING_AI", "COMPLETE", "INVALIDATED"];
+
+// a value this version does not know is treated like no status at all
+export function knownAiStatus(value: unknown): AiStatus | null {
+  return AI_STATUSES.includes(value as AiStatus) ? (value as AiStatus) : null;
+}
+
+export interface AiStatusLine {
+  tone: "info" | "good" | "warning";
+  label: string;
+  text: string;
+}
+
+// the small line on the Coach card; null = no status (nothing is shown)
+export function aiStatusLine(status: AiStatus | null): AiStatusLine | null {
+  switch (status) {
+    case "PENDING_AI":
+      return { tone: "info", label: "Açıklama hazırlanıyor", text: "Koç bu sonucu kendiliğinden açıklıyor; birazdan hazır olur." };
+    case "COMPLETE":
+      return { tone: "good", label: "Açıklama hazır", text: "Koç bu sonucu kendiliğinden açıkladı." };
+    case "INVALIDATED":
+      return { tone: "warning", label: "Açıklama geçersiz, yeniden hesapla", text: "Bu sonuç için açıklama yazılamadı." };
+    default:
+      return null;
+  }
 }
 
 // ---- factor bars ---------------------------------------------------------------------------------------------------

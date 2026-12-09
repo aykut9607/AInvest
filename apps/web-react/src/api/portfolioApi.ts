@@ -6,7 +6,7 @@ import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
 
 // The allocation is computed by the Portfolio Service (deterministic, CLAUDE.md 8.4); the frontend only shows it.
-// VITE_PORTFOLIO_SOURCE=mock (default) returns the draft schema's example; =service calls the gateway.
+// VITE_PORTFOLIO_SOURCE=service (default) calls the gateway; =mock returns the draft schema's example.
 
 export interface PortfolioProposalResult {
   proposal: PortfolioProposal;

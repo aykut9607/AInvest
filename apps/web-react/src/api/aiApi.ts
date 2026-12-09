@@ -1,4 +1,5 @@
 import type {
+  AlertsExplanationResponse,
   AskResponse,
   AssistantMode,
   ExplainRequest,
@@ -50,7 +51,14 @@ export async function explainTrend(options: CallOptions = {}): Promise<TrendResp
   return expectOk(response, "Skor geçmişi açıklaması alınamadı.");
 }
 
-// explanation of the portfolio proposal; source "sample" while the Portfolio Service does not exist,
+// the Coach explains the Notification Service's current warnings (the AI reads /api/notifications/{userId}/alerts
+// itself with the same token); alertCount 0 = nothing to warn about, a short fixed sentence
+export async function explainAlerts(options: CallOptions = {}): Promise<AlertsExplanationResponse> {
+  const response = await authorizedRequest<AlertsExplanationResponse>("/ai/explain-alerts", options);
+  return expectOk(response, "Uyarıların açıklaması alınamadı.");
+}
+
+// explanation of the portfolio proposal; source "sample" when the AI service runs with PORTFOLIO_SOURCE=sample,
 // stale = the proposal is based on an older IQ than the latest one
 export async function explainPortfolio(options: CallOptions = {}): Promise<PortfolioExplanationResponse> {
   const response = await authorizedRequest<PortfolioExplanationResponse>("/ai/explain-portfolio", options);

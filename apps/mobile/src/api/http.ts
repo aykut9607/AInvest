@@ -12,6 +12,8 @@ export interface RequestOptions {
   body?: unknown;
   // e.g. the Authorization header for calls that need a token
   headers?: Record<string, string>;
+  // overrides REQUEST_TIMEOUT_MS (the AI calls need much longer)
+  timeoutMs?: number;
 }
 
 export interface ApiResponse<T> {
@@ -23,7 +25,7 @@ export interface ApiResponse<T> {
 
 export async function request<T>(url: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
 
   let response: Response;
   try {
@@ -66,6 +68,12 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     body: body as T | null,
     retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
   };
+}
+
+// text for a 429: the gateway limits logins per IP and /ai calls per user, and says in Retry-After when to try again
+export function tooManyRequestsMessage(lead: string, retryAfterSeconds: number | null): string {
+  const wait = retryAfterSeconds ? ` Try again in ${retryAfterSeconds} seconds.` : " Try again in a minute.";
+  return `${lead}${wait}`;
 }
 
 // both the .NET Result envelope and the Identity ErrorResponse carry a "message" field

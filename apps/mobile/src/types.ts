@@ -17,20 +17,34 @@ export interface ProfileForm {
   cashReserve: string;
   investmentAmount: string;
   impatienceLevel: number;
+  // "" = no fixed salary day, otherwise "1".."31"
+  incomeDay: string;
+  payments: PaymentRow[];
 }
 
+// one regular monthly payment of the profile: CREDIT items add up to monthlyDebtPayment, the others to
+// monthlyExpenses (the Finance service derives both totals from them); dueDay 1-31, null = no fixed day
+export type MonthlyPaymentCategory = "RENT" | "HOME" | "CAR" | "BILLS" | "CREDIT" | "OTHER";
+
 export interface MonthlyPayment {
-  category: "RENT" | "HOME" | "CAR" | "BILLS" | "CREDIT" | "OTHER";
+  category: MonthlyPaymentCategory;
   name?: string | null;
   amount: number;
   dueDay?: number | null;
 }
 
+// a payment item row while typing: amount and day are digit strings, day "" = no fixed day
+export interface PaymentRow {
+  key: string;
+  category: MonthlyPaymentCategory;
+  name: string;
+  amount: string;
+  dueDay: string;
+}
+
 // saved profile fields this app does not edit (set on the web). PUT replaces the whole profile, so they are sent back
-// unchanged on save; leaving them out would delete the payment items, the salary day and the payment habits
+// unchanged on save; leaving them out would delete the payment habits
 export interface KeptProfileFields {
-  incomeDay?: number | null;
-  monthlyPayments?: MonthlyPayment[];
   billsOnTime?: string | null;
   minimumPaymentMonths?: string | null;
   latePayments?: string | null;
@@ -39,6 +53,9 @@ export interface KeptProfileFields {
 
 export interface FinancialProfile extends KeptProfileFields {
   userId: string;
+  // salary day and the payment items; absent on servers that do not have them yet
+  incomeDay?: number | null;
+  monthlyPayments?: MonthlyPayment[];
   monthlyIncome: number;
   monthlyExpenses: number;
   monthlyDebtPayment: number;
@@ -76,4 +93,97 @@ export interface ApiResult<T> {
   data: T | null;
   success: boolean;
   message: string;
+}
+
+// ---- Notification Service (through the gateway /api/notifications/{userId}/**; plain JSON, no envelope) ----------
+// every number and sentence in an alert is computed by the service; the app only shows them
+
+export type NotificationSeverity = "CRITICAL" | "WARNING" | "INFO";
+
+export type AlertType =
+  | "PAYMENT_DUE"
+  | "SHORTFALL_RISK"
+  | "MONTHLY_DEFICIT"
+  | "BUDGET_EXCEEDED"
+  | "BUDGET_NEAR"
+  | "LARGE_SPENDING"
+  | "SETUP";
+
+export type SpendingCategory = "FOOD" | "SHOPPING" | "TRANSPORT" | "ENTERTAINMENT" | "HEALTH" | "EDUCATION" | "TRAVEL" | "OTHER";
+
+export interface NotificationAlert {
+  type: AlertType;
+  severity: NotificationSeverity;
+  title: string;
+  message: string;
+  eventDate: string | null;
+  dedupeKey: string;
+  facts: Record<string, unknown>;
+}
+
+// GET .../alerts (also writes new warnings to the inbox)
+export interface AlertsSummary {
+  today: string;
+  cashNow: number;
+  monthlyIncome: number;
+  incomeDay: number | null;
+  fixedMonthly: number;
+  monthSpent: number;
+  // null = no limit
+  monthlyLimit: number | null;
+  newCount: number;
+  alerts: NotificationAlert[];
+}
+
+export interface SpendingEntry {
+  id: number;
+  amount: number;
+  category: SpendingCategory;
+  note: string | null;
+  spentOn: string;
+  createdAt: string;
+}
+
+export interface SpendingInput {
+  amount: number;
+  category: SpendingCategory;
+  note?: string;
+}
+
+// POST .../spending: the saved entry and the warnings it caused right away
+export interface SpendingRecorded {
+  spending: SpendingEntry;
+  // false = the profile is missing or Finance is down: saved, but not checked yet
+  alertsAvailable: boolean;
+  newAlerts: NotificationAlert[];
+}
+
+export interface NotificationSettings {
+  // null = no own limit (the service falls back to the profile's planned spending)
+  monthlyLimit: number | null;
+  // 0-7 days before a payment's due day
+  reminderDays: number;
+}
+
+export interface InboxItem {
+  id: number;
+  type: AlertType;
+  severity: NotificationSeverity;
+  title: string;
+  message: string;
+  eventDate: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface Inbox {
+  unreadCount: number;
+  items: InboxItem[];
+}
+
+// GET /ai/explain-alerts: the coach explains the current alerts (numbers only from the alerts' facts)
+export interface AlertsExplanation {
+  explanation: string;
+  alertCount: number;
+  fallbackUsed?: boolean;
 }

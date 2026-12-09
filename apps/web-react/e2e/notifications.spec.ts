@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInToDashboard } from "./helpers.ts";
 
-// Needs the running stack (Identity, Finance Profile, Financial IQ, Notification Service :8083, Edge Gateway,
+// Needs the running stack (Identity, Finance Profile, Financial IQ, Notification Service :8083, AI/RAG, Edge Gateway,
 // `npm run dev`) and the demo accounts from `python infra/seed/seed_demo_users.py`. Run: npm run e2e.
 // The payment items below add up to demo.medium's seeded totals (expenses 30.000, installment 8.000), so the score
 // does not change; the spending added here is deleted again at the end.
@@ -11,7 +11,8 @@ const DEMO_EMAIL = "demo.medium@ainvest.local";
 const nav = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Ana menü", exact: true });
 
 test("demo.medium: monthly payments and salary day are saved, an extra spending raises warnings, Bildirimler shows them", async ({ page }) => {
-  test.setTimeout(120_000);
+  // the Coach step may wait up to a minute for the local model
+  test.setTimeout(180_000);
   await signInToDashboard(page, DEMO_EMAIL);
 
   await test.step("profile: each payment in its own field, totals derived from them", async () => {
@@ -64,6 +65,12 @@ test("demo.medium: monthly payments and salary day are saved, an extra spending 
     await expect(page.getByTestId("current-alerts")).toBeVisible();
     await expect(page.getByTestId("inbox")).toContainText("okunmamış");
     await expect(page.getByTestId("spending-table")).toContainText("45.000");
+
+    // the Coach retells the current warnings on request (a template answer, Ollama off, is an answer too)
+    const coach = page.getByTestId("alerts-coach");
+    await coach.getByRole("button", { name: "Koç bu uyarıları açıklasın" }).click();
+    await expect(coach.getByTestId("ai-answer")).toBeVisible({ timeout: 90_000 });
+    await expect(coach.locator(".ai-answer-text p").first()).not.toBeEmpty();
 
     await page.getByRole("button", { name: "Hepsini okundu say" }).click();
     await expect(page.getByTestId("inbox")).toContainText("Hepsi okundu.");

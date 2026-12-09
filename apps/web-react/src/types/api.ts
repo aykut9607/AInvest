@@ -144,7 +144,15 @@ export interface IqResult extends IqCalculation {
   updatedAt: string;
   // changes on every recalculation; only compare for equality
   resultVersion?: number;
+  // optional (Kafka saga, Faz 4): where the automatic AI explanation of this result stands; absent on servers without it
+  aiStatus?: AiStatus | null;
+  // the explanation the AI wrote for this result (with aiStatus COMPLETE); null/absent otherwise
+  aiExplanation?: string | null;
 }
+
+// PENDING_AI = calculated, the AI explanation is on the way; COMPLETE = explained; INVALIDATED = the AI could not
+// explain it (the result needs a new calculation)
+export type AiStatus = "PENDING_AI" | "COMPLETE" | "INVALIDATED";
 
 // GET /api/financial-iq/{userId}/history, oldest first
 export interface IqTrendPoint {
@@ -177,7 +185,9 @@ export type FallbackReason =
   | "WRONG_LANGUAGE"
   | "UNVERIFIED_NUMBERS"
   | "BLOCKED_INPUT"
-  | "UNSUPPORTED";
+  | "UNSUPPORTED"
+  // the model gave buy/sell advice or a promise without numbers (AI output check, 8 Dec)
+  | "UNSAFE_ADVICE";
 
 // common part of every AI response with generated text (schemas/common.py CheckedText)
 export interface AiTextMeta {
@@ -231,6 +241,15 @@ export interface TrendResponse extends AiTextMeta {
   persona: "coach";
   // how many calculations the explanation is based on
   points: number;
+}
+
+// GET /ai/explain-alerts: the Coach tells the Notification Service's current warnings in plain words. The numbers come
+// only from the alerts' facts; no alerts -> alertCount 0 and a short fixed sentence.
+export interface AlertsExplanationResponse extends AiTextMeta {
+  explanation: string;
+  persona: "coach";
+  // how many warnings the explanation is about
+  alertCount: number;
 }
 
 export interface PortfolioExplanationResponse extends AiTextMeta {

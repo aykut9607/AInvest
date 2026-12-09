@@ -1,4 +1,5 @@
 import type { ApiResult, FactorBreakdown, FinancialProfile, IqResult, KeptProfileFields, ProfileForm, Segment } from "../types";
+import { paymentTotals, paymentsFromRows } from "../lib/monthlyPayments";
 import { authorizedRequest } from "./authorizedRequest";
 import { ApiError, messageFrom } from "./http";
 
@@ -25,8 +26,6 @@ export async function getProfile(userId: string): Promise<FinancialProfile | nul
 }
 
 const KEPT_KEYS: (keyof KeptProfileFields)[] = [
-  "incomeDay",
-  "monthlyPayments",
   "billsOnTime",
   "minimumPaymentMonths",
   "latePayments",
@@ -43,7 +42,10 @@ export function keptFields(profile: FinancialProfile | null): KeptProfileFields 
   return kept as KeptProfileFields;
 }
 
+// PUT replaces the whole profile: the edited fields plus the kept ones (see keptFields) make up the full body.
+// With payment items the service derives expenses / installment from them; the same totals are sent so both agree.
 export async function saveProfile(userId: string, form: ProfileForm, kept: KeptProfileFields = {}): Promise<void> {
+  const totals = paymentTotals(form.payments);
   const { status, body } = await authorizedRequest<ApiResult<null>>(
     `/api/Profiles/${encodeURIComponent(userId)}`,
     {
@@ -51,12 +53,14 @@ export async function saveProfile(userId: string, form: ProfileForm, kept: KeptP
       body: {
         ...kept,
         monthlyIncome: toNumber(form.monthlyIncome),
-        monthlyExpenses: toNumber(form.monthlyExpenses),
-        monthlyDebtPayment: toNumber(form.monthlyDebtPayment),
+        monthlyExpenses: totals.hasExpenses ? totals.expenses : toNumber(form.monthlyExpenses),
+        monthlyDebtPayment: totals.hasCredit ? totals.credit : toNumber(form.monthlyDebtPayment),
         totalDebt: toNumber(form.totalDebt),
         cashReserve: toNumber(form.cashReserve),
         investmentAmount: toNumber(form.investmentAmount),
         impatienceLevel: form.impatienceLevel,
+        incomeDay: form.incomeDay ? Number(form.incomeDay) : null,
+        monthlyPayments: paymentsFromRows(form.payments),
       },
     }
   );

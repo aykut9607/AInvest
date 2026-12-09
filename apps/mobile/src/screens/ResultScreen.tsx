@@ -96,10 +96,7 @@ export default function ResultScreen({ result, onEditProfile }: Props) {
 
       <Card title="AI explanation">
         {explanation ? (
-          <>
-            <Text style={styles.explanation}>{explanation.explanation}</Text>
-            <Text style={styles.disclaimer}>{explanation.disclaimer}</Text>
-          </>
+          <Text style={styles.explanation}>{explanation.explanation}</Text>
         ) : (
           <Text style={styles.muted}>Ask the AI service why your score looks like this.</Text>
         )}
@@ -140,7 +137,6 @@ const styles = StyleSheet.create({
   warningText: { color: colors.text, flex: 1 },
   ruleText: { color: colors.text, lineHeight: 20 },
   explanation: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  disclaimer: { color: colors.muted, fontSize: 12, marginTop: spacing.sm, fontStyle: "italic" },
   muted: { color: colors.muted },
   error: { color: colors.danger, marginTop: spacing.sm },
 });
