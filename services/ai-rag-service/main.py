@@ -6,9 +6,14 @@ Endpoints (all under the gateway's /ai route):
   GET  /ai/insights/warnings      rule-based alerts from the profile and the IQ history
   GET  /ai/explain-iq-trend       coach: how the score moved over time
   GET  /ai/explain-portfolio      coach: the Portfolio Service's proposal       (sample data until the service exists)
+  GET  /ai/explain-alerts         coach: the Notification Service's alerts (payments, cash, spending limit)
+
+Kafka (KAFKA_ENABLED=true, off by default): consumes financial-iq.calculated.v1 and publishes
+ai.insight.generated.v1 / ai.insight.failed.v1 (messaging/).
 """
 
 import logging
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException, Request
@@ -18,10 +23,42 @@ from fastapi.responses import JSONResponse
 from adapters.gateway import GatewayDenied, GatewayUnavailable
 from api.routers import assistant, explain, insights
 from core.config import get_settings
+from core.telemetry import setup_telemetry
 
 logging.basicConfig(level=logging.INFO)
 
-app = FastAPI(title="AInvest AI / RAG Service")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    settings = get_settings()
+    kafka = None
+    if settings.kafka_enabled:
+        # off by default, so tests, CI and the compose smoke test run exactly as without Kafka
+        from messaging.kafka import KafkaInsightService
+        kafka = KafkaInsightService(settings)
+        kafka.start()
+    try:
+        yield
+    finally:
+        if kafka is not None:
+            await kafka.stop()
+
+
+app = FastAPI(
+    title="AInvest AI / RAG Service",
+    version="0.4.0",
+    description=(
+        "Coach and assistant for the Financial IQ: code computes every number, a local model (Ollama) only phrases "
+        "it, and every text passes a language, advice and number check with a deterministic fallback "
+        "(fallbackUsed / fallbackReason). Reached only through the edge gateway (/ai/**) with a bearer token; the "
+        "user's data is read back through the gateway with the same token. Errors: { message }."
+    ),
+    # the document is contracts/openapi/ai-rag-service.yaml (tests/test_openapi_contract.py keeps it equal)
+    servers=[{"url": "http://localhost:5000", "description": "Edge gateway (the only way in)"}],
+    lifespan=lifespan,
+)
+# OpenTelemetry only when OTEL_EXPORTER_OTLP_ENDPOINT is set (core/telemetry.py)
+setup_telemetry(app)
 
 app.add_middleware(
     CORSMiddleware,
@@ -56,9 +93,11 @@ def health():
         "service": "AI / RAG Service",
         "status": "Healthy",
         "llm": settings.ollama_model if settings.llm_enabled else "disabled (templates only)",
-        "assistantMode": settings.assistant_mode,
+        "assistantMode": settings.assistant_mode if settings.assistant_tools_enabled else "router",
+        "toolsEnabled": settings.assistant_tools_enabled,
         "toolsModel": settings.assistant_tools_model,
         "portfolioSource": settings.portfolio_source,
+        "kafka": settings.kafka_enabled,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

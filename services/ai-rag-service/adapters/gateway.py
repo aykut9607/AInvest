@@ -32,8 +32,11 @@ class UserData(Protocol):
     def history(self) -> list[dict]: ...
     # (proposal, source) with source "sample" or "service"
     def portfolio(self) -> tuple[dict | None, str]: ...
-    # the Notification Service's day-by-day cash forecast; None when there is none or the service does not answer
-    def cash_forecast(self) -> dict | None: ...
+    # the Notification Service's current alerts (GET /api/notifications/{userId}/alerts, plain JSON); None when the
+    # user has no Finance profile yet (404). Raises GatewayUnavailable when that service does not answer
+    def notification_alerts(self) -> dict | None: ...
+    # a stored or live exchange rate from the Market Data Service; None when it is unknown or unavailable
+    def fx_rate(self, base: str, symbol: str) -> dict | None: ...
 
 
 class GatewayClient:
@@ -88,15 +91,25 @@ class GatewayUserData:
         return self._once("history", lambda: self._client.get_data(
             f"/api/financial-iq/{self._user}/history", {"take": 12}) or [])
 
-    def cash_forecast(self) -> dict | None:
-        # optional: without it the deficit alert just leaves out when the cash runs out, so a Notification Service
-        # that is down (or a profile it cannot read) never breaks the warnings
+    def notification_alerts(self) -> dict | None:
+        # the call also writes new alerts to the user's inbox; the service makes that idempotent (dedupe key), so
+        # reading them here changes nothing the web did not already see
+        return self._once("alerts", lambda: self._client.get_data(f"/api/notifications/{self._user}/alerts"))
+
+    def fx_rate(self, base: str, symbol: str) -> dict | None:
+        """The stored hourly snapshot first (no outside call), the live rate when there is none yet. Both are the
+        same for every user; the token is only what the gateway asks for. None = no rate right now."""
         def fetch():
-            try:
-                return self._client.get_data(f"/api/notifications/{self._user}/forecast")
-            except GatewayError:
-                return None
-        return self._once("forecast", fetch)
+            params = {"base": base, "symbol": symbol}
+            for path in ("/api/market/fx/latest", "/api/market/fx"):
+                try:
+                    rate = self._client.get_data(path, params)
+                except GatewayUnavailable:
+                    continue      # 503 while the provider is down, or the Market Data Service is off
+                if isinstance(rate, dict) and rate.get("rate") is not None:
+                    return rate
+            return None
+        return self._once(f"fx:{base}/{symbol}", fetch)
 
     def portfolio(self) -> tuple[dict | None, str]:
         if self._portfolio_source == "sample":

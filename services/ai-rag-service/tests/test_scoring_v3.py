@@ -240,14 +240,15 @@ def test_v3_debt_lines_use_the_v3_net_debt_and_the_interest():
 
 # --- alerts per version -----------------------------------------------------------------------------------------------
 # IQ v3 warning -> alert codes that report it. A floor of v3 (interest instead of the installment, the 10 % expense
-# floor) is reported by its own alert, whose numbers are the user's; a deficit is MONTHLY_DEFICIT.
+# floor) is reported by its own alert, whose numbers are the user's. A negative savings rate is the monthly deficit,
+# which the Notification Service reports (MONTHLY_DEFICIT, one owner per question since 8 Dec); it needs no AI alert.
 COVERED_BY = {
     "Low cash reserve": {"LOW_RESERVE"},
     "High debt burden": {"HIGH_INSTALLMENT", "INSTALLMENT_BELOW_INTEREST"},
     "Elevated debt burden": {"ELEVATED_INSTALLMENT", "INSTALLMENT_BELOW_INTEREST"},
     "High total debt": {"HIGH_TOTAL_DEBT", "EXTREME_TOTAL_DEBT"},
     "Elevated total debt": {"ELEVATED_TOTAL_DEBT", "EXTREME_TOTAL_DEBT"},
-    "Negative savings rate": {"MONTHLY_DEFICIT", "INSTALLMENT_BELOW_INTEREST", "EXPENSES_TOO_LOW"},
+    "Negative savings rate": {"INSTALLMENT_BELOW_INTEREST", "EXPENSES_TOO_LOW"},
     "Low savings rate": {"LOW_SAVINGS", "INSTALLMENT_BELOW_INTEREST", "EXPENSES_TOO_LOW"},
     "High impatience": {"HIGH_IMPATIENCE"},
     "Extreme total debt": {"EXTREME_TOTAL_DEBT"},
@@ -256,17 +257,19 @@ COVERED_BY = {
     "Installment without debt": {"INSTALLMENT_WITHOUT_DEBT"},
     "Installment exceeds total debt": {"INSTALLMENT_EXCEEDS_DEBT"},
 }
-# alert code -> the IQ warning it stands for (MONTHLY_DEFICIT is a plain fact and may stand alone)
+NOTIFICATION_OWNED = {"Negative savings rate"}
+# alert code -> the IQ warning it stands for
 STANDS_FOR = {code: {w for w, codes in COVERED_BY.items() if code in codes}
-              for codes in COVERED_BY.values() for code in codes if code != "MONTHLY_DEFICIT"}
+              for codes in COVERED_BY.values() for code in codes}
 
 
 def _assert_alerts_match_the_score(profile: dict, result: dict):
     warnings = set(result["factorBreakdown"]["warnings"])
     codes = {a.code for a in alerts_for(profile, [], latest(result))}
-    for warning in warnings:
+    assert "MONTHLY_DEFICIT" not in codes
+    for warning in warnings - NOTIFICATION_OWNED:
         assert codes & COVERED_BY[warning], f"{warning} has no alert ({sorted(codes)})"
-    for code in codes - {"MONTHLY_DEFICIT"}:
+    for code in codes:
         assert warnings & STANDS_FOR[code], f"{code} without its IQ warning ({sorted(warnings)})"
 
 
@@ -286,10 +289,6 @@ def test_v3_alerts_match_every_golden_case():
         r = case["v3c-i5"]
         result = v3_result(r["score"], r["segment"], list(r["factors"].values()), r["warnings"], r["appliedRule"])
         _assert_alerts_match_the_score(case["input"], result)
-        # the runway is only ever mentioned next to the label
-        deficit = [a for a in alerts_for(case["input"], [], latest(result)) if a.code == "MONTHLY_DEFICIT"]
-        if deficit and r["appliedRule"] != "WEALTH_RUNWAY":
-            assert deficit[0].severity == "CRITICAL" and "yıl karşılar" not in deficit[0].message
         text = template_explanation(ExplainRequest.model_validate(result))
         assert ("en az beş yıl" in text) == (r["appliedRule"] == "WEALTH_RUNWAY")
 
@@ -297,9 +296,10 @@ def test_v3_alerts_match_every_golden_case():
 def test_same_profile_different_version_different_alerts():
     v2 = [a.code for a in alerts_for(DEFICIT_PROFILE, [], LATEST_IQ)]
     v3 = [a.code for a in alerts_for(DEFICIT_PROFILE, [], latest(V3_LOW))]
-    assert v2 == ["MONTHLY_DEFICIT", "LOW_RESERVE", "HIGH_IMPATIENCE"]
+    # v2: an 83 % expense ratio is a factor warning; v3 has no expense-ratio factor
+    assert v2 == ["LOW_RESERVE", "OVERSPENDING", "HIGH_IMPATIENCE"]
     # v3: the 23 % installment is "Elevated debt burden" (v2 only warned above 36 %)
-    assert v3 == ["MONTHLY_DEFICIT", "LOW_RESERVE", "ELEVATED_INSTALLMENT", "HIGH_IMPATIENCE"]
+    assert v3 == ["LOW_RESERVE", "ELEVATED_INSTALLMENT", "HIGH_IMPATIENCE"]
     assert alerts_for(DEFICIT_PROFILE, []) == alerts_for(DEFICIT_PROFILE, [], LATEST_IQ)   # no result -> v2
 
 
@@ -312,25 +312,17 @@ def test_no_expenses_reserve_alert_in_both_versions():
     assert "Finansal IQ hesabında gider 5.000 TL sayıldı" in alerts["EXPENSES_TOO_LOW"].message
 
 
-def test_v2_score_rule_softens_the_deficit_alert():
-    # G2 of the audit: income 1,000,000, expenses 2,000,000 -> v2 says 100 (VERY_HIGH_INCOME) and ignores the deficit
+def test_rules_about_the_deficit_add_no_deficit_alert():
+    # G2 of the audit (v2 VERY_HIGH_INCOME with a deficit) and the v3 runway: the deficit is the Notification
+    # Service's alert now, so neither the rule nor the runway produces a MONTHLY_DEFICIT here
     profile = {**BALANCED_PROFILE, "monthlyIncome": 1000000, "monthlyExpenses": 2000000, "monthlyDebtPayment": 0,
                "totalDebt": 0, "cashReserve": 0, "investmentAmount": 0}
     rule = latest({"score": 100, "segment": "HIGH", "factorBreakdown": {
         "version": "v2", "factors": {"CashReserveMonths": 25, "DebtToIncomeRatio": 25, "SavingsRate": 25,
                                      "ExpenseRatio": 15, "Impatience": 10},
         "warnings": [], "appliedRule": "VERY_HIGH_INCOME"}})
-    deficit = alerts_for(profile, [], rule)[0]
-    assert deficit.code == "MONTHLY_DEFICIT" and deficit.severity == "WARNING"
-    assert deficit.message.endswith("Skorun özel bir kuralla belirlendi; bu kural aylık açığı hesaba katmıyor.")
-    assert alerts_for(profile, [])[0].severity == "CRITICAL"                    # no rule: still critical
-
-
-def test_wealth_runway_softens_the_deficit_alert():
-    deficit = alerts_for(RUNWAY_DEFICIT_PROFILE, [], latest(V3_RUNWAY_DEFICIT))[0]
-    assert deficit.code == "MONTHLY_DEFICIT" and deficit.severity == "WARNING"
-    # 20,000,000 / (5,000 * 12) = 333,3 years
-    assert "Likit servetin (nakit + yatırımın yarısı - borç) bu açığı yaklaşık 333,3 yıl karşılar." in deficit.message
+    assert "MONTHLY_DEFICIT" not in [a.code for a in alerts_for(profile, [], rule)]
+    assert alerts_for(RUNWAY_DEFICIT_PROFILE, [], latest(V3_RUNWAY_DEFICIT)) == []
 
 
 # golden "L1" / "L2" (WEALTH_RUNWAY only from five years of expenses in liquid net worth)
@@ -343,29 +335,15 @@ L2_PROFILE = {"monthlyIncome": 30000, "monthlyExpenses": 33000, "monthlyDebtPaym
 V3_L2 = v3_result(98, "HIGH", [30, 25, 10, 30, 3], [], "WEALTH_RUNWAY")
 
 
-def test_short_runway_without_the_label_is_a_plain_critical_deficit():
-    # L1: 100,000 cash is under half a year of expenses; the lift added a point but the IQ writes no label
-    deficit = alerts_for(L1_PROFILE, [], latest(V3_L1))[0]
-    assert deficit.code == "MONTHLY_DEFICIT" and deficit.severity == "CRITICAL"
-    # no runway in years (no label) and no own guess of when the cash runs out (that is the Notification Service's)
-    assert "yıl karşılar" not in deficit.message and "tükenir" not in deficit.message
+def test_runway_label_is_explained_by_the_coach_not_by_an_alert():
+    # L1: no label, L2: WEALTH_RUNWAY. The label lives in the coach explanation; the alerts list has no deficit
     request = ExplainRequest.model_validate(V3_L1)
     lines = iq_lines(request.score, request.segment, request.factor_breakdown)
     assert not any(line.startswith("Skoru etkileyen durum") for line in lines)
     assert "uzun yıllar" not in template_explanation(request) and "beş yıl" not in template_explanation(request)
-
-
-def test_runway_label_softens_the_deficit_with_the_years():
-    # L2: 11,880,000 / (3,000 * 12) = 330 years of the deficit
-    deficit = alerts_for(L2_PROFILE, [], latest(V3_L2))[0]
-    assert deficit.severity == "WARNING" and "bu açığı yaklaşık 330 yıl karşılar." in deficit.message
     assert "giderleri en az beş yıl karşılıyor" in template_explanation(ExplainRequest.model_validate(V3_L2))
-
-
-def test_stale_runway_label_does_not_soften_a_deficit_it_no_longer_covers():
-    # the label is from an older result; today the same cash covers the deficit for under five years
-    deficit = alerts_for(L1_PROFILE, [], latest(V3_L2))[0]
-    assert deficit.severity == "CRITICAL" and "yıl karşılar" not in deficit.message
+    for profile, result in ((L1_PROFILE, V3_L1), (L2_PROFILE, V3_L2), (L1_PROFILE, V3_L2)):
+        assert "MONTHLY_DEFICIT" not in [a.code for a in alerts_for(profile, [], latest(result))]
 
 
 def test_solvency_cap_is_one_critical_debt_alert():

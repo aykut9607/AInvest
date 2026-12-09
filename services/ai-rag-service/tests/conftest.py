@@ -46,11 +46,15 @@ class FakeUserData:
     """UserData without a gateway; raise_unavailable simulates the gateway being down."""
 
     def __init__(self, profile=None, latest_iq=None, history=None, portfolio=None, source="sample",
-                 raise_unavailable=False, cash_forecast=None):
+                 raise_unavailable=False, notification_alerts=None, notification_down=False, fx_rates=None):
         self._profile, self._latest, self._history = profile, latest_iq, history or []
-        self._forecast = cash_forecast
         self._portfolio, self._source = portfolio, source
         self._down = raise_unavailable
+        # GET /api/notifications/{userId}/alerts body; notification_down: that one service does not answer
+        self._alerts, self._alerts_down = notification_alerts, notification_down
+        # {"USD": {...GET /api/market/fx/latest body...}}; a missing currency = no rate right now
+        self._fx = fx_rates or {}
+        self.fx_calls: list[tuple[str, str]] = []
 
     def _check(self):
         if self._down:
@@ -72,9 +76,45 @@ class FakeUserData:
         self._check()
         return self._portfolio, self._source
 
-    def cash_forecast(self):
-        # like GatewayUserData: optional, a gateway that is down gives None here instead of an error
-        return None if self._down else self._forecast
+    def notification_alerts(self):
+        if self._down or self._alerts_down:
+            raise GatewayUnavailable("connection refused")
+        return self._alerts
+
+    def fx_rate(self, base, symbol):
+        # like GatewayUserData: a rate that cannot be read is None, never an error
+        self.fx_calls.append((base, symbol))
+        return None if self._down else self._fx.get(base)
+
+
+# --- Notification Service (GET /api/notifications/{userId}/alerts), trimmed to what the AI reads ----------------------
+SHORTFALL_ALERT = {
+    "type": "SHORTFALL_RISK", "severity": "CRITICAL", "title": "Bu tempoyla ödeme riskte: Kira",
+    "message": "Son 30 günde 45.000 TL harcadın; planın ayda 12.000 TL. Böyle devam edersen 8 gün sonra (15 Aralık) "
+               "Kira ödemesini (8.000 TL) karşılayamayabilirsin; 4.613 TL eksik kalıyor.",
+    "eventDate": "2026-12-15", "dedupeKey": "SHORTFALL_RISK:2026-12:Kira:PACE",
+    "facts": {"kind": "PAYMENT", "label": "Kira", "category": "RENT", "date": "2026-12-15", "daysLeft": 8,
+              "amount": 8000, "balanceBefore": 3387.1, "missing": 4612.9, "cashNow": 20000, "monthlyIncome": 30000,
+              "spendingLast30Days": 45000, "plannedMonthlySpending": 12000, "overspending": True,
+              "planAlsoShort": False, "planShortfallDate": None},
+}
+PAYMENT_ALERT = {
+    "type": "PAYMENT_DUE", "severity": "INFO", "title": "Yaklaşan ödeme: Elektrik",
+    "message": "3 gün sonra (10 Aralık) Elektrik ödemen var: 900 TL.",
+    "eventDate": "2026-12-10", "dedupeKey": "PAYMENT_DUE:BILL:Elektrik:2026-12-10",
+    "facts": {"label": "Elektrik", "category": "BILL", "dueDate": "2026-12-10", "daysLeft": 3, "amount": 900,
+              "estimatedBalanceBefore": 15000, "covered": True, "missing": 0},
+}
+
+
+def alerts_summary(*alerts) -> dict:
+    return {"today": "2026-12-07", "cashNow": 20000, "monthlyIncome": 30000, "newCount": 0, "alerts": list(alerts)}
+
+
+USD_TRY = {"base": "USD", "symbol": "TRY", "rate": 34.2512, "date": "2026-12-04",
+           "fetchedAt": "2026-12-07T09:00:00Z", "source": "frankfurter (ECB reference rates)"}
+EUR_TRY = {"base": "EUR", "symbol": "TRY", "rate": 36.1, "date": "2026-12-04",
+           "fetchedAt": "2026-12-07T09:00:00Z", "source": "frankfurter (ECB reference rates)"}
 
 
 # --- IQ results (scoring v2: 5 factors, 25/25/25/15/10) ---------------------------------------------------------------

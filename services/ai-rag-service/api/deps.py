@@ -23,6 +23,11 @@ def get_tools_model() -> OllamaChatModel | None:
     return OllamaChatModel(settings.ollama_base_url, settings.assistant_tools_model, settings.llm_timeout_seconds)
 
 
+def get_tools_enabled() -> bool:
+    """Whether tools mode may run at all (ASSISTANT_TOOLS_ENABLED, default off); tests override it."""
+    return get_settings().assistant_tools_enabled
+
+
 def get_user_data(
     authorization: str | None = Header(default=None),
     x_user_id: str | None = Header(default=None),

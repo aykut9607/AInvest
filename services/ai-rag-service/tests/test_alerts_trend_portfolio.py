@@ -7,57 +7,18 @@ from tests.conftest import BALANCED_PROFILE, DEFICIT_PROFILE, LATEST_IQ, RISING_
 
 
 # --- alerts (rule-based, no model) ------------------------------------------------------------------------------------
-def test_deficit_profile_gets_a_critical_alert_first_without_guessing_when_the_cash_runs_out():
+def test_the_monthly_deficit_is_left_to_the_notification_service():
+    # 8 Dec: one owner per question. The deficit and when the cash runs out come from the Notification Service
+    # (GET /ai/explain-alerts); here only the IQ-specific alerts remain, in the same response shape
     alerts = alerts_for(DEFICIT_PROFILE, [])
-    assert [a.code for a in alerts] == ["MONTHLY_DEFICIT", "LOW_RESERVE", "HIGH_IMPATIENCE"]
-    assert alerts[0].severity == "CRITICAL"
-    # when the cash runs out is the Notification Service's question; without its forecast nothing is said about it
-    assert alerts[0].message == "Her ay 2.000 TL açık veriyorsun: giderlerin ve taksitlerin gelirini aşıyor."
-    # with a deficit the softer OVERSPENDING alert is left out
-    assert "OVERSPENDING" not in [a.code for a in alerts]
+    assert [a.code for a in alerts] == ["LOW_RESERVE", "OVERSPENDING", "HIGH_IMPATIENCE"]
+    assert not any("açık" in a.message or "tükenir" in a.message for a in alerts)
 
 
-# GET /api/notifications/{userId}/forecast of the Notification Service, trimmed to what the alert reads
-def _forecast(shortfall=None, pace_spending="0", plan_spending="0", today="2026-12-07"):
-    return {
-        "today": today,
-        "horizonEnd": "2027-03-07",
-        "plan": {"name": "PLAN", "monthlyVariableSpending": plan_spending, "firstShortfall": None},
-        "pace": {"name": "PACE", "monthlyVariableSpending": pace_spending, "firstShortfall": shortfall},
-    }
-
-
-def test_deficit_quotes_the_notification_forecast_for_a_payment_it_cannot_cover():
-    shortfall = {"date": "2026-12-15", "kind": "PAYMENT", "label": "Kredi taksiti", "category": "CREDIT",
-                 "amount": 8000, "balanceBefore": 3387.1, "missing": 4612.9}
-    alert = alerts_for(DEFICIT_PROFILE, [], forecast=_forecast(shortfall, pace_spending="45000",
-                                                               plan_spending="12000"))[0]
-    assert alert.code == "MONTHLY_DEFICIT"
-    # 8 days away: CRITICAL, like the service's own SHORTFALL_RISK alert (31-day line)
-    assert alert.severity == "CRITICAL"
-    assert alert.message.endswith("Gün gün nakit tahminine göre bu harcama temponla 15 Aralık 2026 tarihinde "
-                                  "Kredi taksiti ödemesini karşılayamayabilirsin; 4.613 TL eksik kalıyor.")
-
-
-def test_a_far_cash_out_is_a_warning_with_the_same_date_as_the_notifications():
-    shortfall = {"date": "2027-02-20", "kind": "CASH_OUT", "label": None, "category": None,
-                 "amount": 0, "balanceBefore": 10, "missing": 0}
-    alert = alerts_for(DEFICIT_PROFILE, [], forecast=_forecast(shortfall))[0]
-    assert alert.severity == "WARNING"
-    assert alert.message.endswith("planladığın harcamalarla 20 Şubat 2027 tarihinde nakdin tükenebilir.")
-    assert "ayda tükenir" not in alert.message
-
-
-def test_no_shortfall_in_the_forecast_says_the_payments_are_covered():
-    alert = alerts_for(DEFICIT_PROFILE, [], forecast=_forecast())[0]
-    assert alert.severity == "WARNING"
-    assert "7 Mart 2027 tarihine kadar ödemelerin nakdinle karşılanıyor" in alert.message
-
-
-def test_a_broken_forecast_is_ignored():
-    alert = alerts_for(DEFICIT_PROFILE, [], forecast={"today": "yesterday"})[0]
-    assert alert.message == "Her ay 2.000 TL açık veriyorsun: giderlerin ve taksitlerin gelirini aşıyor."
-    assert alert.severity == "CRITICAL"
+def test_overspending_is_an_iq_factor_and_stays_with_a_deficit():
+    # v2 ExpenseRatio: 25,000 / 30,000 = 83 % > 80 %; it used to be hidden behind MONTHLY_DEFICIT
+    overspending = [a for a in alerts_for(DEFICIT_PROFILE, []) if a.code == "OVERSPENDING"][0]
+    assert overspending.message.startswith("Giderlerin gelirinin %83 kadarı")
 
 
 def test_balanced_profile_only_gets_the_reserve_alert():

@@ -14,6 +14,7 @@ FallbackReason = Literal[
     "EMPTY_OUTPUT",
     "WRONG_LANGUAGE",      # the answer left the Turkish script (seen with Qwen 2.5 14B: whole answers in Chinese)
     "UNVERIFIED_NUMBERS",  # the answer contains a number that is not in the data block
+    "UNSAFE_ADVICE",       # the answer reads as a buy/sell order or a promise ("hemen al", "kesin yükselir")
     "BLOCKED_INPUT",       # the question looked like a prompt injection
     "UNSUPPORTED",         # the question needs data the platform does not have yet (e.g. market prices)
 ]

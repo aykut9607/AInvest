@@ -1,6 +1,7 @@
 """The one pattern every generated text goes through: the model writes, code checks, the template is the B plan.
 
-Checks, in order: empty answer, wrong script (language_check), numbers that are not in the data (number_check).
+Checks, in order: empty answer, wrong script (language_check), a buy/sell order or a promise (advice_check), numbers
+that are not in the data (number_check).
 Whatever fails, the user gets the deterministic text and the reason is reported, never an error.
 
 trace_checks() lets a caller see each check (what the model wrote, which numbers were not in the data). The service
@@ -15,6 +16,7 @@ from dataclasses import dataclass
 from typing import Callable, Iterator
 
 from adapters.llm import ChatModel, LlmUnavailable
+from core.advice_check import advice_found
 from core.language_check import foreign_letters
 from core.number_check import Allowed, verify_numbers
 from schemas.common import FallbackReason
@@ -42,6 +44,7 @@ class CheckRecord:
     reason: FallbackReason | None
     unknown_numbers: tuple[str, ...] = ()
     foreign: str = ""  # letters of another script, when that was the reason
+    advice: str = ""   # the words that read as a trade order or a promise, when that was the reason
 
 
 _trace: ContextVar[list[CheckRecord] | None] = ContextVar("check_trace", default=None)
@@ -58,29 +61,35 @@ def trace_checks() -> Iterator[list[CheckRecord]]:
         _trace.reset(token)
 
 
-def _inspect(text: str, allowed: Allowed) -> tuple[FallbackReason | None, tuple[str, ...], str]:
+def _inspect(text: str, allowed: Allowed) -> tuple[FallbackReason | None, tuple[str, ...], str, str]:
+    """(reason, unknown numbers, foreign letters, advice words)."""
     if not text:
         log.warning("llm returned empty text")
-        return "EMPTY_OUTPUT", (), ""
+        return "EMPTY_OUTPUT", (), "", ""
     foreign = foreign_letters(text)
     if foreign:
         # a few characters are enough to see which script it was; the text itself is not logged
         log.warning("llm output is not in Turkish script %s", foreign[:5])
-        return "WRONG_LANGUAGE", (), "".join(foreign[:10])
+        return "WRONG_LANGUAGE", (), "".join(foreign[:10]), ""
+    advice = advice_found(text)
+    if advice:
+        # numbers are not the only way to mislead: "hemen al, kesin yükselir" has none
+        log.warning("llm output reads as investment advice %r", advice[:40])
+        return "UNSAFE_ADVICE", (), "", advice
     check = verify_numbers(text, allowed)
     if not check.verified:
         # only the offending numbers are logged, not the text
         log.warning("llm output has numbers not in the data %s", list(check.unknown))
-        return "UNVERIFIED_NUMBERS", check.unknown, ""
-    return None, (), ""
+        return "UNVERIFIED_NUMBERS", check.unknown, "", ""
+    return None, (), "", ""
 
 
 def rejection(text: str, allowed: Allowed, model: str | None = None, data: str = "") -> FallbackReason | None:
     """Why the model's text cannot be shown, or None when it passes every check."""
-    reason, unknown, foreign = _inspect(text, allowed)
+    reason, unknown, foreign, advice = _inspect(text, allowed)
     records = _trace.get()
     if records is not None:
-        records.append(CheckRecord(model, data, text, reason, unknown, foreign))
+        records.append(CheckRecord(model, data, text, reason, unknown, foreign, advice))
     return reason
 
 
