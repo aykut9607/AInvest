@@ -17,12 +17,14 @@ fallback is the deterministic answer built from the keyword-matched data.
 import logging
 import re
 from dataclasses import dataclass, field
+from datetime import date
 
 from pydantic import ValidationError
 
 from adapters.gateway import GatewayUnavailable, UserData
 from adapters.llm import JsonChatModel, LlmUnavailable, ToolChatModel, tool_calls
 from core.domain import DEFAULT_SCORING_VERSION, DISCLAIMER, scoring_version_of
+from core.fmt import date_tr, num
 from core.injection import looks_like_injection
 from core.number_check import allowed_from
 from core.text import tr_lower
@@ -52,7 +54,8 @@ INTENTS: dict[str, str] = {
     "WARNINGS": "uyarılar, riskler, dikkat edilmesi gerekenler",
     "PORTFOLIO": "portföy önerisi, yatırım dağılımı, nereye yatırım yapılacağı",
     "FAQ": "uygulama ve kurallar hakkında genel sorular (Finansal IQ nedir, nasıl hesaplanır, verilerim nereye gidiyor)",
-    "MARKET_PRICE": "piyasa fiyatı: kripto para, hisse, döviz kuru, altın fiyatı",
+    "FX_RATE": "döviz kuru: dolar veya euro kaç TL",
+    "MARKET_PRICE": "piyasa fiyatı: kripto para, hisse, altın fiyatı",
     "OTHER": "finansla ilgisi olmayan ya da yukarıdakilere uymayan sorular",
 }
 UNSUPPORTED = {"MARKET_PRICE", "OTHER"}
@@ -60,9 +63,12 @@ _PROFILE_INTENTS = {"PROFILE_SUMMARY", "INCOME_EXPENSE", "DEBT", "INVESTMENT", "
 
 # keyword fallback of the router (and the deterministic answer of both modes); order = priority
 _KEYWORDS: list[tuple[str, re.Pattern]] = [(intent, re.compile(pattern)) for intent, pattern in [
-    ("MARKET_PRICE", r"\b(btc|bitcoin|ethereum|eth|kripto|coin)\b|fiyat|\bkur(u|lar\w*)?\b|borsa|endeks|\bons\b"
+    # the dollar and euro rates come from the Market Data Service; "dolar ne kadar ayrıldı" is the own allocation
+    ("FX_RATE", r"\b(döviz|kur(u|lar\w*)?)\b|\b(usd|eur)\b"
+                r"|(dolar|euro|avro)\w*\s+(kaç|ne kadar|ne oldu|kuru?)(?!\s+(ayrıl|yatır|koy|pay|para))"),
+    ("MARKET_PRICE", r"\b(btc|bitcoin|ethereum|eth|kripto|coin)\b|fiyat|borsa|endeks|\bons\b"
                      # "altın ne kadar?" is a price, "altına ne kadar ayrıldı?" is the user's own allocation
-                     r"|(dolar|euro|altın|gram)\w*\s+(kaç|ne kadar|ne oldu)(?!\s+(ayrıl|yatır|koy|pay|para))"),
+                     r"|(altın|gram|gümüş)\w*\s+(kaç|ne kadar|ne oldu)(?!\s+(ayrıl|yatır|koy|pay|para))"),
     ("PORTFOLIO", r"portföy|dağılım|sepet|nereye yatır|ne(ye)?\s+yatırım\s+yap|yatırım\s+öneri|ne\s+almalı"),
     ("DEBT", r"borç|borc|taksit|kredi"),
     ("INVESTMENT", r"yatırımı[mn]|yatırımlarım|yatırım\w*\s+(ne kadar|kaç|tutar)"),
@@ -100,23 +106,29 @@ TOOLS: list[dict] = [
         ("get_iq_history", "Kullanıcının Finansal IQ skorunun geçmişi ve zaman içindeki değişimi.", {}),
         ("get_warnings", "Kullanıcının finansal durumuna göre hesaplanan uyarılar.", {}),
         ("get_portfolio_proposal", "Kullanıcının portföy önerisi: yatırılabilir pay, varlık dağılımı ve gerekçeler.", {}),
+        ("get_fx_rate", "Güncel döviz kuru: 1 dolar veya 1 euro kaç TL.",
+         {"currency": {"type": "string", "enum": ["USD", "EUR"], "description": "USD (dolar) veya EUR (euro)"}}),
         ("search_faq", "AInvest ve Finansal IQ hakkında genel bilgiler: nedir, nasıl hesaplanır, verilerin gizliliği, "
                        "yatırım tavsiyesi olup olmadığı.", {"query": {"type": "string", "description": "aranacak konu"}}),
     ]
 ]
 _TOOL_INTENT = {"get_financial_profile": "PROFILE_SUMMARY", "get_financial_iq": "IQ_SCORE",
                 "get_iq_history": "IQ_TREND", "get_warnings": "WARNINGS",
-                "get_portfolio_proposal": "PORTFOLIO", "search_faq": "FAQ"}
+                "get_portfolio_proposal": "PORTFOLIO", "search_faq": "FAQ", "get_fx_rate": "FX_RATE"}
 
-MARKET_REPLY = ("Piyasa fiyatlarına (kripto, hisse, döviz, altın) henüz erişimim yok; bu özellik piyasa verisi servisi "
-                "tamamlandığında eklenecek. Bu arada borcunu, gelir ve giderini, birikimini, Finansal IQ'nu, skor "
-                "geçmişini, uyarılarını veya portföy önerini sorabilirsin.")
+MARKET_REPLY = ("Kripto, hisse ve altın fiyatlarına henüz erişimim yok; dolar ve euro kurunu sorabilirsin. Bunun "
+                "dışında borcunu, gelir ve giderini, birikimini, Finansal IQ'nu, skor geçmişini, uyarılarını veya "
+                "portföy önerini sorabilirsin.")
 OTHER_REPLY = ("Bu konuda yardımcı olamıyorum. Bana borcunu, gelir ve giderini, birikimini, Finansal IQ'nu, skor "
                "geçmişini, uyarılarını veya portföy önerini sorabilirsin.")
 BLOCKED_REPLY = ("Bu isteği yerine getiremem. Sana kendi finansal verilerin, Finansal IQ'n ve uygulama hakkında "
                  "yardımcı olabilirim.")
 UNAVAILABLE_REPLY = "Verilerine şu an ulaşamıyorum; lütfen biraz sonra tekrar dene."
-_MARKET_NOTE = "Not: piyasa fiyatlarına (kripto, hisse, döviz, altın) henüz erişim yok"
+_MARKET_NOTE = "Not: kripto, hisse ve altın fiyatlarına henüz erişim yok"
+FX_UNAVAILABLE = "Şu an kura ulaşamıyorum"
+FX_UNAVAILABLE_REPLY = "Şu an kura ulaşamıyorum; lütfen biraz sonra tekrar dene."
+# currencies the Market Data Service tracks against the lira (market-data.snapshots.pairs)
+_CURRENCIES = {"USD": ("dolar", re.compile(r"dolar|\busd\b")), "EUR": ("euro", re.compile(r"euro|avro|\beur\b"))}
 
 
 # --- choosing what the question is about ------------------------------------------------------------------------------
@@ -191,8 +203,13 @@ def gather(intent: str, data: UserData, question: str) -> Gathered:
         return Gathered(lines=trend_lines(history))
 
     if intent == "WARNINGS":
-        alerts = alerts_for(data.profile(), data.history(), data.latest_iq(), data.cash_forecast())
-        return Gathered(lines=[f"Uyarı: {a.message}" for a in alerts] or ["Şu an bir uyarı yok"])
+        # IQ-specific alerts from code here, cash timing (deficit, payments, limit) from the Notification Service
+        alerts = alerts_for(data.profile(), data.history(), data.latest_iq())
+        lines = [f"Uyarı: {a.message}" for a in alerts] + _notification_lines(data)
+        return Gathered(lines=lines or ["Şu an bir uyarı yok"])
+
+    if intent == "FX_RATE":
+        return _fx(data, question)
 
     if intent == "PORTFOLIO":
         raw, source = data.portfolio()
@@ -215,6 +232,56 @@ def gather(intent: str, data: UserData, question: str) -> Gathered:
     return Gathered()
 
 
+def _notification_lines(data: UserData) -> list[str]:
+    """The Notification Service's alert sentences (code-made, numbers included), most severe first. Optional: a
+    service that is down, or a UserData without it (the evaluation's), only leaves them out."""
+    read = getattr(data, "notification_alerts", None)
+    if read is None:
+        return []
+    try:
+        summary = read() or {}
+    except GatewayUnavailable as error:
+        log.warning("notification alerts unavailable: %s", error)
+        return []
+    order = {"CRITICAL": 0, "WARNING": 1, "INFO": 2}
+    alerts = sorted((a for a in summary.get("alerts") or [] if isinstance(a, dict)),
+                    key=lambda a: order.get(str(a.get("severity")), 3))
+    return [f"Uyarı: {a.get('message')}" for a in alerts[:6] if a.get("message")]
+
+
+def currencies_in(question: str) -> list[str]:
+    """USD and/or EUR named in the question; the dollar when none is named ("kur ne kadar?")."""
+    lowered = tr_lower(question)
+    return [code for code, (_, pattern) in _CURRENCIES.items() if pattern.search(lowered)] or ["USD"]
+
+
+def fx_lines(rate: dict, code: str) -> list[str]:
+    """One rate as data, every number from the Market Data Service's answer (the rate as published, up to 4
+    decimals; the date in words so it is not read as one odd number)."""
+    name = _CURRENCIES[code][0]
+    line = f"Döviz kuru: 1 {name} = {num(float(rate['rate']), 4)} TL"
+    try:
+        line += f" (kurun yayımlandığı gün: {date_tr(date.fromisoformat(str(rate['date'])))})"
+    except (KeyError, TypeError, ValueError):
+        pass
+    return [line]
+
+
+def _fx(data: UserData, question: str) -> Gathered:
+    read = getattr(data, "fx_rate", None)
+    gathered = Gathered()
+    for code in currencies_in(question):
+        try:
+            rate = read(code, "TRY") if read else None
+            gathered.lines += fx_lines(rate, code) if rate else []
+        except (KeyError, TypeError, ValueError):
+            rate = None
+        if not rate:
+            gathered.missing.append(FX_UNAVAILABLE)
+    gathered.missing = list(dict.fromkeys(gathered.missing))
+    return gathered
+
+
 def _gather_all(intents: list[str], data: UserData, question: str) -> Gathered:
     total = Gathered()
     for intent in intents:
@@ -231,6 +298,8 @@ def deterministic_answer(question: str, data: UserData) -> tuple[str, list[str]]
     if not supported:
         return (MARKET_REPLY if "MARKET_PRICE" in intents else OTHER_REPLY), intents
     gathered = _gather_all(supported, data, question)
+    if not gathered.lines and gathered.missing == [FX_UNAVAILABLE]:
+        return FX_UNAVAILABLE_REPLY, intents
     # a line may be whole sentences (the portfolio reasons): its own full stop would double the one added below
     parts = [line.lstrip("- ").rstrip(".") for line in gathered.lines if not line.endswith(":")]
     parts += [f"Bu bilgi yok: {m.lower()}" for m in gathered.missing]
@@ -255,6 +324,8 @@ def _ask_router(question: str, data: UserData, llm: JsonChatModel | None) -> Ask
                          reason="UNSUPPORTED")
 
     gathered = _gather_all(supported, data, question)
+    if not gathered.lines and gathered.missing == [FX_UNAVAILABLE]:
+        return _response(FX_UNAVAILABLE_REPLY, "router", intents, reason="DATA_UNAVAILABLE")
     if not gathered.lines:
         missing = "; ".join(gathered.missing) or "Bu soruya uygun bir bilgi bulunamadı"
         return _response(f"Bu bilgiye henüz sahip değilim: {missing.lower()}.", "router", intents, reason="NO_DATA")
@@ -273,6 +344,9 @@ def run_tool(name: str, arguments: dict, data: UserData, question: str) -> list[
         g = _gather_all(["PROFILE_SUMMARY", "DEBT", "CASH_RESERVE", "SAVINGS"], data, question)
     elif name == "search_faq":
         g = gather("FAQ", data, str(arguments.get("query") or question))
+    elif name == "get_fx_rate":
+        currency = str(arguments.get("currency") or "").upper()
+        g = _fx(data, _CURRENCIES[currency][0] if currency in _CURRENCIES else question)
     elif name in _TOOL_INTENT:
         g = gather(_TOOL_INTENT[name], data, question)
     else:

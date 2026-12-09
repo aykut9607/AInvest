@@ -1,13 +1,14 @@
 """Capability 2 of the report: an assistant that warns (GET /ai/insights/warnings).
 
 Rule-based on purpose, no language model: an alert must be exactly right every time, and it reuses the IQ thresholds
-so it never contradicts the score. What can be warned about is limited to the data the platform has today (monthly
-amounts in the Finance Profile and the IQ history). Alerts tied to dates or transactions ("a payment is due in two
-days", "you passed your monthly spending limit", "the cash runs out on ...") belong to the Notification Service and
-are not computed here: one owner per question, so the dashboard and the notifications never give two answers.
-The monthly-deficit alert says when the cash runs out only by quoting that service's day-by-day forecast (its first
-shortfall, the same one its SHORTFALL_RISK alert reports, with the same CRITICAL line of 31 days); without the
-forecast it states the deficit and nothing about the date.
+so it never contradicts the score.
+
+One owner per question (decision of 8 Dec): this endpoint keeps only the IQ-specific alerts, the ones that explain a
+factor or the score (emergency fund, installments, total debt, expenses, savings rate, impatience, the v3 consistency
+checks, a score drop). Everything about cash over time (the monthly deficit, the day the cash runs out, payments due,
+the spending limit) belongs to the Notification Service, which computes it day by day from the dated payments; its
+alerts are explained by GET /ai/explain-alerts. Before that, both services reported a MONTHLY_DEFICIT and the
+dashboard showed it twice. The response shape is unchanged; only those alerts left the list.
 
 Which thresholds: those of the scoring version of the user's latest IQ result (v2 when there is none or it is
 unknown). The alerts are computed from the current profile with that version's definitions (services/facts.py):
@@ -20,14 +21,9 @@ unknown). The alerts are computed from the current profile with that version's d
       counted instead of a smaller installment, the 10 % expense floor), the alert about that floor is shown instead
       of a message whose numbers would not match the user's own amounts.
 
-The applied rule of the latest result changes only the monthly-deficit alert, which is a fact either way:
-  v2  VERY_HIGH_INCOME / VERY_HIGH_WEALTH set the score to 100 without looking at the cash flow (known v2 gap). The
-      deficit is still reported, as WARNING instead of CRITICAL and with a sentence saying the rule ignored it.
-  v3  WEALTH_RUNWAY (the IQ writes it from five years of expenses on): WARNING, with how many years the liquid net
-      worth covers the deficit, but only when the current profile still covers it for five years (a large
-      installment or a profile changed since the result can make the deficit bigger than the expenses); otherwise
-      the deficit stays CRITICAL and nothing is said about the runway.
-      SOLVENCY_CAP: an EXTREME_TOTAL_DEBT alert (CRITICAL) replaces the total-debt alert, computed from the profile.
+The applied rule of the latest result: SOLVENCY_CAP (v3) turns the total-debt alert into EXTREME_TOTAL_DEBT
+(CRITICAL), computed from the profile. The v2 score rules and WEALTH_RUNWAY only concerned the monthly deficit, which
+is no longer reported here.
 """
 
 from pydantic import ValidationError
@@ -46,21 +42,15 @@ from core.domain import (
     V3_SEVERE_INSTALLMENT_RATIO,
     V3_SEVERE_NET_DEBT_YEARS,
     V3_SOLVENCY_CAP,
-    V3_WEALTH_RUNWAY_LABEL_MIN_YEARS,
     anchor_value,
     scoring_version_of,
 )
-from datetime import date
-
-from core.fmt import date_tr, num, pct, tl
+from core.fmt import num, pct, tl
 from schemas.explain import FactorBreakdown
 from schemas.insights import Alert
 from services.facts import Money, V3Measures, interest_rate_text
 
 _ORDER = {"CRITICAL": 0, "WARNING": 1, "INFO": 2}
-# a shortfall this close is CRITICAL (Notification Service AlertEngine.CRITICAL_WITHIN_DAYS)
-SHORTFALL_CRITICAL_WITHIN_DAYS = 31
-_V2_SCORE_RULES = {"VERY_HIGH_INCOME", "VERY_HIGH_WEALTH"}
 
 
 def _latest_breakdown(latest: dict | None) -> tuple[str, FactorBreakdown | None]:
@@ -70,54 +60,6 @@ def _latest_breakdown(latest: dict | None) -> tuple[str, FactorBreakdown | None]
         return version, FactorBreakdown.model_validate(raw) if raw else None
     except ValidationError:
         return version, None  # unreadable: the version's own defaults still apply
-
-
-def _cash_outlook(forecast: dict | None) -> tuple[str, bool] | None:
-    """(sentence, critical) from the Notification Service's forecast, None when there is no usable one. The scenario
-    is the one its SHORTFALL_RISK alert uses: PACE (the last 30 days' spending when above the plan)."""
-    try:
-        pace, plan = forecast["pace"], forecast["plan"]
-        today = date.fromisoformat(forecast["today"])
-        horizon_end = date.fromisoformat(forecast["horizonEnd"])
-        overspending = float(pace["monthlyVariableSpending"]) > float(plan["monthlyVariableSpending"])
-        shortfall = pace.get("firstShortfall")
-        if shortfall is None:
-            return (f" Gün gün nakit tahminine göre {date_tr(horizon_end)} tarihine kadar ödemelerin nakdinle "
-                    f"karşılanıyor; açık bu süre boyunca birikiminden çıkıyor.", False)
-        on = date.fromisoformat(shortfall["date"])
-        how = "bu harcama temponla" if overspending else "planladığın harcamalarla"
-        if shortfall["kind"] == "PAYMENT":
-            what = (f"{shortfall['label']} ödemesini karşılayamayabilirsin; "
-                    f"{tl(float(shortfall['missing']))} eksik kalıyor.")
-        else:
-            what = "nakdin tükenebilir."
-        sentence = f" Gün gün nakit tahminine göre {how} {date_tr(on)} tarihinde {what}"
-        return sentence, (on - today).days <= SHORTFALL_CRITICAL_WITHIN_DAYS
-    except (KeyError, TypeError, ValueError):
-        return None
-
-
-def _deficit(m: Money, rule: str | None, v3: V3Measures | None, forecast: dict | None = None) -> Alert | None:
-    if m.balance >= 0:
-        return None
-    deficit = -m.balance
-    message = f"Her ay {tl(deficit)} açık veriyorsun: giderlerin ve taksitlerin gelirini aşıyor."
-    years = float(v3.liquid_net_worth) / (deficit * 12) if v3 is not None and v3.liquid_net_worth > 0 else 0.0
-    if rule == "WEALTH_RUNWAY" and years >= float(V3_WEALTH_RUNWAY_LABEL_MIN_YEARS):
-        return Alert(code="MONTHLY_DEFICIT", severity="WARNING",
-                     message=message + f" Likit servetin (nakit + yatırımın yarısı - borç) bu açığı yaklaşık "
-                                       f"{num(years, 1)} yıl karşılar.")
-    outlook = _cash_outlook(forecast) if forecast else None
-    if outlook is not None:
-        message += outlook[0]
-    elif m.cash <= 0:
-        message += " Bu açığı karşılayacak nakit birikimin yok."
-    if rule in _V2_SCORE_RULES:
-        return Alert(code="MONTHLY_DEFICIT", severity="WARNING",
-                     message=message + " Skorun özel bir kuralla belirlendi; bu kural aylık açığı hesaba katmıyor.")
-    # with the forecast the severity is the Notification Service's: CRITICAL only when the shortfall is near
-    critical = outlook[1] if outlook is not None else True
-    return Alert(code="MONTHLY_DEFICIT", severity="CRITICAL" if critical else "WARNING", message=message)
 
 
 def _v2_alerts(m: Money) -> list[Alert]:
@@ -143,8 +85,9 @@ def _v2_alerts(m: Money) -> list[Alert]:
                     f"{HIGH_NET_DEBT_YEARS} yılın üstü yüksek kabul edilir.",
         ))
 
-    if m.expense_ratio is not None and m.expense_ratio > OVERSPENDING_RATIO and m.balance >= 0:
-        # with a deficit MONTHLY_DEFICIT already says it, more strongly
+    if m.expense_ratio is not None and m.expense_ratio > OVERSPENDING_RATIO:
+        # an IQ factor (expense ratio), so it stays here also with a deficit; the deficit itself is the Notification
+        # Service's MONTHLY_DEFICIT
         alerts.append(Alert(
             code="OVERSPENDING", severity="WARNING",
             message=f"Giderlerin gelirinin {pct(m.expense_ratio)} kadarı; {pct(OVERSPENDING_RATIO)} üstü "
@@ -203,7 +146,8 @@ def _v3_alerts(m: Money, v: V3Measures, maxima: dict[str, int]) -> list[Alert]:
                                 message=f"Net borcun {net_debt}, yani {years} yıllık gelirine eşit; en fazla "
                                         f"{num(adequate_net_debt)} yıllık gelir kadar net borç önerilir."))
 
-    # a deficit is already MONTHLY_DEFICIT; with a floor the IQ's savings rate is not the user's own (see above)
+    # a negative rate is the monthly deficit, reported by the Notification Service (MONTHLY_DEFICIT); with a floor
+    # the IQ's savings rate is not the user's own (see above)
     if weak["SavingsRate"] and m.balance >= 0 and not v.interest_floor_used and not v.expense_floor_used:
         alerts.append(Alert(code="LOW_SAVINGS", severity="INFO",
                             message=f"Gelirinin yalnızca {pct(float(v.savings_rate))} kadarı her ay artıyor; en az "
@@ -257,21 +201,15 @@ def _history_alerts(history: list[dict]) -> list[Alert]:
     return [Alert(code="IQ_DROPPED", severity=severity, message=message)]
 
 
-def alerts_for(profile: dict | None, history: list[dict], latest: dict | None = None,
-               forecast: dict | None = None) -> list[Alert]:
-    """Alerts for the user's profile and IQ history. latest = the latest IQ result (GET .../latest data); its
-    breakdown decides the scoring version and the rule, see the module docstring. Without it: v2, no rule.
-    forecast = the Notification Service's GET .../forecast, only for when the cash runs out (None: not said)."""
+def alerts_for(profile: dict | None, history: list[dict], latest: dict | None = None) -> list[Alert]:
+    """IQ-specific alerts for the user's profile and IQ history. latest = the latest IQ result (GET .../latest data);
+    its breakdown decides the scoring version, see the module docstring. Without it: v2."""
     version, breakdown = _latest_breakdown(latest)
-    rule = breakdown.applied_rule if breakdown else None
     alerts: list[Alert] = []
 
     if profile:
         m = Money.from_profile(profile)
         v3 = m.v3() if version == "v3" else None
-        deficit = _deficit(m, rule, v3, forecast)
-        if deficit:
-            alerts.append(deficit)
         if v3 is not None:
             maxima = breakdown.maximums() if breakdown else {k: mx for k, (_, mx) in FACTORS_V3.items()}
             alerts += _v3_alerts(m, v3, maxima)

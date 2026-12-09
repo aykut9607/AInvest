@@ -26,3 +26,12 @@ class TrendResponse(CheckedText):
     persona: Literal["coach"] = "coach"
     # how many calculations the explanation is based on
     points: int
+
+
+class AlertsExplanationResponse(CheckedText):
+    """GET /ai/explain-alerts: the coach's paragraph about the Notification Service's alerts."""
+
+    explanation: str
+    persona: Literal["coach"] = "coach"
+    # how many alerts the Notification Service returned (0 also when it has none or cannot be reached)
+    alert_count: int

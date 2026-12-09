@@ -51,29 +51,49 @@ def test_gateway_connection_error():
         _client(handler).profile()
 
 
-def test_cash_forecast_is_read_from_the_notification_service_as_plain_json():
+def test_notification_alerts_are_read_as_plain_json():
     seen = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request.url.path)
-        return httpx.Response(200, json={"today": "2026-12-07", "pace": {}, "plan": {}})
+        return httpx.Response(200, json={"today": "2026-12-07", "alerts": []})
 
     data = _client(handler)
-    assert data.cash_forecast()["today"] == "2026-12-07"
-    data.cash_forecast()
-    assert seen == ["/api/notifications/user-1/forecast"]
+    assert data.notification_alerts()["today"] == "2026-12-07"
+    data.notification_alerts()
+    assert seen == ["/api/notifications/user-1/alerts"]
 
 
-@pytest.mark.parametrize("status", [404, 403, 502])
-def test_cash_forecast_is_optional(status):
-    # no profile there, a denied call or the Notification Service down: the warnings go on without the date
-    assert _client(lambda r: httpx.Response(status)).cash_forecast() is None
+def test_notification_alerts_404_is_no_profile_and_a_502_is_unavailable():
+    assert _client(lambda r: httpx.Response(404)).notification_alerts() is None
+    with pytest.raises(GatewayUnavailable):
+        _client(lambda r: httpx.Response(502)).notification_alerts()
 
 
-def test_cash_forecast_connection_error_is_none():
-    def handler(request):
+def test_fx_rate_prefers_the_stored_snapshot():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.path, dict(request.url.params)))
+        return httpx.Response(200, json={"base": "USD", "symbol": "TRY", "rate": 34.25, "date": "2026-12-04"})
+
+    assert _client(handler).fx_rate("USD", "TRY")["rate"] == 34.25
+    assert seen == [("/api/market/fx/latest", {"base": "USD", "symbol": "TRY"})]
+
+
+def test_fx_rate_falls_back_to_the_live_rate_and_then_to_none():
+    def no_snapshot(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/latest"):
+            return httpx.Response(404, json={"message": "no snapshot yet"})
+        return httpx.Response(200, json={"base": "USD", "symbol": "TRY", "rate": 34.3, "date": "2026-12-04"})
+
+    assert _client(no_snapshot).fx_rate("USD", "TRY")["rate"] == 34.3
+    # 404 then 503 (provider down, Retry-After): no rate, no error
+    assert _client(lambda r: httpx.Response(404 if r.url.path.endswith("/latest") else 503)).fx_rate("USD", "TRY") is None
+
+    def refused(request):
         raise httpx.ConnectError("refused")
-    assert _client(handler).cash_forecast() is None
+    assert _client(refused).fx_rate("EUR", "TRY") is None
 
 
 # --- HTTP API ---------------------------------------------------------------------------------------------------------
