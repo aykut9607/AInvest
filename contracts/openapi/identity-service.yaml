@@ -12,6 +12,56 @@ servers:
 - description: Edge gateway (the only way in)
   url: http://localhost:5000
 paths:
+  /api/admin/stats:
+    get:
+      operationId: stats
+      parameters:
+      - in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminStatsResponse"
+          description: OK
+      tags:
+      - admin-controller
+  /api/admin/users:
+    get:
+      operationId: users
+      parameters:
+      - in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminUsersResponse"
+          description: OK
+      tags:
+      - admin-controller
   /auth/forgot-password:
     post:
       operationId: forgotPassword
@@ -140,6 +190,60 @@ paths:
       - auth-controller
 components:
   schemas:
+    AdminStatsResponse:
+      type: object
+      properties:
+        admins:
+          type: integer
+          format: int64
+        registeredLast7Days:
+          type: integer
+          format: int64
+        totalUsers:
+          type: integer
+          format: int64
+        verifiedUsers:
+          type: integer
+          format: int64
+    AdminUserResponse:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        emailVerified:
+          type: boolean
+        finance:
+          $ref: "#/components/schemas/FinanceSummary"
+        iq:
+          $ref: "#/components/schemas/IqSummary"
+        label:
+          type: string
+        role:
+          type: string
+        userNo:
+          type: integer
+          format: int64
+    AdminUsersResponse:
+      type: object
+      properties:
+        financeAvailable:
+          type: boolean
+        iqAvailable:
+          type: boolean
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalUsers:
+          type: integer
+          format: int64
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUserResponse"
     AuthResponse:
       type: object
       properties:
@@ -158,6 +262,50 @@ components:
           minLength: 0
       required:
       - email
+    FinanceSummary:
+      type: object
+      properties:
+        cashReserve:
+          type: number
+        investmentAmount:
+          type: number
+        monthlyDebtPayment:
+          type: number
+        monthlyExpenses:
+          type: number
+        monthlyIncome:
+          type: number
+        riskPreference:
+          type: string
+        totalDebt:
+          type: number
+    IqSummary:
+      type: object
+      properties:
+        calculatedAt:
+          type: string
+        calculations:
+          type: integer
+          format: int32
+        firstCalculatedAt:
+          type: string
+        firstScore:
+          type: integer
+          format: int32
+        firstSegment:
+          type: string
+        previousCalculatedAt:
+          type: string
+        previousScore:
+          type: integer
+          format: int32
+        previousSegment:
+          type: string
+        score:
+          type: integer
+          format: int32
+        segment:
+          type: string
     LoginRequest:
       type: object
       properties:

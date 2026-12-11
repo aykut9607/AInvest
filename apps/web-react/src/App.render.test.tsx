@@ -35,6 +35,9 @@ describe("routes", () => {
     expect(login).toContain("E-posta");
     expect(login).toContain("Kayıt ol");
 
+    expect(login).toContain("Şifremi unuttum");
+    expect(render("/sifremi-unuttum")).toContain("Kod gönder");
+
     const register = render("/kayit");
     expect(register).toContain("Hesap oluştur");
     expect(register).toContain("Şifre (tekrar)");
@@ -53,6 +56,23 @@ describe("routes", () => {
     expect(render("/asistan")).toContain("Asistan");
     expect(render("/portfoy")).toContain("Portföy");
     expect(render("/piyasa")).toContain("Piyasa (4.4)");
+  });
+
+  it("shows the admin only the user table and the 4.4 page", () => {
+    setSession({
+      accessToken: makeJwt({ sub: "a-1", email: "admin@ainvest.local", role: "ADMIN" }),
+      refreshToken: "r",
+      userId: "a-1",
+      email: "admin@ainvest.local",
+    });
+    const admin = render("/yonetim");
+    expect(admin).toContain("Yönetim paneli");
+    expect(admin).toContain("Piyasa (4.4)");
+    for (const hidden of ["Profil", "Asistan", "Portföy", "Bildirimler"]) {
+      expect(admin).not.toContain(hidden);
+    }
+    // user pages are not rendered for the admin (Layout redirects to /yonetim)
+    expect(render("/profil")).not.toContain("Profil yükleniyor");
   });
 
   it("does not render protected pages without a session", () => {

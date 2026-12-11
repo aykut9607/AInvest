@@ -175,7 +175,7 @@ public class EmailCodeService {
     }
 
     private static String body(EmailCode.Purpose purpose, String code) {
-        String what = purpose == EmailCode.Purpose.RESET_PASSWORD ? "şifreni sıfırlamak" : "e-posta adresini doğrulamak";
+        String what = purpose == EmailCode.Purpose.RESET_PASSWORD ? "Şifreni sıfırlamak" : "E-posta adresini doğrulamak";
         return "Merhaba,\n\n"
                 + what + " için kodun: " + code + "\n\n"
                 + "Kod " + CODE_LIFETIME.toMinutes() + " dakika geçerli ve bir kez kullanılabilir.\n"

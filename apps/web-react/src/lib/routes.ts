@@ -11,6 +11,9 @@ export const ROUTES = {
   portfolio: "/portfoy",
   signals: "/piyasa",
   notifications: "/bildirimler",
+  admin: "/yonetim",
+  forgotPassword: "/sifremi-unuttum",
+  verifyEmail: "/dogrula",
 } as const;
 
 export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES];
