@@ -50,6 +50,12 @@ builder.Services.AddAuthorization(options =>
             context.Resource is HttpContext http &&
             http.GetRouteValue("userId") is string userIdInUrl &&
             userIdInUrl == context.User.FindFirst("sub")?.Value));
+
+    // admin endpoints: a valid token whose role claim (set by Identity from users.role) is ADMIN.
+    // Identity checks the role again in its database, so a token issued before a demotion still fails there.
+    options.AddPolicy("admin", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireClaim("role", "ADMIN"));
 });
 
 // brute-force protection for the login endpoint (the route uses RateLimiterPolicy "login" in appsettings.json):

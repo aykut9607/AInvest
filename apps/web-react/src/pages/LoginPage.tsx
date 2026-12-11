@@ -66,6 +66,8 @@ export default function LoginPage() {
       footer={
         <>
           Hesabın yok mu? <Link to={ROUTES.register}>Kayıt ol</Link>
+          <br />
+          <Link to={ROUTES.forgotPassword}>Şifremi unuttum</Link>
         </>
       }
     >

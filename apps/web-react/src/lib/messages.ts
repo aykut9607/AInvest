@@ -4,6 +4,9 @@
 const EXACT: Record<string, string> = {
   // Identity (RegisterRequest/LoginRequest validation, GlobalExceptionHandler, AuthService)
   "Email is required": "E-posta adresi gerekli.",
+  "Code is required": "Kod gerekli.",
+  "Code must be 6 digits": "Kod 6 haneli olmalı.",
+  "The code is invalid or has expired": "Kod yanlış ya da süresi dolmuş. Yeni kod isteyebilirsin.",
   "Password is required": "Şifre gerekli.",
   "Email must be a valid email address": "Geçerli bir e-posta adresi girin.",
   "Email must be at most 255 characters": "E-posta adresi en fazla 255 karakter olabilir.",

@@ -104,6 +104,17 @@ export function decodeJwtPayload(token: string): Record<string, unknown> {
   return claims as Record<string, unknown>;
 }
 
+// true for the admin account: read from the token's role claim (Identity puts users.role in it), so the stored
+// session shape does not change. The gateway and Identity check the role again; this only picks the menu.
+export function isAdminSession(session: AuthSession | null): boolean {
+  if (!session) return false;
+  try {
+    return decodeJwtPayload(session.accessToken).role === "ADMIN";
+  } catch {
+    return false;
+  }
+}
+
 // builds the session from Identity's token pair; userId = "sub", the id every other service uses
 export function sessionFromTokens(accessToken: string, refreshToken: string, fallbackEmail = ""): AuthSession {
   const claims = decodeJwtPayload(accessToken);
