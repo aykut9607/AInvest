@@ -11,11 +11,10 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
 import java.util.Map;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// what one security event looks like: the ECS fields a SIEM reads, the masked e-mail, and nothing left behind
+// what one security event looks like: the ECS fields a SIEM reads, the user number (never an e-mail), and nothing left behind
 class SecurityEventLoggerTest {
 
     private final SecurityEventLogger securityEvents = new SecurityEventLogger();
@@ -35,8 +34,8 @@ class SecurityEventLoggerTest {
     }
 
     @Test
-    void failedLogin_IsAWarning_WithEcsFields_AndAMaskedEmail() {
-        securityEvents.loginFailed("aykut@gmail.com", "wrong-password");
+    void failedLogin_IsAWarning_WithEcsFields_AndTheUserNumber() {
+        securityEvents.loginFailed(42L, "wrong-password");
 
         ILoggingEvent event = captured.list.getFirst();
         Map<String, String> fields = event.getMDCPropertyMap();
@@ -45,22 +44,18 @@ class SecurityEventLoggerTest {
         assertEquals("user-login", fields.get("event.action"));
         assertEquals("failure", fields.get("event.outcome"));
         assertEquals("wrong-password", fields.get("event.reason"));
-        assertEquals("a***@gmail.com", fields.get("user.email"));
-        // the full address appears neither in the fields nor in the message
-        assertFalse(event.getFormattedMessage().contains("aykut@gmail.com"));
-        assertFalse(fields.containsValue("aykut@gmail.com"));
+        assertEquals("42", fields.get("user.id"));
+        assertFalse(fields.containsKey("user.email"));
     }
 
     @Test
-    void successfulLogin_IsInfo_WithTheUserId() {
-        UUID userId = UUID.randomUUID();
-
-        securityEvents.loginSucceeded(userId, "aykut@gmail.com");
+    void successfulLogin_IsInfo_WithTheUserNumber() {
+        securityEvents.loginSucceeded(7L);
 
         ILoggingEvent event = captured.list.getFirst();
         assertEquals(Level.INFO, event.getLevel());
         assertEquals("success", event.getMDCPropertyMap().get("event.outcome"));
-        assertEquals(userId.toString(), event.getMDCPropertyMap().get("user.id"));
+        assertEquals("7", event.getMDCPropertyMap().get("user.id"));
         assertFalse(event.getMDCPropertyMap().containsKey("event.reason"));
     }
 
@@ -73,10 +68,9 @@ class SecurityEventLoggerTest {
     }
 
     @Test
-    void mask_KeepsFirstLetterAndDomainOnly() {
-        assertEquals("a***@gmail.com", SecurityEventLogger.mask("aykut@gmail.com"));
-        assertEquals("***", SecurityEventLogger.mask("not-an-email"));
-        assertNull(SecurityEventLogger.mask(null));
-        assertNull(SecurityEventLogger.mask(" "));
+    void unknownEmail_HasNoUserField() {
+        securityEvents.loginFailed(null, "unknown-email");
+
+        assertFalse(captured.list.getFirst().getMDCPropertyMap().containsKey("user.id"));
     }
 }

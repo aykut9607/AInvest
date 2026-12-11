@@ -12,6 +12,24 @@ servers:
 - description: Edge gateway (the only way in)
   url: http://localhost:5000
 paths:
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: OK
+      tags:
+      - auth-controller
   /auth/login:
     post:
       operationId: login
@@ -66,6 +84,60 @@ paths:
           description: OK
       tags:
       - auth-controller
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: OK
+      tags:
+      - auth-controller
+  /auth/verify-email:
+    post:
+      operationId: verifyEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyEmailRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: OK
+      tags:
+      - auth-controller
+  /auth/verify-email/resend:
+    post:
+      operationId: resendVerification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+          description: OK
+      tags:
+      - auth-controller
 components:
   schemas:
     AuthResponse:
@@ -73,8 +145,19 @@ components:
       properties:
         accessToken:
           type: string
+        emailVerified:
+          type: boolean
         refreshToken:
           type: string
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+      - email
     LoginRequest:
       type: object
       properties:
@@ -87,6 +170,11 @@ components:
       required:
       - email
       - password
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
     RefreshRequest:
       type: object
       properties:
@@ -109,3 +197,36 @@ components:
       required:
       - email
       - password
+    ResetPasswordRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: "\\s*\\d{6}\\s*"
+        email:
+          type: string
+          maxLength: 255
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 72
+          minLength: 8
+      required:
+      - code
+      - email
+      - newPassword
+    VerifyEmailRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: "\\s*\\d{6}\\s*"
+        email:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+      - code
+      - email

@@ -83,4 +83,17 @@ class JwtServiceTest {
 
         assertFalse(jwtService.isTokenValid(token));
     }
+
+    @Test
+    void accessToken_withoutEmail_hasNoEmailClaim() {
+        // refreshed tokens: the service no longer knows the address, only its hash
+        String token = jwtService.generateAccessToken(UUID.randomUUID(), null, "USER");
+
+        Claims claims = Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        assertFalse(claims.containsKey("email"));
+    }
 }

@@ -38,8 +38,11 @@ import static org.mockito.Mockito.when;
 // plain unit tests: the repositories are mocked, so no database is needed
 class AuthServiceTest {
 
+    private static final EmailHasher HASHER = new EmailHasher("test-only-email-hash-key-that-is-at-least-32-bytes");
+
     private UserRepository userRepository;
     private SecurityEventLogger securityEvents;
+    private EmailCodeService emailCodes;
     private AuthService authService;
 
     // the single "row" the mocked user repository knows about, and the refresh_sessions "table"
@@ -56,18 +59,21 @@ class AuthServiceTest {
         ReflectionTestUtils.setField(jwtService, "accessTokenExpirationMs", 900_000L);
 
         securityEvents = mock(SecurityEventLogger.class);
-        authService = new AuthService(userRepository, sessionRepository, new BCryptPasswordEncoder(), jwtService, securityEvents);
+        emailCodes = mock(EmailCodeService.class);
+        authService = new AuthService(userRepository, sessionRepository, new BCryptPasswordEncoder(), jwtService, securityEvents,
+                HASHER, emailCodes);
         ReflectionTestUtils.setField(authService, "refreshTokenExpirationMs", 604_800_000L);
 
-        // save() plays the database: assigns an id and remembers the user
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+        // saveAndFlush() plays the database: assigns an id and a user number and remembers the user
+        when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> {
             User user = invocation.getArgument(0);
             if (user.getId() == null) user.setId(UUID.randomUUID());
+            ReflectionTestUtils.setField(user, "userNo", 1L);
             storedUser = user;
             return user;
         });
-        when(userRepository.findByEmail(anyString())).thenAnswer(invocation ->
-                storedUser != null && storedUser.getEmail().equals(invocation.getArgument(0))
+        when(userRepository.findByEmailHash(anyString())).thenAnswer(invocation ->
+                storedUser != null && storedUser.getEmailHash().equals(invocation.getArgument(0))
                         ? Optional.of(storedUser) : Optional.empty());
 
         when(sessionRepository.save(any(RefreshSession.class))).thenAnswer(invocation -> {
@@ -191,7 +197,7 @@ class AuthServiceTest {
 
         authService.login(new LoginRequest("user@ainvest.dev", "Secret123"));
 
-        verify(securityEvents).loginSucceeded(storedUser.getId(), "user@ainvest.dev");
+        verify(securityEvents).loginSucceeded(1L);
     }
 
     @Test
@@ -201,8 +207,8 @@ class AuthServiceTest {
         assertThrows(InvalidCredentialsException.class,
                 () -> authService.login(new LoginRequest("user@ainvest.dev", "Wrong-Guess-1")));
 
-        verify(securityEvents).loginFailed("user@ainvest.dev", "wrong-password");
-        verify(securityEvents, never()).loginSucceeded(any(), any());
+        verify(securityEvents).loginFailed(1L, "wrong-password");
+        verify(securityEvents, never()).loginSucceeded(any());
     }
 
     @Test
@@ -210,7 +216,7 @@ class AuthServiceTest {
         assertThrows(InvalidCredentialsException.class,
                 () -> authService.login(new LoginRequest("nobody@ainvest.dev", "Whatever1")));
 
-        verify(securityEvents).loginFailed("nobody@ainvest.dev", "unknown-email");
+        verify(securityEvents).loginFailed(null, "unknown-email");
     }
 
     @Test
@@ -221,7 +227,7 @@ class AuthServiceTest {
         assertThrows(InvalidRefreshTokenException.class,
                 () -> authService.refresh(new RefreshRequest(registered.refreshToken())));
 
-        verify(securityEvents).refreshSucceeded(storedUser.getId());
+        verify(securityEvents).refreshSucceeded(1L);
         verify(securityEvents).refreshRejected("unknown-or-already-rotated-token");
     }
 
@@ -232,7 +238,27 @@ class AuthServiceTest {
         assertThrows(EmailAlreadyExistsException.class,
                 () -> authService.register(new RegisterRequest("user@ainvest.dev", "Another123")));
 
-        verify(securityEvents).registered(storedUser.getId(), "user@ainvest.dev");
-        verify(securityEvents).registrationRejected("user@ainvest.dev", "email-already-registered");
+        verify(securityEvents).registered(1L);
+        verify(securityEvents).registrationRejected("email-already-registered");
+    }
+
+    // --- the e-mail address itself is never stored ---
+
+    @Test
+    void register_StoresOnlyTheHashOfTheAddress_AndSendsAVerificationCode() {
+        AuthResponse response = authService.register(new RegisterRequest("user@ainvest.dev", "Secret123"));
+
+        assertEquals(HASHER.hash("user@ainvest.dev"), storedUser.getEmailHash());
+        assertEquals(64, storedUser.getEmailHash().length());
+        assertFalse(storedUser.isEmailVerified());
+        assertFalse(response.emailVerified());
+        verify(emailCodes).sendVerification(storedUser, "user@ainvest.dev");
+    }
+
+    @Test
+    void login_FindsTheUser_WhateverTheCaseAndSpacesOfTheTypedAddress() {
+        authService.register(new RegisterRequest("user@ainvest.dev", "Secret123"));
+
+        assertDoesNotThrow(() -> authService.login(new LoginRequest(" User@AInvest.dev ", "Secret123")));
     }
 }
