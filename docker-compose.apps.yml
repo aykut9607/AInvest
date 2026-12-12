@@ -23,6 +23,16 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/identity_db
       DB_PASSWORD: ${DB_PASSWORD:-ainvest_dev_pw}
       JWT_SECRET: *jwt-secret
+      # e-mails are stored as HMAC(EMAIL_HASH_KEY, address): set it once per database and never change it
+      EMAIL_HASH_KEY: ${EMAIL_HASH_KEY:-dev-only-email-hash-key-for-ainvest-identity-change-on-the-server-0123456789}
+      # without IDENTITY_MAIL_HOST the code e-mails are only written to the log
+      IDENTITY_MAIL_HOST: ${IDENTITY_MAIL_HOST:-}
+      IDENTITY_MAIL_PORT: ${IDENTITY_MAIL_PORT:-587}
+      IDENTITY_MAIL_USERNAME: ${IDENTITY_MAIL_USERNAME:-}
+      IDENTITY_MAIL_PASSWORD: ${IDENTITY_MAIL_PASSWORD:-}
+      IDENTITY_MAIL_FROM: ${IDENTITY_MAIL_FROM:-}
+      IDENTITY_ADMIN_FINANCE_URL: http://finance:8080
+      IDENTITY_ADMIN_IQ_URL: http://iq:8080
     mem_limit: 512m
     depends_on:
       postgres:

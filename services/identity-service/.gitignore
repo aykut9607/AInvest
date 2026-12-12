@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# local mail settings with the Gmail app password (see mail.local.properties.example)
+mail.local.properties

@@ -42,8 +42,8 @@ export default function RegisterPage() {
     setError(null);
     try {
       await register(email.trim(), password);
-      // a new account has no financial profile yet
-      navigate(ROUTES.profile, { replace: true });
+      // Identity mailed a verification code; the page links on to the profile (a new account has none yet)
+      navigate(ROUTES.verifyEmail, { replace: true });
     } catch (err) {
       setError(err);
       setSubmitting(false);

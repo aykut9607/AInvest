@@ -17,14 +17,17 @@ public static class TestTokens
         string secret = Secret,
         string issuer = Issuer,
         string audience = Audience,
-        DateTime? expires = null)
+        DateTime? expires = null,
+        string? role = null)
     {
         var expiresAt = expires ?? DateTime.UtcNow.AddMinutes(15);
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = issuer,
             Audience = audience,
-            Claims = new Dictionary<string, object> { ["sub"] = userId },
+            Claims = role is null
+                ? new Dictionary<string, object> { ["sub"] = userId }
+                : new Dictionary<string, object> { ["sub"] = userId, ["role"] = role },
             IssuedAt = expiresAt.AddMinutes(-15),
             NotBefore = expiresAt.AddMinutes(-15),
             Expires = expiresAt,

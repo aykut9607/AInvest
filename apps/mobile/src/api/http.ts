@@ -24,7 +24,13 @@ export type ErrorCode =
   | "saveSpendingFailed"
   | "deleteSpendingFailed"
   | "loadSettingsFailed"
-  | "saveSettingsFailed";
+  | "saveSettingsFailed"
+  | "sendCodeFailed"
+  | "invalidCode"
+  | "resetPasswordFailed"
+  | "verifyEmailFailed"
+  | "loadAdminFailed"
+  | "loadIqFailed";
 
 // values some codes put into their text
 export interface ErrorDetail {

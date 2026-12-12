@@ -52,6 +52,11 @@ x-routes:
     path: /auth/{**rest}
     service: identity-service.yaml
     authorization: anonymous
+  - id: identity-admin
+    path: /api/admin/{**rest}
+    methods: [GET]
+    service: identity-service.yaml
+    authorization: admin
   - id: finance-profiles
     path: /api/Profiles/{userId}/{**rest}
     service: finance-profile-service.yaml

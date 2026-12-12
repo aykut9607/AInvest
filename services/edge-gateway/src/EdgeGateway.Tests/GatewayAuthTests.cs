@@ -107,4 +107,29 @@ public class GatewayAuthTests : IClassFixture<GatewayFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("u1", response.Headers.GetValues(GatewayFactory.SeenUserIdHeader).Single());
     }
+
+    [Fact]
+    public async Task AdminRoutes_RefuseAUserToken_With403()
+    {
+        var response = await _client.SendAsync(TestTokens.Get("/api/admin/stats", TestTokens.Create("u1", role: "USER")));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminRoutes_NeedAToken()
+    {
+        var response = await _client.SendAsync(TestTokens.Get("/api/admin/stats"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminRoutes_ForwardAnAdminToken_WithItsUserId()
+    {
+        var response = await _client.SendAsync(TestTokens.Get("/api/admin/stats", TestTokens.Create("admin-1", role: "ADMIN")));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("admin-1", response.Headers.GetValues(GatewayFactory.SeenUserIdHeader).Single());
+    }
 }

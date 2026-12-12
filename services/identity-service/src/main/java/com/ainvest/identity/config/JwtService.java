@@ -34,16 +34,19 @@ public class JwtService {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + accessTokenExpirationMs);
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .issuer(ISSUER)
                 .audience().add(AUDIENCE).and()
                 .subject(userId.toString())
-                .claim("email", email)
                 .claim("role", role)
                 .issuedAt(now)
-                .expiration(expiry)
-                .signWith(getSigningKey())
-                .compact();
+                .expiration(expiry);
+        // only in tokens from sign-in and registration (the user's own address, for display); refreshed tokens
+        // have none because the address is not stored
+        if (email != null) {
+            builder.claim("email", email);
+        }
+        return builder.signWith(getSigningKey()).compact();
     }
 
     public UUID extractUserId(String token) {

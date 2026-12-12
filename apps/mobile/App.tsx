@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import TabBar, { type Tab } from "./src/components/TabBar";
+import AdminScreen from "./src/screens/AdminScreen";
 import AssistantScreen from "./src/screens/AssistantScreen";
 import AuthScreen from "./src/screens/AuthScreen";
 import MarketScreen from "./src/screens/MarketScreen";
@@ -10,12 +11,34 @@ import NotificationsScreen from "./src/screens/NotificationsScreen";
 import PortfolioScreen from "./src/screens/PortfolioScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
 import ResultScreen from "./src/screens/ResultScreen";
+import VerifyEmailScreen from "./src/screens/VerifyEmailScreen";
+import { getLatestIq } from "./src/api/financeApi";
 import { onSessionExpired, setSession as storeSession } from "./src/api/session";
-import { LanguageProvider } from "./src/i18n";
-import { colors } from "./src/theme";
-import type { AuthSession, IqResult } from "./src/types";
+import { LanguageProvider, useLanguage } from "./src/i18n";
+import { colors, segmentColor, spacing } from "./src/theme";
+import type { AuthSession, IqResult, Segment } from "./src/types";
 
-// six screens behind a bottom tab bar; a small state machine instead of a navigation library
+type HeaderIq = { score: number; segment: Segment } | null | undefined;
+
+// advisor, 12 Dec: the latest Financial IQ stays on screen above every user screen
+function IqBar({ iq }: { iq: HeaderIq }) {
+  const { t } = useLanguage();
+  if (iq === undefined) return null;
+  return (
+    <View style={styles.iqBar}>
+      <Text style={styles.iqBarBrand}>AInvest</Text>
+      {iq ? (
+        <Text style={[styles.iqBarScore, { color: segmentColor[iq.segment] }]}>
+          IQ {iq.score} · {t.segments[iq.segment] ?? iq.segment}
+        </Text>
+      ) : (
+        <Text style={styles.iqBarEmpty}>{t.iqNotCalculated}</Text>
+      )}
+    </View>
+  );
+}
+
+// six screens behind a bottom tab bar (admin: one screen); a small state machine instead of a navigation library
 export default function App() {
   const [session, setSession] = useState<AuthSession | null>(null);
   // the result of the last "save & calculate"; the panel loads the latest score itself when there is none
@@ -25,6 +48,28 @@ export default function App() {
   const [sessionExpired, setSessionExpired] = useState(false);
   // bumped when the notifications tab is left, so the profile's unread badge is fetched again
   const [inboxVersion, setInboxVersion] = useState(0);
+  // after registration (or signing in unverified) the verification screen comes first, until the code or "Later"
+  const [verifyPending, setVerifyPending] = useState(false);
+  // latest IQ for the top bar: undefined = unknown / unreachable, null = nothing calculated yet
+  const [headerIq, setHeaderIq] = useState<HeaderIq>(undefined);
+  const isAdmin = session?.role === "ADMIN";
+
+  // re-read on sign-in and whenever the user moves between tabs (a new calculation shows up at once)
+  useEffect(() => {
+    if (!session || isAdmin) return;
+    let cancelled = false;
+    getLatestIq(session.userId).then(
+      (iq) => {
+        if (!cancelled) setHeaderIq(iq);
+      },
+      () => {
+        if (!cancelled) setHeaderIq(undefined);
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [session, isAdmin, result, tab]);
 
   const openTab = (next: Tab) => {
     if (tab === "notifications" && next !== "notifications") setInboxVersion((v) => v + 1);
@@ -34,6 +79,8 @@ export default function App() {
   const reset = () => {
     setResult(null);
     setTab("profile");
+    setVerifyPending(false);
+    setHeaderIq(undefined);
     setSession(null);
   };
 
@@ -50,20 +97,21 @@ export default function App() {
     storeSession(newSession);
     setSessionExpired(false);
     setTab("profile");
+    setVerifyPending(newSession.emailVerified === false);
     setSession(newSession);
   };
 
   // Android back button: any tab -> profile, on the profile the default behaviour (leave the app)
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (session && tab !== "profile") {
+      if (session && !isAdmin && !verifyPending && tab !== "profile") {
         openTab("profile");
         return true;
       }
       return false;
     });
     return () => subscription.remove();
-  }, [session, tab]);
+  }, [session, isAdmin, verifyPending, tab]);
 
   const logout = () => {
     storeSession(null);
@@ -82,8 +130,13 @@ export default function App() {
           <StatusBar style="dark" />
           {!session ? (
             <AuthScreen onAuthenticated={signIn} sessionExpired={sessionExpired} />
+          ) : isAdmin ? (
+            <AdminScreen onLogout={logout} />
+          ) : verifyPending ? (
+            <VerifyEmailScreen email={session.email} onDone={() => setVerifyPending(false)} />
           ) : (
             <>
+              <IqBar iq={headerIq} />
               <View style={styles.fill}>
                 {/* the profile stays mounted under the other tabs, so unsaved edits survive a visit to them */}
                 <View style={[styles.fill, tab !== "profile" && styles.hidden]}>
@@ -122,4 +175,17 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   hidden: { display: "none" },
+  iqBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.card,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  iqBarBrand: { fontWeight: "800", color: colors.primary },
+  iqBarScore: { fontWeight: "800" },
+  iqBarEmpty: { color: colors.muted },
 });

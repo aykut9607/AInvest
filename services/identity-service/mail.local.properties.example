@@ -1,0 +1,7 @@
+# Copy to mail.local.properties (same folder, git-ignored) to send real code e-mails while running locally.
+# The password is the Gmail APP password (Google account > Security > App passwords), not the Gmail password.
+identity.mail.host=smtp.gmail.com
+identity.mail.port=587
+identity.mail.username=ainvest.destek@gmail.com
+identity.mail.password=PASTE-THE-16-CHARACTER-APP-PASSWORD-HERE
+identity.mail.from=ainvest.destek@gmail.com

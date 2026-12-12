@@ -1081,3 +1081,101 @@ svg {
   border-top-color: transparent;
   opacity: 0.85;
 }
+
+/* admin panel (/yonetim) */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.admin-table th[scope="row"] {
+  white-space: nowrap;
+}
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.admin-change {
+  font-size: 0.8rem;
+}
+
+
+/* header IQ chip: the latest score stays on screen on every page (sticky header); made to stand out */
+.app-header a.iq-chip,
+.app-nav-mobile a.iq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.app-header a.iq-chip strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.app-header a.iq-chip:hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+
+/* AI answers: "Devamını oku" / "Kısalt" */
+.ai-answer-more > summary {
+  cursor: pointer;
+  color: var(--color-primary-ink, var(--color-primary));
+  font-weight: 600;
+  margin: 4px 0;
+  list-style: none;
+}
+.ai-answer-more > summary::-webkit-details-marker {
+  display: none;
+}
+.ai-answer-more > summary::before {
+  content: "▸ ";
+}
+.ai-answer-more[open] > summary::before {
+  content: "▾ ";
+}
+.ai-answer-more .ai-answer-more-close,
+.ai-answer-more[open] .ai-answer-more-open {
+  display: none;
+}
+.ai-answer-more[open] .ai-answer-more-close {
+  display: inline;
+}
+
+/* phones: brand + IQ chip + Çıkış + Menü must fit in ~360px, so tighten gaps and drop the segment badge from the chip */
+@media (max-width: 479px) {
+  .app-header-inner,
+  .app-user {
+    gap: var(--space-2);
+  }
+  .app-header a.iq-chip {
+    padding: 3px 10px;
+  }
+  .app-header a.iq-chip .badge {
+    display: none;
+  }
+}
+
+/* admin table has 12 columns: give the page more room and keep each cell on one line
+   (narrower screens scroll the table sideways inside .table-wrap) */
+.app-main:has(.admin-table) {
+  max-width: 1440px;
+}
+.admin-table th,
+.admin-table td {
+  white-space: nowrap;
+}

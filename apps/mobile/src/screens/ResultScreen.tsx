@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import Card from "../components/Card";
 import FactorBar from "../components/FactorBar";
 import PrimaryButton from "../components/PrimaryButton";
+import TextButton from "../components/TextButton";
 import DebtPayoffCard from "../components/panel/DebtPayoffCard";
 import PaymentHabitsCard from "../components/panel/PaymentHabitsCard";
 import TrendCard from "../components/panel/TrendCard";
@@ -139,17 +140,21 @@ function ScoreSection({ result }: { result: LatestIq }) {
   const [explanation, setExplanation] = useState<Explanation | null>(null);
   const [explaining, setExplaining] = useState(false);
   const [error, setError] = useState("");
+  // advisor, 12 Dec: only the first paragraph of the explanation is shown until the user opens the rest
+  const [expanded, setExpanded] = useState(false);
 
   const accent = segmentColor[result.segment];
   const breakdown = result.breakdown;
   const aiStatus = result.aiStatus ? p.aiStatus[result.aiStatus] : null;
   // the explanation the AI wrote on its own for this result (Kafka saga), until the user asks for a new one
   const coachText = explanation?.explanation ?? (result.aiStatus === "COMPLETE" ? result.aiExplanation : null);
+  const paragraphs = (coachText ?? "").split(/\n+/).map((part) => part.trim()).filter(Boolean);
 
   const handleExplain = async () => {
     setExplaining(true);
     setError("");
     try {
+      setExpanded(false);
       setExplanation(await explainScore(result.score, result.segment, result.breakdown));
     } catch (err) {
       setError(errorText(t, err));
@@ -206,7 +211,22 @@ function ScoreSection({ result }: { result: LatestIq }) {
           </View>
         ) : null}
         {coachText ? (
-          <Text style={styles.explanation}>{coachText}</Text>
+          <View>
+            <Text style={styles.explanation}>{paragraphs[0] ?? ""}</Text>
+            {expanded
+              ? paragraphs.slice(1).map((paragraph, index) => (
+                  <Text key={index} style={[styles.explanation, styles.paragraph]}>
+                    {paragraph}
+                  </Text>
+                ))
+              : null}
+            {paragraphs.length > 1 ? (
+              <TextButton
+                title={expanded ? t.showLess : t.readMore(paragraphs.length - 1)}
+                onPress={() => setExpanded(!expanded)}
+              />
+            ) : null}
+          </View>
         ) : (
           <Text style={styles.muted}>{t.coachPrompt}</Text>
         )}
@@ -249,6 +269,7 @@ const styles = StyleSheet.create({
   ruleTitle: { color: colors.text, fontWeight: "700", marginBottom: spacing.xs },
   ruleText: { color: colors.text, lineHeight: 20 },
   explanation: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  paragraph: { marginTop: spacing.sm },
   muted: { color: colors.muted },
   error: { color: colors.danger, marginTop: spacing.sm },
 });

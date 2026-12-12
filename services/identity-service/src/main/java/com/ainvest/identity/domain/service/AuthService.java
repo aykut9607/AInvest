@@ -37,52 +37,62 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final SecurityEventLogger securityEvents;
+    private final EmailHasher emailHasher;
+    private final EmailCodeService emailCodes;
 
     @Value("${jwt.refresh-token-expiration-ms}")
     private long refreshTokenExpirationMs;
 
     public AuthService(UserRepository userRepository, RefreshSessionRepository sessionRepository,
-                       PasswordEncoder passwordEncoder, JwtService jwtService, SecurityEventLogger securityEvents) {
+                       PasswordEncoder passwordEncoder, JwtService jwtService, SecurityEventLogger securityEvents,
+                       EmailHasher emailHasher, EmailCodeService emailCodes) {
         this.userRepository = userRepository;
         this.sessionRepository = sessionRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.securityEvents = securityEvents;
+        this.emailHasher = emailHasher;
+        this.emailCodes = emailCodes;
     }
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.findByEmail(request.email()).isPresent()) {
-            securityEvents.registrationRejected(request.email(), "email-already-registered");
+        String emailHash = emailHasher.hash(request.email());
+        if (userRepository.findByEmailHash(emailHash).isPresent()) {
+            securityEvents.registrationRejected("email-already-registered");
             throw new EmailAlreadyExistsException(request.email());
         }
 
         User user = new User();
-        user.setEmail(request.email());
+        user.setEmailHash(emailHash);
+        user.setEmailVerified(false);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setCreatedAt(Instant.now());
-        user = userRepository.save(user);
-        securityEvents.registered(user.getId(), user.getEmail());
+        // saveAndFlush: the INSERT runs now, so the user number Postgres gives is read back
+        user = userRepository.saveAndFlush(user);
+        securityEvents.registered(user.getUserNo());
+        // the account works at once; the code mail asks the user to confirm the address
+        emailCodes.sendVerification(user, request.email());
 
-        return tokensFor(user);
+        return tokensFor(user, request.email());
     }
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.email()).orElse(null);
+        User user = userRepository.findByEmailHash(emailHasher.hash(request.email())).orElse(null);
         if (user == null) {
-            securityEvents.loginFailed(request.email(), "unknown-email");
+            securityEvents.loginFailed(null, "unknown-email");
             throw new InvalidCredentialsException();
         }
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            securityEvents.loginFailed(request.email(), "wrong-password");
+            securityEvents.loginFailed(user.getUserNo(), "wrong-password");
             throw new InvalidCredentialsException();
         }
 
         // a new session next to the user's other devices; it does not end them
-        securityEvents.loginSucceeded(user.getId(), user.getEmail());
-        return tokensFor(user);
+        securityEvents.loginSucceeded(user.getUserNo());
+        return tokensFor(user, request.email());
     }
 
     @Transactional
@@ -103,14 +113,16 @@ public class AuthService {
         }
 
         User user = session.getUser();
-        securityEvents.refreshSucceeded(user.getId());
-        return tokensFor(user);
+        securityEvents.refreshSucceeded(user.getUserNo());
+        // the address is not stored, so a refreshed token has no email claim (clients keep the one they have)
+        return tokensFor(user, null);
     }
 
-    private AuthResponse tokensFor(User user) {
+    // email: what the user typed at sign-in, given back in their own token for display; null leaves the claim out
+    private AuthResponse tokensFor(User user, String email) {
         String rawRefreshToken = openSession(user);
-        String accessToken = jwtService.generateAccessToken(user.getId(), user.getEmail(), user.getRole());
-        return new AuthResponse(accessToken, rawRefreshToken);
+        String accessToken = jwtService.generateAccessToken(user.getId(), email == null ? null : EmailHasher.normalize(email), user.getRole());
+        return new AuthResponse(accessToken, rawRefreshToken, user.isEmailVerified());
     }
 
     // returns the raw token instead of keeping it in a field: this service is a singleton shared by all

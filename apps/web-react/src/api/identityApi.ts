@@ -19,6 +19,31 @@ export function register(email: string, password: string): Promise<AuthSession> 
   return authenticate("/auth/register", { email, password }, "Kayıt oluşturulamadı.", email);
 }
 
+// --- şifremi unuttum and e-mail verification (6-digit codes Identity mails; nothing here needs a token) ---
+
+// 202 for every address, so the page cannot tell whether an account exists
+export async function forgotPassword(email: string): Promise<void> {
+  await postCode("/auth/forgot-password", { email }, "Kod gönderilemedi.");
+}
+
+export async function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+  await postCode("/auth/reset-password", { email, code, newPassword }, "Şifre değiştirilemedi.");
+}
+
+export async function verifyEmail(email: string, code: string): Promise<void> {
+  await postCode("/auth/verify-email", { email, code }, "E-posta doğrulanamadı.");
+}
+
+export async function resendVerification(email: string): Promise<void> {
+  await postCode("/auth/verify-email/resend", { email }, "Kod gönderilemedi.");
+}
+
+async function postCode(path: string, payload: object, fallback: string): Promise<void> {
+  const response = await request<{ message: string }>(`${GATEWAY_URL}${path}`, { method: "POST", body: payload });
+  throwIfRateLimited(response, (seconds) => `Çok fazla deneme. ${seconds} saniye sonra tekrar deneyin.`);
+  if (response.status !== 200 && response.status !== 202) throw errorFrom(response, fallback);
+}
+
 // trades the refresh token for a new pair; Identity rotates it, so the old refresh token stops working
 export async function refresh(refreshToken: string, email = ""): Promise<AuthSession> {
   try {

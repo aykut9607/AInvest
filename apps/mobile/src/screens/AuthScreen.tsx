@@ -3,6 +3,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import Field from "../components/Field";
 import LanguageToggle from "../components/LanguageToggle";
 import PrimaryButton from "../components/PrimaryButton";
+import TextButton from "../components/TextButton";
+import ForgotPasswordScreen from "./ForgotPasswordScreen";
 import { login, register } from "../api/identityApi";
 import { errorText, useLanguage } from "../i18n";
 import { colors, spacing } from "../theme";
@@ -16,7 +18,7 @@ interface Props {
 
 export default function AuthScreen({ onAuthenticated, sessionExpired = false }: Props) {
   const { t } = useLanguage();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -52,6 +54,10 @@ export default function AuthScreen({ onAuthenticated, sessionExpired = false }: 
     }
   };
 
+  if (mode === "forgot") {
+    return <ForgotPasswordScreen onBack={() => setMode("login")} />;
+  }
+
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -77,6 +83,16 @@ export default function AuthScreen({ onAuthenticated, sessionExpired = false }: 
         {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
 
         <PrimaryButton title={isLogin ? t.signIn : t.register} onPress={handleSubmit} loading={loading} />
+        {isLogin ? (
+          <TextButton
+            title={t.forgotPassword}
+            onPress={() => {
+              setMode("forgot");
+              setError("");
+              setShowExpired(false);
+            }}
+          />
+        ) : null}
         <PrimaryButton
           title={isLogin ? t.switchToRegister : t.switchToSignIn}
           variant="outline"

@@ -8,6 +8,12 @@ import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-    Optional<User> findByEmail(String email);
+    Optional<User> findByEmailHash(String emailHash);
+
+    long countByEmailVerifiedTrue();
+
+    long countByCreatedAtAfter(java.time.Instant after);
+
+    long countByRole(String role);
 
 }

@@ -5,6 +5,7 @@ import { ApiError, errorFrom, request, type ErrorCode } from "./http";
 interface AuthResponse {
   accessToken: string;
   refreshToken: string;
+  emailVerified?: boolean;
 }
 
 export function login(email: string, password: string): Promise<AuthSession> {
@@ -45,8 +46,48 @@ async function authenticate(path: string, payload: object, fallback: ErrorCode):
     accessToken: body.accessToken,
     refreshToken: body.refreshToken,
     userId: String(claims.sub),
-    email: String(claims.email ?? ""),
+    // refreshed tokens carry no e-mail (Identity stores only its hash); authorizedRequest keeps the old one
+    // on sign-in the typed address is the fallback, so the verification screen always knows where the code went
+    email: String(claims.email ?? (payload as { email?: string }).email ?? ""),
+    role: typeof claims.role === "string" ? claims.role : undefined,
+    emailVerified: body.emailVerified,
   };
+}
+
+// --- forgot password and e-mail verification: 6-digit codes Identity mails (no token needed) ---
+
+// 202 for every address, so the app cannot tell whether an account exists
+export function forgotPassword(email: string): Promise<void> {
+  return postCode("/auth/forgot-password", { email }, "sendCodeFailed");
+}
+
+export function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+  return postCode("/auth/reset-password", { email, code, newPassword }, "resetPasswordFailed");
+}
+
+export function verifyEmail(email: string, code: string): Promise<void> {
+  return postCode("/auth/verify-email", { email, code }, "verifyEmailFailed");
+}
+
+export function resendVerification(email: string): Promise<void> {
+  return postCode("/auth/verify-email/resend", { email }, "sendCodeFailed");
+}
+
+async function postCode(path: string, payload: object, fallback: ErrorCode): Promise<void> {
+  const { status, body, retryAfterSeconds } = await request<{ message: string }>(`${GATEWAY_URL}${path}`, {
+    method: "POST",
+    body: payload,
+  });
+  if (status === 429) {
+    throw new ApiError("tooManyAttempts", status, null, { retryAfterSeconds });
+  }
+  // Identity's code errors are English; the expired / wrong code case gets a code so it is shown in the user's language
+  if (status === 400 && body?.message === "The code is invalid or has expired") {
+    throw new ApiError("invalidCode", status);
+  }
+  if (status !== 200 && status !== 202) {
+    throw errorFrom(body, fallback, status);
+  }
 }
 
 // reads the claims without verifying the signature - the gateway verifies it on every call

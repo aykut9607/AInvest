@@ -25,4 +25,9 @@ public interface RefreshSessionRepository extends JpaRepository<RefreshSession, 
     int deleteExpired(@Param("userId") UUID userId, @Param("now") Instant now);
 
     List<RefreshSession> findByUserIdOrderByCreatedAtDesc(UUID userId);
+
+    // after a password reset every device has to sign in again with the new password
+    @Modifying
+    @Query("delete from RefreshSession s where s.user.id = :userId")
+    int deleteAllForUser(@Param("userId") UUID userId);
 }
