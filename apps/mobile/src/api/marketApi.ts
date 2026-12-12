@@ -282,7 +282,7 @@ export interface NewsResearch {
 }
 
 // which load failed; the screen turns it into text (src/i18n/market.ts)
-export type MarketErrorKey = "overview" | "trade" | "backtest" | "plan" | "research";
+export type MarketErrorKey = "overview" | "trade" | "backtest" | "plan" | "research" | "trAssets";
 
 // a failed market call without the service's own message (ErrorCode has no market codes)
 export class MarketError extends Error {
@@ -357,4 +357,37 @@ export async function getNewsResearch(): Promise<NewsResearch | null> {
   return data
     ? { ...data, method: data.method ?? [], assets: data.assets ?? [], limits: data.limits ?? [], longTerm: data.longTerm ?? null }
     : null;
+}
+
+// ---- informational: returns of the assets in Turkey, before and after inflation (Portfolio screen) ----
+
+export interface TrAssetRow {
+  key: string;
+  name: string;
+  note: string;
+  // multiples: 2 = the money doubled
+  nominal: number;
+  real: number;
+  // lump sum only: the real result per year (0.05 = +5 % a year above inflation)
+  realYearly?: number;
+}
+
+export interface TrAssetReturns {
+  // "2026-11": the last month with both prices and TÜİK CPI
+  asOf: string;
+  years: number;
+  periods: number[];
+  inflation: number;
+  // ranked by the real result, best first
+  lumpSum: TrAssetRow[];
+  monthly: TrAssetRow[];
+  missing: { key: string; name: string; since: string }[];
+  sources: { name: string; url?: string; items?: string[] }[];
+  basket: { assets: string[]; lumpSum: { nominal: number; real: number }; monthly: { nominal: number; real: number } } | null;
+}
+
+// what 1 TL became in each asset over the last `years`; with `assets` the service adds their equal-weight basket
+export async function getTrAssetReturns(years: number, assets: string[]): Promise<TrAssetReturns | null> {
+  const query = `years=${years}${assets.length ? `&assets=${encodeURIComponent(assets.join(","))}` : ""}`;
+  return getData<TrAssetReturns>(`${MARKET}/tr-assets?${query}`, "trAssets");
 }

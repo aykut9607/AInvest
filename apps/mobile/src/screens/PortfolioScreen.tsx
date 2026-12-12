@@ -18,6 +18,7 @@ import InvestableSteps from "../components/portfolio/InvestableSteps";
 import OptionPicker from "../components/portfolio/OptionPicker";
 import ProposalView from "../components/portfolio/ProposalView";
 import RiskPicker from "../components/portfolio/RiskPicker";
+import TrAssetReturns from "../components/portfolio/TrAssetReturns";
 import {
   EMPTY_PREFERENCES,
   clampRisk,
@@ -128,6 +129,8 @@ export default function PortfolioScreen({ session }: Props) {
           </Text>
           <PrimaryButton title={p.retry} variant="outline" onPress={onRefresh} loading={refreshing} />
         </Card>
+        {/* informational, the same for everyone: shown with or without a score */}
+        <TrAssetReturns />
       </ScrollView>
     );
   }
@@ -262,6 +265,7 @@ export default function PortfolioScreen({ session }: Props) {
           </View>
         )}
       </Card>
+      <TrAssetReturns />
     </ScrollView>
   );
 }

@@ -19,6 +19,7 @@ const tr = {
     backtest: "Geçmiş test yüklenemedi.",
     plan: "Kişisel plan yüklenemedi.",
     research: "Çalışma yüklenemedi.",
+    trAssets: "Varlık getirileri yüklenemedi.",
   } satisfies Record<MarketErrorKey, string>,
   tabs: {
     overview: "Genel bakış",
@@ -257,6 +258,7 @@ const en: MarketStrings = {
     backtest: "Could not load the backtest.",
     plan: "Could not load your plan.",
     research: "Could not load the study.",
+    trAssets: "Could not load the asset returns.",
   },
   tabs: {
     overview: "Overview",

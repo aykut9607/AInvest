@@ -15,6 +15,7 @@ import InvestableSteps from "../components/portfolio/InvestableSteps";
 import OptionPicker from "../components/portfolio/OptionPicker";
 import ProposalView from "../components/portfolio/ProposalView";
 import RiskPicker from "../components/portfolio/RiskPicker";
+import TrAssetReturns from "../components/portfolio/TrAssetReturns";
 import { missingChoices, parsePreferences, type PortfolioPreferences } from "../components/portfolio/preferences";
 import { clampRisk, maxRiskForSegment, riskRank } from "../components/portfolio/risk";
 import { ceilingReasons, riskCeiling, serviceCeilingNote } from "../components/portfolio/serviceText";
@@ -196,6 +197,8 @@ export default function PortfolioPage() {
       ) : (
         <PortfolioContent latestIq={latest.data} userId={session?.userId} />
       )}
+      {/* informational, the same for everyone: shown with or without a score */}
+      <TrAssetReturns />
     </div>
   );
 }
