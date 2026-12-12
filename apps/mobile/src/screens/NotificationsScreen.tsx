@@ -340,7 +340,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
               {inbox.items.map((item) => {
                 const isUnread = item.readAt === null;
                 return (
-                  <View key={item.id} style={[styles.item, isUnread && styles.unreadItem, severityItemStyle(item.severity)]}>
+                  <View key={item.id} style={[styles.item, isUnread && styles.unreadItem, severityItemStyle(item.severity), !isUnread && styles.readItem]}>
                     <View style={styles.itemHeader}>
                       {isUnread ? <View style={styles.unreadDot} /> : null}
                       <SeverityBadge severity={item.severity} />
@@ -435,6 +435,8 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, marginTop: spacing.sm },
   success: { color: colors.success, marginTop: spacing.sm },
   item: { borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: spacing.md },
+  // the severity colour replaces the unread background, so read items are dimmed instead
+  readItem: { opacity: 0.7 },
   unreadItem: { backgroundColor: colors.background, marginHorizontal: -spacing.sm, paddingHorizontal: spacing.sm, borderRadius: 8 },
   itemHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xs },
   itemTitle: { color: colors.text, fontWeight: "600", marginBottom: 2 },

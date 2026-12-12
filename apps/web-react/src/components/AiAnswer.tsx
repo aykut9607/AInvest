@@ -9,6 +9,9 @@ export interface AiAnswerProps {
   meta: AiTextMeta;
   // optional heading above the text (h3)
   title?: string;
+  // Coach explanations (advisor, 12 Dec): only the first paragraph is shown, the rest opens with "Devamını oku".
+  // Off for chat answers, where hiding half an answer would get in the way.
+  collapsible?: boolean;
 }
 
 // a template answer for these reasons is the intended behaviour, not a failure
@@ -17,7 +20,7 @@ const EXPECTED_FALLBACKS: FallbackReason[] = ["NO_BREAKDOWN", "NO_DATA", "BLOCKE
 // Renders an AI text with its provenance: which model wrote it, whether the numbers were verified against the data,
 // and a "Şablon cevap" badge when the deterministic template was shown instead of the model's text. The response's
 // disclaimer is not shown (product decision, 25 Nov: no disclaimer lines in the web UI).
-export default function AiAnswer({ text, meta, title }: AiAnswerProps) {
+export default function AiAnswer({ text, meta, title, collapsible = false }: AiAnswerProps) {
   const paragraphs = text
     .split(/\n{2,}|\n/)
     .map((part) => part.trim())
@@ -42,9 +45,11 @@ export default function AiAnswer({ text, meta, title }: AiAnswerProps) {
         ) : null}
       </div>
       <div className="ai-answer-text">
-        {paragraphs.length > 0 ? <p>{paragraphs[0]}</p> : null}
+        {(collapsible ? paragraphs.slice(0, 1) : paragraphs).map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
         {/* advisor, 12 Dec: the text after the first paragraph opens and closes (<details>: no state, keyboard ready) */}
-        {paragraphs.length > 1 ? (
+        {collapsible && paragraphs.length > 1 ? (
           <details className="ai-answer-more">
             <summary>
               <span className="ai-answer-more-open">Devamını oku ({paragraphs.length - 1} paragraf)</span>

@@ -30,7 +30,7 @@ function IqBar({ iq }: { iq: { score: number; segment: Segment } | null | undefi
   );
 }
 
-// four screens only, so a small state machine replaces a navigation library
+// a handful of screens, so a small state machine replaces a navigation library
 export default function App() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [result, setResult] = useState<IqResult | null>(null);
@@ -66,6 +66,8 @@ export default function App() {
     onSessionExpired(() => {
       setResult(null);
       setShowNotifications(false);
+      setVerifyPending(false);
+      setHeaderIq(undefined);
       setSession(null);
       setNotice("Your session has expired. Please sign in again.");
     });

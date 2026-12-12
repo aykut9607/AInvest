@@ -60,7 +60,11 @@ function UserCard({ user }: { user: AdminUser }) {
       {iq && iq.firstScore != null ? (
         <Text style={styles.muted}>
           Since first: {iq.score - iq.firstScore > 0 ? "+" : ""}
-          {iq.score - iq.firstScore} · {iq.calculations} calculations
+          {iq.score - iq.firstScore}
+          {iq.calculations > 2 && iq.previousScore != null
+            ? ` · since previous: ${iq.score - iq.previousScore > 0 ? "+" : ""}${iq.score - iq.previousScore}`
+            : ""}
+          {` · ${iq.calculations} calculations`}
         </Text>
       ) : null}
     </View>

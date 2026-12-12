@@ -1155,3 +1155,27 @@ svg {
 .ai-answer-more[open] .ai-answer-more-close {
   display: inline;
 }
+
+/* phones: brand + IQ chip + Çıkış + Menü must fit in ~360px, so tighten gaps and drop the segment badge from the chip */
+@media (max-width: 479px) {
+  .app-header-inner,
+  .app-user {
+    gap: var(--space-2);
+  }
+  .app-header a.iq-chip {
+    padding: 3px 10px;
+  }
+  .app-header a.iq-chip .badge {
+    display: none;
+  }
+}
+
+/* admin table has 12 columns: give the page more room and keep each cell on one line
+   (narrower screens scroll the table sideways inside .table-wrap) */
+.app-main:has(.admin-table) {
+  max-width: 1440px;
+}
+.admin-table th,
+.admin-table td {
+  white-space: nowrap;
+}
