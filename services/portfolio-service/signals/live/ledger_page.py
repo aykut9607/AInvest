@@ -27,10 +27,9 @@ from signals.live import plan as planning
 OUT = Path(__file__).resolve().parents[1] / "reports" / "canli-defter.html"
 ASSET = "BTCUSDT"
 STOPS = ("STOP", "ENTRY_STOP", "PROFIT_STOP")
-ENDS = {"TIME_LIMIT": "süre sınırı (300 mum)", "LIFE_END": "kurulumun ömrü bitti", "WEEK_END": "hafta bitti", "FILL_CANDLE_STOP": "dolum mumunda stop"}
+ENDS = {"TIME_LIMIT": "süre sınırı (300 mum)", "LIFE_END": "işlemin ömrü bitti", "WEEK_END": "hafta bitti", "FILL_CANDLE_STOP": "dolum mumunda stop"}
 EXIT = {"STOP": "STOP oldu", "ENTRY_STOP": "girişte stop (başabaş)", "PROFIT_STOP": "kârda stop", "TIME_LIMIT": "süre doldu, kapandı",
         "LIFE_END": "ömrü bitti, kapandı", "WEEK_END": "hafta bitti, kapandı"}
-SETUP_TEXT = {"v1": "v1 (15m short)", "H": "H (1h short)", "HL": "HL (1h long)", "M1 Pazartesi": "M1 Pazartesi", "M2 golden": "M2 golden"}
 
 
 def esc(v) -> str:
@@ -55,14 +54,14 @@ def tone(v: float | None) -> str:
     return "" if v is None or abs(v) < 0.005 else ("pos" if v > 0 else "neg")
 
 
-def setup_name(plan: dict) -> str:
-    rule = (plan.get("evidence") or {}).get("rule", "?")
-    return SETUP_TEXT.get(rule, rule)
-
-
-def risk_rows(iq: int, balance: float) -> list[tuple[str, float, float]]:
-    """Per setup: (name, normal risk %, the most it can be % with the doublings), at this IQ (services.market.setups_out)."""
-    return [(SETUP_TEXT.get(r["setup"], r["setup"]), r["riskPercent"], r["mostRiskPercent"]) for r in market.setups_out(iq, balance)]
+def risk_range(iq: int, balance: float) -> tuple[float, float, float]:
+    """(lowest normal risk %, highest normal risk %, the most any trade can risk %) at this IQ, over all setups (services.market.setups_out).
+    The page never names the setups (v1, H, M2 ...): they are internal names of the research (Aykut, 12 Dec 2026); the database keeps them."""
+    rows = market.setups_out(iq, balance)
+    if not rows:
+        return 0.0, 0.0, 0.0
+    normal = [r["riskPercent"] for r in rows]
+    return min(normal), max(normal), max(r["mostRiskPercent"] for r in rows)
 
 
 def steps_cell(t: dict, taken: set[str]) -> str:
@@ -89,7 +88,7 @@ def trade_rows(db: Session, trades: list[VirtualTrade], open_: bool) -> str:
             status = "AÇIK" + (" (kısmen kâr alındı)" if r["status"] == "PARTIAL" else "")
             now = realised + r["openPnlUsd"]
             rows.append(
-                f"<tr><td>{esc(setup_name(t.plan))}</td><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{price(t.entry)}</td>"
+                f"<tr><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{price(t.entry)}</td>"
                 f"<td>{price(t.stop)}</td><td><b>{price(t.stop_now)}</b>{' (girişte)' if r['stopAtEntry'] else ''}</td><td class='steps'>{steps_cell(r, taken)}</td>"
                 f"<td>{usd(r['marginUsd'])}</td><td>{usd(r['notionalUsd'])}</td><td>{t.leverage}x</td><td>{usd(one_r)}</td>"
                 f"<td>{price(t.last_price)}</td><td class='{tone(now)}'>{usd(now, True)}</td><td>{esc(status)} · kalan %{num(t.units_left, 0)}</td></tr>")
@@ -97,7 +96,7 @@ def trade_rows(db: Session, trades: list[VirtualTrade], open_: bool) -> str:
             reason = EXIT.get(t.exit_reason, "son hedef: " + zone(t.exit_reason or "?"))
             r_val = realised / one_r if one_r else t.result_r
             rows.append(
-                f"<tr><td>{esc(setup_name(t.plan))}</td><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{r['closedAtTsi']}</td>"
+                f"<tr><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{r['closedAtTsi']}</td>"
                 f"<td>{price(t.entry)}</td><td>{price(t.stop)}</td><td class='steps'>{steps_cell(r, taken)}</td>"
                 f"<td>{usd(r['marginUsd'])}</td><td>{usd(r['notionalUsd'])}</td><td>{t.leverage}x</td><td>{usd(one_r)}</td>"
                 f"<td>{esc(reason)}</td><td class='{tone(realised)}'>{usd(realised, True)}</td><td class='{tone(r_val)}'>{'—' if r_val is None else signed(r_val) + 'R'}</td>"
@@ -111,7 +110,7 @@ def missed_rows(missed: list[VirtualMissedTrade]) -> str:
         o = market.missed_out(m)
         w = o["wouldBe"]
         state = ("kapandı: " + EXIT.get(w["exitReason"], zone(w["exitReason"] or "?"))) if w["status"] == "CLOSED" else "hâlâ açık olurdu"
-        rows.append(f"<tr><td>{esc(setup_name(m.plan))}</td><td>{esc(m.direction)}</td><td>{o['atTsi']}</td><td>{price(m.entry)}</td><td>{price(m.stop)}</td>"
+        rows.append(f"<tr><td>{esc(m.direction)}</td><td>{o['atTsi']}</td><td>{price(m.entry)}</td><td>{price(m.stop)}</td>"
                     f"<td>{esc(state)}</td><td class='{tone(w['resultR'])}'>{'—' if w['resultR'] is None else signed(w['resultR']) + 'R'}</td></tr>")
     return "".join(rows)
 
@@ -130,7 +129,9 @@ def build(db: Session) -> str:
     won = sum(t.pnl_usd > 0 for t in decisive)
     win = f"%{num(100 * won / len(decisive), 1)} ({won}/{len(decisive)})" if decisive else "—"
     cap, cap_usd = planning.iq_risk_cap(iq), equity * planning.iq_risk_cap(iq) / 100
-    risk = "".join(f"<tr><td>{esc(n)}</td><td>%{num(x, 2)} = {usd(equity * x / 100)}</td><td>%{num(y, 2)} = {usd(equity * y / 100)}</td></tr>" for n, x, y in risk_rows(iq, equity))
+    low, high, most = risk_range(iq, equity)
+    risk = (f"Normal risk (1R): %{num(low, 2)}–%{num(high, 2)} = {usd(equity * low / 100)}–{usd(equity * high / 100)}; "
+            f"sinyal güçlüyse en çok %{num(most, 2)} = {usd(equity * most / 100)}.")
     scan_line = (f"Son tarama: {market.tsi(scan.scanned_at)} (TSİ) · BTC {price((p.get('last') or {}).get('close'))} · RSI {num((p.get('last') or {}).get('rsi', 0), 1)}"
                  + (f" · <b>sorun: {esc(p['problem'])}</b>" if p.get("problem") else "")) if scan else "Henüz tarama yok."
     return f"""<!DOCTYPE html>
@@ -157,17 +158,17 @@ th{{background:#f2f2f7;font-weight:600;font-size:12px}} td.steps{{white-space:no
 </div>
 <div class="box"><b>Finansal IQ: {iq}</b> → bu IQ ile tek işlemde en fazla <b>kasanın %{num(cap, 2)}'si = {usd(cap_usd)}</b> riske edilir (1R tavanı; IQ 0 → %1, IQ 100 → %3).
 Her işlemin kendi 1R'si (stopta kaybedilecek para) tabloda "1R" sütununda.
-<table style="margin-top:8px;width:auto"><tr><th>Kurulum</th><th>Normal risk (1R)</th><th>En çok (uyumsuzluk ×2 / küçük gövde ×1,5)</th></tr>{risk}</table></div>
+<div style="margin-top:8px">{risk}</div></div>
 <h2>Açık işlemler ({len(opened)})</h2>
-<table><tr><th>Kurulum</th><th>Yön</th><th>Giriş (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Stop şimdi</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Son fiyat</th><th>K/Z (anlık + alınan)</th><th>Durum</th></tr>
-{trade_rows(db, opened, True) or '<tr><td colspan="14" class="muted">Açık işlem yok.</td></tr>'}</table>
+<table><tr><th>Yön</th><th>Giriş (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Stop şimdi</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Son fiyat</th><th>K/Z (anlık + alınan)</th><th>Durum</th></tr>
+{trade_rows(db, opened, True) or '<tr><td colspan="13" class="muted">Açık işlem yok.</td></tr>'}</table>
 <h2>Kapanan işlemler ({len(closed)})</h2>
-<table><tr><th>Kurulum</th><th>Yön</th><th>Giriş (TSİ)</th><th>Çıkış (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Nasıl kapandı</th><th>K/Z</th><th>R</th><th>Kasa sonrası</th></tr>
-{trade_rows(db, closed, False) or '<tr><td colspan="15" class="muted">Henüz kapanan işlem yok.</td></tr>'}</table>
+<table><tr><th>Yön</th><th>Giriş (TSİ)</th><th>Çıkış (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Nasıl kapandı</th><th>K/Z</th><th>R</th><th>Kasa sonrası</th></tr>
+{trade_rows(db, closed, False) or '<tr><td colspan="14" class="muted">Henüz kapanan işlem yok.</td></tr>'}</table>
 <h2>Kaçırılan işlemler ({len(missed)})</h2>
 <div class="muted">Motor kapalıyken ya da geç kalınca oluşan sinyaller: kasaya yansımaz, yalnız "açılsaydı ne olurdu" izlenir.</div>
-<table><tr><th>Kurulum</th><th>Yön</th><th>Zaman (TSİ)</th><th>Giriş</th><th>Stop</th><th>Durum</th><th>Sonuç</th></tr>
-{missed_rows(missed) or '<tr><td colspan="7" class="muted">Yok.</td></tr>'}</table>
+<table><tr><th>Yön</th><th>Zaman (TSİ)</th><th>Giriş</th><th>Stop</th><th>Durum</th><th>Sonuç</th></tr>
+{missed_rows(missed) or '<tr><td colspan="6" class="muted">Yok.</td></tr>'}</table>
 </body></html>"""
 
 

@@ -418,3 +418,6 @@ def test_ledger_page_shows_the_account_and_each_trade(db):
     page = ledger_page.build(db)
     for text in ("Kasa şu an", "Toplam kâr / zarar", "Finansal IQ: 50", "%2,00", "STOP oldu", "AÇIK", market.tsi(T0)):
         assert text in page, text
+    # the setups' internal names never reach the page, only the direction (the database keeps them)
+    for name in ("Kurulum", "v1 (", "H (1h", "HL (", "M2 golden", "M1 Pazartesi"):
+        assert name not in page, name
