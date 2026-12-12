@@ -27,11 +27,10 @@ from signals.live import plan as planning
 OUT = Path(__file__).resolve().parents[1] / "reports" / "canli-defter.html"
 ASSET = "BTCUSDT"
 STOPS = ("STOP", "ENTRY_STOP", "PROFIT_STOP")
-ENDS = {"TIME_LIMIT": "süre sınırı (300 mum)", "LIFE_END": "kurulumun ömrü bitti", "WEEK_END": "hafta bitti", "FILL_CANDLE_STOP": "dolum mumunda stop"}
+ENDS = {"TIME_LIMIT": "süre sınırı (300 mum)", "LIFE_END": "işlemin ömrü bitti", "WEEK_END": "hafta bitti", "FILL_CANDLE_STOP": "dolum mumunda stop"}
 EXIT = {"STOP": "STOP oldu", "ENTRY_STOP": "girişte stop (başabaş)", "PROFIT_STOP": "kârda stop", "TIME_LIMIT": "süre doldu, kapandı",
         "LIFE_END": "ömrü bitti, kapandı", "WEEK_END": "hafta bitti, kapandı"}
-# the setups' internal names (v1, H, HL, M1, M2) stay in the code; the page shows only the signal candle's timeframe
-FRAME_TEXT = {"15m": "15 dk", "30m": "30 dk", "1h": "1 saat", "4h": "4 saat", "1d": "1 gün"}
+# the setups' internal names (v1, H, HL, M1, M2) and their timeframes stay in the database; the page shows only the direction (Aykut, 12 Dec 2026)
 
 
 def esc(v) -> str:
@@ -54,12 +53,6 @@ def price(v: float | None) -> str:
 
 def tone(v: float | None) -> str:
     return "" if v is None or abs(v) < 0.005 else ("pos" if v > 0 else "neg")
-
-
-def frame_name(plan: dict) -> str:
-    """The signal candle's timeframe instead of the setup's internal name."""
-    frame = plan.get("trigger_frame") or "?"
-    return FRAME_TEXT.get(frame, frame)
 
 
 def risk_range(iq: int, balance: float) -> tuple[float, float, float]:
@@ -96,7 +89,7 @@ def trade_rows(db: Session, trades: list[VirtualTrade], open_: bool) -> str:
             status = "AÇIK" + (" (kısmen kâr alındı)" if r["status"] == "PARTIAL" else "")
             now = realised + r["openPnlUsd"]
             rows.append(
-                f"<tr><td>{esc(frame_name(t.plan))}</td><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{price(t.entry)}</td>"
+                f"<tr><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{price(t.entry)}</td>"
                 f"<td>{price(t.stop)}</td><td><b>{price(t.stop_now)}</b>{' (girişte)' if r['stopAtEntry'] else ''}</td><td class='steps'>{steps_cell(r, taken)}</td>"
                 f"<td>{usd(r['marginUsd'])}</td><td>{usd(r['notionalUsd'])}</td><td>{t.leverage}x</td><td>{usd(one_r)}</td>"
                 f"<td>{price(t.last_price)}</td><td class='{tone(now)}'>{usd(now, True)}</td><td>{esc(status)} · kalan %{num(t.units_left, 0)}</td></tr>")
@@ -104,7 +97,7 @@ def trade_rows(db: Session, trades: list[VirtualTrade], open_: bool) -> str:
             reason = EXIT.get(t.exit_reason, "son hedef: " + zone(t.exit_reason or "?"))
             r_val = realised / one_r if one_r else t.result_r
             rows.append(
-                f"<tr><td>{esc(frame_name(t.plan))}</td><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{r['closedAtTsi']}</td>"
+                f"<tr><td>{esc(t.direction)}</td><td>{r['openedAtTsi']}</td><td>{r['closedAtTsi']}</td>"
                 f"<td>{price(t.entry)}</td><td>{price(t.stop)}</td><td class='steps'>{steps_cell(r, taken)}</td>"
                 f"<td>{usd(r['marginUsd'])}</td><td>{usd(r['notionalUsd'])}</td><td>{t.leverage}x</td><td>{usd(one_r)}</td>"
                 f"<td>{esc(reason)}</td><td class='{tone(realised)}'>{usd(realised, True)}</td><td class='{tone(r_val)}'>{'—' if r_val is None else signed(r_val) + 'R'}</td>"
@@ -118,7 +111,7 @@ def missed_rows(missed: list[VirtualMissedTrade]) -> str:
         o = market.missed_out(m)
         w = o["wouldBe"]
         state = ("kapandı: " + EXIT.get(w["exitReason"], zone(w["exitReason"] or "?"))) if w["status"] == "CLOSED" else "hâlâ açık olurdu"
-        rows.append(f"<tr><td>{esc(frame_name(m.plan))}</td><td>{esc(m.direction)}</td><td>{o['atTsi']}</td><td>{price(m.entry)}</td><td>{price(m.stop)}</td>"
+        rows.append(f"<tr><td>{esc(m.direction)}</td><td>{o['atTsi']}</td><td>{price(m.entry)}</td><td>{price(m.stop)}</td>"
                     f"<td>{esc(state)}</td><td class='{tone(w['resultR'])}'>{'—' if w['resultR'] is None else signed(w['resultR']) + 'R'}</td></tr>")
     return "".join(rows)
 
@@ -129,7 +122,7 @@ def missed_section(missed: list[VirtualMissedTrade]) -> str:
         return ""
     return (f'<h2>Kaçırılan işlemler ({len(missed)})</h2>\n'
             '<div class="muted">Motor kapalıyken ya da geç kalınca oluşan sinyaller: kasaya yansımaz, yalnız "açılsaydı ne olurdu" izlenir.</div>\n'
-            '<table><tr><th>Sinyal mumu</th><th>Yön</th><th>Zaman (TSİ)</th><th>Giriş</th><th>Stop</th><th>Durum</th><th>Sonuç</th></tr>\n'
+            '<table><tr><th>Yön</th><th>Zaman (TSİ)</th><th>Giriş</th><th>Stop</th><th>Durum</th><th>Sonuç</th></tr>\n'
             f'{missed_rows(missed)}</table>')
 
 
@@ -178,11 +171,11 @@ th{{background:#f2f2f7;font-weight:600;font-size:12px}} td.steps{{white-space:no
 Her işlemin kendi 1R'si (stopta kaybedilecek para) tabloda "1R" sütununda.
 <table style="margin-top:8px;width:auto"><tr><th>Normal risk (1R)</th><th>En çok (uyumsuzluk ×2 / küçük gövde ×1,5)</th></tr>{risk}</table></div>
 <h2>Açık işlemler ({len(opened)})</h2>
-<table><tr><th>Sinyal mumu</th><th>Yön</th><th>Giriş (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Stop şimdi</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Son fiyat</th><th>K/Z (anlık + alınan)</th><th>Durum</th></tr>
-{trade_rows(db, opened, True) or '<tr><td colspan="14" class="muted">Açık işlem yok.</td></tr>'}</table>
+<table><tr><th>Yön</th><th>Giriş (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Stop şimdi</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Son fiyat</th><th>K/Z (anlık + alınan)</th><th>Durum</th></tr>
+{trade_rows(db, opened, True) or '<tr><td colspan="13" class="muted">Açık işlem yok.</td></tr>'}</table>
 <h2>Kapanan işlemler ({len(closed)})</h2>
-<table><tr><th>Sinyal mumu</th><th>Yön</th><th>Giriş (TSİ)</th><th>Çıkış (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Nasıl kapandı</th><th>K/Z</th><th>R</th><th>Kasa sonrası</th></tr>
-{trade_rows(db, closed, False) or '<tr><td colspan="15" class="muted">Henüz kapanan işlem yok.</td></tr>'}</table>
+<table><tr><th>Yön</th><th>Giriş (TSİ)</th><th>Çıkış (TSİ)</th><th>Giriş</th><th>İlk stop</th><th>Kâr hedefleri (✓ alındı)</th><th>Teminat</th><th>Pozisyon</th><th>Kaldıraç</th><th>1R</th><th>Nasıl kapandı</th><th>K/Z</th><th>R</th><th>Kasa sonrası</th></tr>
+{trade_rows(db, closed, False) or '<tr><td colspan="14" class="muted">Henüz kapanan işlem yok.</td></tr>'}</table>
 {missed_section(missed)}
 </body></html>"""
 
