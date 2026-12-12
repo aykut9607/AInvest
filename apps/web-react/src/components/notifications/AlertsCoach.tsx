@@ -32,7 +32,7 @@ export function AlertsCoachView({ data, loading, error, blocked, onStart, onRate
       <ErrorBox error={error} title="Açıklama alınamadı" rateLimitMessage={aiRateLimitMessage} onRateLimitDone={onRateLimitDone} />
       {data ? (
         <div className={loading ? "is-refreshing" : undefined}>
-          <AiAnswer title="Koç" text={data.explanation} meta={data} />
+          <AiAnswer title="Koç" text={data.explanation} meta={data} collapsible />
         </div>
       ) : null}
     </div>

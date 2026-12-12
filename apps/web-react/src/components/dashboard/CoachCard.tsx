@@ -56,7 +56,7 @@ export default function CoachCard({ result }: { result: DashboardResult }) {
     <Card title="Koç" subtitle="Yapay zekâ koçu skorunu ve faktörlerini açıklar; yalnızca sen istediğinde çalışır.">
       <div className="stack" aria-busy={coach.loading || undefined}>
         <AiStatusNote status={result.aiStatus} />
-        {!coach.data && stored ? <AiAnswer text={stored} meta={STORED_META} /> : null}
+        {!coach.data && stored ? <AiAnswer text={stored} meta={STORED_META} collapsible /> : null}
         {!coach.data && !coach.loading && !stored ? (
           <p className="text-secondary">
             Skorunun neden böyle olduğunu ve önce neyi iyileştirebileceğini öğrenmek için koça sor. Rakamlar senin
@@ -72,7 +72,7 @@ export default function CoachCard({ result }: { result: DashboardResult }) {
         <ErrorBox error={coach.error} title="Açıklama alınamadı" rateLimitMessage={aiRateLimitMessage} onRateLimitDone={gate.onDone} />
         {coach.data ? (
           <div className={coach.loading ? "is-refreshing" : undefined}>
-            <AiAnswer title="Koç" text={coach.data.explanation} meta={coach.data} />
+            <AiAnswer title="Koç" text={coach.data.explanation} meta={coach.data} collapsible />
           </div>
         ) : null}
       </div>

@@ -147,3 +147,42 @@
   text-align: center;
   font-weight: var(--weight-semibold);
 }
+
+
+/* advisor, 12 Dec: red / green items, the important ones darker */
+.notif-item[data-severity] {
+  border-left: 4px solid transparent;
+  padding-left: var(--space-3);
+  border-radius: 4px;
+}
+.notif-item[data-severity="CRITICAL"] {
+  border-left-color: var(--color-critical);
+  background: var(--color-critical-bg);
+}
+.notif-item[data-severity="CRITICAL"] .notif-title {
+  color: var(--color-critical-ink);
+  font-weight: 800;
+}
+.notif-item[data-severity="WARNING"] {
+  border-left-color: var(--color-serious);
+  background: var(--color-serious-bg);
+}
+.notif-item[data-severity="WARNING"] .notif-title {
+  color: var(--color-serious-ink);
+}
+.notif-item[data-severity="INFO"] {
+  border-left-color: var(--color-good);
+  background: var(--color-good-bg);
+}
+.notif-item[data-severity="INFO"] .notif-title {
+  color: var(--color-good-ink);
+}
+.notif-item:first-child {
+  padding-top: var(--space-3);
+}
+.notif-item:last-child {
+  padding-bottom: var(--space-3);
+}
+.notif-item + .notif-item {
+  margin-top: var(--space-2);
+}

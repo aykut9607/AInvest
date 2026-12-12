@@ -67,7 +67,7 @@ export default function ExplainPortfolio() {
               Öneri, son Finansal IQ'ndan önceki bir skorla hesaplandığı için açıklanmadı; aşağıda nedeni yazıyor.
             </Notice>
           ) : null}
-          <AiAnswer text={result.explanation} meta={result} />
+          <AiAnswer text={result.explanation} meta={result} collapsible />
         </div>
       ) : null}
     </div>

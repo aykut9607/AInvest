@@ -112,7 +112,7 @@ export default function TrendCard({ className }: { className?: string }) {
             />
             {explain.data ? (
               <div className={explain.loading ? "is-refreshing" : undefined}>
-                <AiAnswer title="Koç: skor geçmişin" text={explain.data.explanation} meta={explain.data} />
+                <AiAnswer title="Koç: skor geçmişin" text={explain.data.explanation} meta={explain.data} collapsible />
               </div>
             ) : null}
           </div>

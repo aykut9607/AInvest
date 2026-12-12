@@ -6,6 +6,10 @@ export interface AuthSession {
   // JWT "sub" claim from the Identity service, used as the userId in the other services
   userId: string;
   email: string;
+  // JWT "role" claim: "ADMIN" opens the admin screen instead of the user screens
+  role?: string;
+  // from Identity's AuthResponse; false right after registration until the e-mailed code is entered
+  emailVerified?: boolean;
 }
 
 // form values are kept as strings while typing, converted to numbers on submit
@@ -65,13 +69,15 @@ export interface FinancialProfile extends KeptProfileFields {
   impatienceLevel: number;
 }
 
-export type AppliedRule = "VERY_HIGH_INCOME" | "VERY_HIGH_WEALTH" | "EXTREME_DEBT";
+export type AppliedRule = "VERY_HIGH_INCOME" | "VERY_HIGH_WEALTH" | "EXTREME_DEBT" | "SOLVENCY_CAP" | "WEALTH_RUNWAY";
 
 // shape of the factorBreakdown object produced by the Financial IQ service (contract v2: 5 factors,
 // no self-reported risk any more)
 export interface FactorBreakdown {
   version?: string;
   factors: Record<string, number>;
+  // v3: the maximum points of each factor (absent on older servers)
+  factorMaximums?: Record<string, number>;
   warnings: string[];
   // set when an extreme amount decided the score instead of the 5 factors; null/absent otherwise
   appliedRule?: AppliedRule | null;
@@ -186,4 +192,48 @@ export interface AlertsExplanation {
   explanation: string;
   alertCount: number;
   fallbackUsed?: boolean;
+}
+
+// --- admin (Identity GET /api/admin/**, role ADMIN only; read-only) ---
+
+export interface AdminStats {
+  totalUsers: number;
+  verifiedUsers: number;
+  registeredLast7Days: number;
+  admins: number;
+}
+
+export interface AdminUser {
+  // user01, user02 ... in sign-up order; e-mail addresses are not stored
+  label: string;
+  userNo: number;
+  role: string;
+  emailVerified: boolean;
+  createdAt: string;
+  finance: {
+    monthlyIncome: number;
+    monthlyExpenses: number;
+    monthlyDebtPayment: number;
+    totalDebt: number;
+    cashReserve: number;
+    investmentAmount: number;
+  } | null;
+  iq: {
+    score: number;
+    segment: Segment;
+    previousScore: number | null;
+    previousSegment: Segment | null;
+    firstScore: number | null;
+    firstSegment: Segment | null;
+    calculations: number;
+  } | null;
+}
+
+export interface AdminUsersPage {
+  page: number;
+  size: number;
+  totalUsers: number;
+  financeAvailable: boolean;
+  iqAvailable: boolean;
+  users: AdminUser[];
 }
