@@ -6,6 +6,7 @@ import PageHeader from "../components/PageHeader";
 import Spinner from "../components/Spinner";
 import { AccountStats, BacktestView, MissedList, Overview, StatsView, TradeTable, type MarketTab } from "../components/market/MarketView";
 import TradeDrawer from "../components/market/TradeDrawer";
+import { NewsResearchCard, RESEARCH_TITLE } from "../components/market/NewsResearch";
 import Card from "../components/Card";
 import { Tabs } from "../components/market/parts";
 import { TEXT } from "../components/market/text";
@@ -20,6 +21,9 @@ export default function SignalsPage() {
   const [tab, setTab] = useState<MarketTab>("overview");
   const [open, setOpen] = useState<{ id: string; source: TradeSource } | null>(null);
   const data = overview.data;
+  // the engine runs 24/7, so the missed tab only appears when a signal was actually missed
+  const hasMissed = (data?.missed.length ?? 0) > 0;
+  const shown: MarketTab = tab === "missed" && !hasMissed ? "overview" : tab;
 
   return (
     <div className="page">
@@ -45,24 +49,29 @@ export default function SignalsPage() {
             tabs={[
               { id: "overview", label: "Genel bakış" },
               { id: "trades", label: "İşlemler", count: data.trades.length },
-              { id: "missed", label: "Kaçırılanlar", count: data.missed.length },
+              ...(hasMissed ? [{ id: "missed" as const, label: "Kaçırılanlar", count: data.missed.length }] : []),
               { id: "stats", label: "İstatistik" },
               { id: "backtest", label: "Geçen yılın testi" },
+              { id: "backtest3", label: "Son 3 yılın testi" },
+              { id: "research", label: RESEARCH_TITLE },
             ]}
-            value={tab}
+            value={shown}
             onChange={setTab}
           />
-          {tab === "overview" ? (
+          {shown === "overview" ? (
             <Overview data={data} plan={plan.data ?? null} onOpen={(id) => setOpen({ id, source: "live" })} />
           ) : null}
-          {tab === "trades" ? (
+          {shown === "trades" ? (
             <Card title="Sanal işlem defteri" subtitle="Her işlem güncel kasadan açılır. Satıra tıkla: plan, kâr bölgeleri, onaylar ve yorum.">
               <TradeTable trades={data.trades} onOpen={(id) => setOpen({ id, source: "live" })} />
             </Card>
           ) : null}
-          {tab === "missed" ? <MissedList items={data.missed} /> : null}
-          {tab === "stats" ? <StatsView p={data.performance} /> : null}
-          {tab === "backtest" ? <BacktestTab onOpen={(id) => setOpen({ id, source: "backtest" })} /> : null}
+          {shown === "missed" ? <MissedList items={data.missed} /> : null}
+          {shown === "stats" ? <StatsView p={data.performance} /> : null}
+          {shown === "backtest" ? <BacktestTab years={1} onOpen={(id) => setOpen({ id, source: "backtest" })} /> : null}
+          {shown === "backtest3" ? <BacktestTab years={3} onOpen={(id) => setOpen({ id, source: "backtest" })} /> : null}
+          {/* the study is fetched only after "Çalışmayı aç" inside the card */}
+          {shown === "research" ? <NewsResearchCard /> : null}
         </div>
       ) : null}
 
@@ -71,9 +80,15 @@ export default function SignalsPage() {
   );
 }
 
-function BacktestTab({ onOpen }: { onOpen: (id: string) => void }) {
-  const backtest = useAsync(useCallback((signal: AbortSignal) => getMarketBacktest({ signal }), []));
+function BacktestTab({ years, onOpen }: { years: 1 | 3; onOpen: (id: string) => void }) {
+  const backtest = useAsync(useCallback((signal: AbortSignal) => getMarketBacktest({ signal }, years), [years]));
   if (backtest.loading && backtest.data === undefined) return <Spinner layout="block" label="Geçmiş test yükleniyor…" />;
   if (backtest.error) return <ErrorBox title="Geçmiş test yüklenemedi" error={backtest.error} onRetry={backtest.reload} />;
-  return <BacktestView backtest={backtest.data ?? null} onOpen={onOpen} />;
+  return (
+    <BacktestView
+      backtest={backtest.data ?? null}
+      onOpen={onOpen}
+      title={years === 3 ? "Son 3 yılın testi" : "Geçen yılın testi"}
+    />
+  );
 }

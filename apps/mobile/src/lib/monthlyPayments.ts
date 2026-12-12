@@ -2,16 +2,8 @@ import type { MonthlyPayment, MonthlyPaymentCategory, PaymentRow } from "../type
 
 // Payment item rows of the profile form, the same rules as the web app and the Finance Profile service.
 
+// labels: src/i18n (paymentCategories)
 export const PAYMENT_CATEGORY_ORDER: MonthlyPaymentCategory[] = ["RENT", "HOME", "CAR", "BILLS", "CREDIT", "OTHER"];
-
-export const PAYMENT_CATEGORY_LABELS: Record<MonthlyPaymentCategory, string> = {
-  RENT: "Rent",
-  HOME: "Home",
-  CAR: "Car",
-  BILLS: "Bills",
-  CREDIT: "Credit",
-  OTHER: "Other",
-};
 
 // limits checked by the Finance Profile service (400 otherwise)
 export const MAX_PAYMENT_ITEMS = 30;

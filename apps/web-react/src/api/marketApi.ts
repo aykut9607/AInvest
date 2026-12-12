@@ -10,6 +10,7 @@ import type {
   MarketTrade,
   MarketTradeDetail,
   MarketViewItem,
+  NewsResearch,
 } from "../types/market";
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
@@ -54,9 +55,9 @@ export async function getMarketTrade(id: string, source: TradeSource, options: C
   return getData<MarketTradeDetail>(`${base}/${encodeURIComponent(id)}`, "İşlem yüklenemedi.", options);
 }
 
-// the last year replayed with the same rules; null when the service has no stored backtest (404)
-export async function getMarketBacktest(options: CallOptions = {}): Promise<MarketBacktest | null> {
-  const data = await getData<MarketBacktest>(`${MARKET}/backtest`, "Geçmiş test yüklenemedi.", options);
+// the last year (or the last three years) replayed with the same rules; null when the service has no stored backtest (404)
+export async function getMarketBacktest(options: CallOptions = {}, years: 1 | 3 = 1): Promise<MarketBacktest | null> {
+  const data = await getData<MarketBacktest>(`${MARKET}/backtest?years=${years}`, "Geçmiş test yüklenemedi.", options);
   return data ? { ...data, curve: data.curve ?? [], trades: data.trades ?? [] } : null;
 }
 
@@ -68,4 +69,12 @@ export async function getMarketPlan(options: CallOptions = {}): Promise<MarketPl
     options
   );
   return data ? { iqScore: data.iqScore, maxRiskPercent: data.maxRiskPercent, setups: data.setups ?? [], items: data.items ?? [] } : null;
+}
+
+// Aykut's news and fear study; fetched only when the user opens it. null when the service has no stored report (404)
+export async function getNewsResearch(options: CallOptions = {}): Promise<NewsResearch | null> {
+  const data = await getData<NewsResearch>(`${MARKET}/research/news`, "Araştırma yüklenemedi.", options);
+  return data
+    ? { ...data, method: data.method ?? [], assets: data.assets ?? [], limits: data.limits ?? [], longTerm: data.longTerm ?? null }
+    : null;
 }

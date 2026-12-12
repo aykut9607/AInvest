@@ -69,17 +69,16 @@ export interface FinancialProfile extends KeptProfileFields {
   impatienceLevel: number;
 }
 
+// v2 rules replace the score; v3 rules (SOLVENCY_CAP, WEALTH_RUNWAY) only label how the factor points were shaped
 export type AppliedRule = "VERY_HIGH_INCOME" | "VERY_HIGH_WEALTH" | "EXTREME_DEBT" | "SOLVENCY_CAP" | "WEALTH_RUNWAY";
 
-// shape of the factorBreakdown object produced by the Financial IQ service (contract v2: 5 factors,
-// no self-reported risk any more)
+// shape of the factorBreakdown object produced by the Financial IQ service (contracts/schemas, v2 and v3)
 export interface FactorBreakdown {
   version?: string;
   factors: Record<string, number>;
-  // v3: the maximum points of each factor (absent on older servers)
+  // v3 and later: the maximum points of each factor (absent in v2, where the fixed 25/25/25/15/10 table applies)
   factorMaximums?: Record<string, number>;
   warnings: string[];
-  // set when an extreme amount decided the score instead of the 5 factors; null/absent otherwise
   appliedRule?: AppliedRule | null;
 }
 

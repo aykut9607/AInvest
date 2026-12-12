@@ -250,7 +250,7 @@ def rehearse(days: int | None = None, iq: int = 100) -> tuple[list[dict], pd.Tim
     return play(plans, series, iq=iq), D.index[-1]
 
 
-def year(days: int = 365, iq: int = 50) -> None:
+def year(days: int = 365, iq: int = 50, name: str = "year.json") -> None:
     """year.json (the 4.4 screen's "last year"): the live algorithm replayed on the stored data from one 1,000 USD account at the live
     account's IQ (services.market.ACCOUNT_IQ), each setup in its own slot. Replaces the older v1 + H file (signals/live/v1.year)."""
     import json
@@ -263,13 +263,20 @@ def year(days: int = 365, iq: int = 50) -> None:
     rows = [x | {"confirmations": {f: [names.setdefault(c, len(names)) for c in v] for f, v in x["confirmations"].items()}} for x in trades]
     out = {"from": int((end - pd.Timedelta(days=days)).timestamp()), "to": {v1.ASSET: int(end.timestamp())}, "real": {v1.ASSET: part}, "shuffled": {},
            "trades": rows, "names": list(names), "rule": " + ".join(WEIGHT), "iq": iq}
-    YEAR.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=float), encoding="utf-8", newline="\n")
-    print(YEAR, part["all"], part["account"])
+    target = YEAR.with_name(name)
+    target.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=float), encoding="utf-8", newline="\n")
+    print(target, part["all"], part["account"])
 
 
 if __name__ == "__main__":
     import sys
 
     sys.stdout.reconfigure(encoding="utf-8")
-    if "year" in sys.argv:
-        year()
+    # iq=N replays at another IQ (year_iqN.json / year3_iqN.json, the screen's balance by IQ); IQ 50 is the live account's
+    iq = next((int(a[3:]) for a in sys.argv if a.startswith("iq=")), 50)
+    suffix = "" if iq == 50 else f"_iq{iq}"
+    if "year3" in sys.argv:
+        # the same rehearsal over three years (year3.json, the 4.4 screen's "last three years")
+        year(days=3 * 365, iq=iq, name=f"year3{suffix}.json")
+    elif "year" in sys.argv:
+        year(iq=iq, name=f"year{suffix}.json")

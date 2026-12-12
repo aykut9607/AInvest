@@ -1,9 +1,7 @@
 import { AI_REQUEST_TIMEOUT_MS, GATEWAY_URL } from "../config";
-import { ApiError, request, tooManyRequestsMessage, type ApiResponse, type RequestOptions } from "./http";
+import { ApiError, request, type ApiResponse, type RequestOptions } from "./http";
 import { refresh } from "./identityApi";
 import { expireSession, getSession, setSession } from "./session";
-
-const SESSION_EXPIRED = "Your session has expired. Please sign in again.";
 
 // one refresh at a time: Identity rotates the refresh token, so two parallel refreshes with the same
 // token would make the second one fail (the token was already used) and sign the user out for nothing
@@ -15,7 +13,7 @@ let refreshInFlight: Promise<boolean> | null = null;
 export async function authorizedRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
   const response = await sendWithRefresh<T>(path, options);
   if (response.status === 429) {
-    throw new ApiError(tooManyRequestsMessage("Too many requests.", response.retryAfterSeconds), 429);
+    throw new ApiError("tooManyRequests", 429, null, { retryAfterSeconds: response.retryAfterSeconds });
   }
   return response;
 }
@@ -26,20 +24,20 @@ async function sendWithRefresh<T>(path: string, options: RequestOptions): Promis
 
   if (!(await refreshTokens())) {
     expireSession();
-    throw new ApiError(SESSION_EXPIRED, 401);
+    throw new ApiError("sessionExpired", 401);
   }
 
   const second = await send<T>(path, options);
   if (second.status === 401) {
     expireSession();
-    throw new ApiError(SESSION_EXPIRED, 401);
+    throw new ApiError("sessionExpired", 401);
   }
   return second;
 }
 
 function send<T>(path: string, options: RequestOptions): Promise<ApiResponse<T>> {
   const session = getSession();
-  if (!session) throw new ApiError(SESSION_EXPIRED, 401);
+  if (!session) throw new ApiError("sessionExpired", 401);
 
   return request<T>(`${GATEWAY_URL}${path}`, {
     ...options,

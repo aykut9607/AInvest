@@ -11,7 +11,7 @@ from api.deps import current_user_id
 from api.routers.portfolio import Data, Db, Owner, failure
 from db.models import MarketScan, VirtualMissedTrade, VirtualTrade
 from schemas.envelope import Envelope
-from services import backtest, market, trade_story
+from services import backtest, market, news_research, trade_story
 from signals.live import plan as planning
 
 router = APIRouter(prefix="/api/portfolio", tags=["market"])
@@ -87,27 +87,42 @@ def performance(caller: Caller, db: Db):
 
 
 @router.get("/market/backtest", response_model=Envelope[dict])
-def rehearsal(caller: Caller):
-    """The last year played again with the same rules: every asset alone, all three from one account, and the trades of that common account."""
-    d = backtest.load()
+def rehearsal(caller: Caller, years: int = 1):
+    """The last year (or the last three years) played again with the same rules: every asset alone, all three from one account, and the trades of that common account."""
+    if years not in backtest.FILES:
+        raise HTTPException(status_code=400, detail="years must be 1 or 3.")
+    d = backtest.load(years)
     if d is None:
         raise HTTPException(status_code=404, detail="No stored backtest yet.")
-    rows = [backtest.record(r, n, d["names"], NAMES) for n, r in enumerate(d["trades"])]
+    rows = [backtest.record(r, n, d["names"], NAMES, years) for n, r in enumerate(d["trades"])]
     done = sorted((r for r in d["trades"] if r["status"] == "CLOSED"), key=lambda r: r["fills"][-1]["time"])
     named = lambda part: {NAMES.get(k, k): v for k, v in d[part].items()}
     return Envelope[dict].ok({"from": d["from"], "to": {NAMES.get(k, k): v for k, v in d["to"].items()}, "real": named("real"), "control": named("shuffled"),
                               "curve": [{"time": r["fills"][-1]["time"], "balance": r["balanceAfter"]} for r in done],
-                              "trades": [{k: v for k, v in r.items() if k != "confirmations"} for r in reversed(rows)], "disclaimer": DISCLAIMER}, "Backtest loaded.")
+                              "trades": [{k: v for k, v in r.items() if k != "confirmations"} for r in reversed(rows)], "byIq": backtest.by_iq(years, d),
+                              "disclaimer": DISCLAIMER}, "Backtest loaded.")
 
 
 @router.get("/market/backtest/{trade_id}", response_model=Envelope[dict])
 def rehearsed_trade(trade_id: str, caller: Caller):
-    d, number = backtest.load(), trade_id.removeprefix("year-")
-    if d is None or not number.isdigit() or int(number) >= len(d["trades"]):
+    found = backtest.split_id(trade_id)
+    d = backtest.load(found[0]) if found else None
+    if d is None or found[1] >= len(d["trades"]):
         raise HTTPException(status_code=404, detail="No such rehearsed trade.")
-    out = backtest.record(d["trades"][int(number)], int(number), d["names"], NAMES)
+    years, number = found
+    out = backtest.record(d["trades"][number], number, d["names"], NAMES, years)
     story = {"facts": trade_story.facts(out), "trader": trade_story.trader(out), "standard": trade_story.standard(out)}
     return Envelope[dict].ok(out | {"events": [], "analysis": story, "disclaimer": DISCLAIMER}, "Trade loaded.")
+
+
+@router.get("/market/research/news", response_model=Envelope[dict])
+def news_research_study(caller: Caller):
+    """Aykut's news and fear (VIX / Fear & Greed) study at BTC and S&P 500 tops and bottoms, from the committed reports in
+    signals/reports (the screen opens it only on a click). Same for every user; numbers from the reports, words from the code."""
+    study = news_research.load()
+    if study is None:
+        raise HTTPException(status_code=404, detail="No stored news research yet.")
+    return Envelope[dict].ok(study, "News research loaded.")
 
 
 @router.get("/{user_id}/market-plan", response_model=Envelope[dict])

@@ -4,6 +4,7 @@ import Card from "../components/Card";
 import PrimaryButton from "../components/PrimaryButton";
 import TextButton from "../components/TextButton";
 import { getAdminStats, getAdminUsers } from "../api/adminApi";
+import { errorText, useLanguage } from "../i18n";
 import { formatDate, formatMoney } from "../lib/format";
 import { colors, segmentColor, spacing } from "../theme";
 import type { AdminStats, AdminUser, AdminUsersPage, Segment } from "../types";
@@ -74,6 +75,7 @@ function UserCard({ user }: { user: AdminUser }) {
 // Admin: read-only overview of the users' financial profiles and IQ (first / previous / latest).
 // Users are shown as user01, user02 ...; nothing here adds, changes or deletes a user.
 export default function AdminScreen({ onLogout }: Props) {
+  const { t } = useLanguage();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [data, setData] = useState<AdminUsersPage | null>(null);
   const [page, setPage] = useState(0);
@@ -89,7 +91,7 @@ export default function AdminScreen({ onLogout }: Props) {
       setData(u);
       setPage(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(t, err));
     } finally {
       setLoading(false);
     }

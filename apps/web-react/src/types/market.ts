@@ -216,6 +216,8 @@ export interface MarketBacktest {
   control: Record<string, { all: MarketStats; account: MarketBacktestAccount }>;
   // the common account after every closed trade
   curve: { time: number; balance: number }[];
+  // the same trades replayed at other IQs (the stake per trade grows with the IQ); the first row is the live account's IQ
+  byIq?: MarketBacktestByIq[];
   // newest first
   trades: MarketTrade[];
 }
@@ -241,4 +243,91 @@ export interface MarketOverview {
   trades: MarketTrade[];
   missed: MarketMissed[];
   performance: MarketPerformance | null;
+}
+
+// Aykut's news and fear research (GET /api/portfolio/market/research/news); every number comes from the service's reports.
+export type ResearchZone = "DIP" | "TOP" | "ALL";
+
+export interface ResearchZoneRow {
+  zone: ResearchZone;
+  n: number;
+  // (positive − negative) / (positive + negative), −1 … +1; p = share of random days at least as extreme (null for ALL)
+  newsScore: number | null;
+  newsScoreP: number | null;
+  newsScoreExPrice: number | null;
+  newsScoreExPriceP: number | null;
+  fear: number | null;
+  fearP: number | null;
+}
+
+export interface ResearchPivot {
+  date: string;
+  zone: "DIP" | "TOP";
+  price: number;
+  newsScore: number | null;
+  newsScoreExPrice: number | null;
+  fear: number | null;
+  nextMovePercent: number | null;
+}
+
+export interface ResearchForward {
+  horizonDays: number;
+  n: number;
+  newsCorrelation: number | null;
+  newsCorrelationExPrice: number | null;
+  contrarianP: number | null;
+  worstNewsReturnPercent: number | null;
+  bestNewsReturnPercent: number | null;
+  fearCorrelation: number | null;
+  mostFearfulReturnPercent: number | null;
+  calmestReturnPercent: number | null;
+  allDaysReturnPercent: number | null;
+}
+
+export interface ResearchAsset {
+  asset: string;
+  name: string;
+  news: string;
+  gauge: string;
+  gaugeNote: string;
+  // Fear & Greed: low = fear; VIX: high = fear
+  fearIsLow: boolean;
+  zigzagPercent: number;
+  from: string;
+  to: string;
+  coveredDays: number;
+  zones: ResearchZoneRow[];
+  pivots: ResearchPivot[];
+  forward: ResearchForward[];
+  text: string[];
+}
+
+export interface NewsResearch {
+  title: string;
+  asOf: string;
+  from: string;
+  to: string;
+  months: number;
+  summary: string;
+  method: string[];
+  assets: ResearchAsset[];
+  signal: { worked: boolean; title: string; verdict: string; text: string[] };
+  longTerm: {
+    generated: string | null;
+    newsPeriod: string | null;
+    intro: string;
+    statements: { id: string; strength: "STRONG" | "MEDIUM" | "WEAK" | "NONE" | "DESCRIPTIVE"; text: string }[];
+  } | null;
+  limits: string[];
+}
+
+export interface MarketBacktestByIq {
+  iq: number;
+  // the most one trade may lose at its stop, % of the account
+  riskPercent: number;
+  trades: number;
+  winRate?: number;
+  end: number;
+  percent: number;
+  maxDrawdownPercent?: number;
 }

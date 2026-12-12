@@ -5,12 +5,11 @@ import TextButton from "./TextButton";
 import {
   MAX_PAYMENT_ITEMS,
   MAX_PAYMENT_NAME_LENGTH,
-  PAYMENT_CATEGORY_LABELS,
   PAYMENT_CATEGORY_ORDER,
   emptyRow,
   paymentTotals,
 } from "../lib/monthlyPayments";
-import { formatMoney } from "../lib/format";
+import { useLanguage } from "../i18n";
 import { colors, spacing } from "../theme";
 import type { PaymentRow } from "../types";
 
@@ -20,11 +19,11 @@ interface Props {
   amountMaxDigits: number;
 }
 
-const CATEGORY_OPTIONS = PAYMENT_CATEGORY_ORDER.map((category) => ({ value: category, label: PAYMENT_CATEGORY_LABELS[category] }));
-
 // The regular monthly payments one by one (rent, bills, credit...): category, name, amount and the day it is paid.
 // Rows without an amount are not sent. Credit items make up the installment, the others the expenses.
 export default function PaymentItemsEditor({ rows, onChange, amountMaxDigits }: Props) {
+  const { t } = useLanguage();
+  const categoryOptions = PAYMENT_CATEGORY_ORDER.map((category) => ({ value: category, label: t.paymentCategories[category] }));
   const update = (key: string, change: Partial<PaymentRow>) =>
     onChange(rows.map((row) => (row.key === key ? { ...row, ...change } : row)));
   const remove = (key: string) => onChange(rows.filter((row) => row.key !== key));
@@ -34,47 +33,47 @@ export default function PaymentItemsEditor({ rows, onChange, amountMaxDigits }: 
   return (
     <View>
       {rows.length === 0 ? (
-        <Text style={styles.muted}>No payment items yet. Add rent, bills, credit installments and other regular payments.</Text>
+        <Text style={styles.muted}>{t.noPaymentItems}</Text>
       ) : null}
 
       {rows.map((row, index) => (
         <View key={row.key} style={styles.row}>
           <View style={styles.rowHeader}>
-            <Text style={styles.rowTitle}>Payment {index + 1}</Text>
-            <TextButton title="Remove" tone="danger" onPress={() => remove(row.key)} />
+            <Text style={styles.rowTitle}>{t.paymentNumber(index + 1)}</Text>
+            <TextButton title={t.remove} tone="danger" onPress={() => remove(row.key)} />
           </View>
           <ChipGroup
-            options={CATEGORY_OPTIONS}
+            options={categoryOptions}
             value={row.category}
             onChange={(category) => update(row.key, { category })}
           />
           <Field
-            label="Name"
+            label={t.name}
             value={row.name}
             onChangeText={(name) => update(row.key, { name })}
-            placeholder="e.g. Electricity"
+            placeholder={t.namePlaceholder}
             autoCapitalize="sentences"
             maxLength={MAX_PAYMENT_NAME_LENGTH}
           />
           <View style={styles.pair}>
             <View style={styles.amount}>
               <Field
-                label="Amount"
+                label={t.amount}
                 value={row.amount}
                 onChangeText={(amount) => update(row.key, { amount: amount.replace(/\D/g, "") })}
                 keyboardType="number-pad"
                 maxLength={amountMaxDigits}
-                placeholder="e.g. 1500"
+                placeholder={t.example("1500")}
               />
             </View>
             <View style={styles.day}>
               <Field
-                label="Day (1-31)"
+                label={t.dayLabel}
                 value={row.dueDay}
                 onChangeText={(dueDay) => update(row.key, { dueDay: dueDay.replace(/\D/g, "") })}
                 keyboardType="number-pad"
                 maxLength={2}
-                placeholder="none"
+                placeholder={t.dayPlaceholder}
               />
             </View>
           </View>
@@ -82,15 +81,15 @@ export default function PaymentItemsEditor({ rows, onChange, amountMaxDigits }: 
       ))}
 
       <TextButton
-        title="+ Add payment"
+        title={t.addPayment}
         onPress={() => onChange([...rows, emptyRow()])}
         disabled={rows.length >= MAX_PAYMENT_ITEMS}
       />
 
       <Text style={styles.totals}>
-        Expenses (without credit): {formatMoney(totals.expenses)}
-        {"\n"}Installments (credit): {formatMoney(totals.credit)}
-        {"\n"}Total: {formatMoney(totals.expenses + totals.credit)}
+        {t.totalExpenses}: {t.formatMoney(totals.expenses)}
+        {"\n"}{t.totalInstallments}: {t.formatMoney(totals.credit)}
+        {"\n"}{t.total}: {t.formatMoney(totals.expenses + totals.credit)}
       </Text>
     </View>
   );

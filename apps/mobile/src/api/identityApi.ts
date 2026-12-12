@@ -1,6 +1,6 @@
 import { GATEWAY_URL } from "../config";
 import type { AuthSession } from "../types";
-import { ApiError, messageFrom, request, tooManyRequestsMessage } from "./http";
+import { ApiError, errorFrom, request, type ErrorCode } from "./http";
 
 interface AuthResponse {
   accessToken: string;
@@ -9,30 +9,36 @@ interface AuthResponse {
 }
 
 export function login(email: string, password: string): Promise<AuthSession> {
-  return authenticate("/auth/login", { email, password }, "Login failed.");
+  return authenticate("/auth/login", { email, password }, "loginFailed");
 }
 
 export function register(email: string, password: string): Promise<AuthSession> {
-  return authenticate("/auth/register", { email, password }, "Registration failed.");
+  return authenticate("/auth/register", { email, password }, "registrationFailed");
 }
 
 // trades the refresh token for a new pair; Identity rotates it, so the old refresh token stops working
 export function refresh(refreshToken: string): Promise<AuthSession> {
-  return authenticate("/auth/refresh", { refreshToken }, "Your session has expired. Please sign in again.");
+  return authenticate("/auth/refresh", { refreshToken }, "sessionExpired");
 }
 
 // the /auth routes need no token at the gateway; POST /auth/login is limited to 5 attempts per minute per IP
-async function authenticate(path: string, payload: object, fallback: string): Promise<AuthSession> {
+async function authenticate(path: string, payload: object, fallback: ErrorCode): Promise<AuthSession> {
   const { status, body, retryAfterSeconds } = await request<AuthResponse>(`${GATEWAY_URL}${path}`, {
     method: "POST",
     body: payload,
   });
 
   if (status === 429) {
-    throw new ApiError(tooManyRequestsMessage("Too many attempts.", retryAfterSeconds), status);
+    throw new ApiError("tooManyAttempts", status, null, { retryAfterSeconds });
+  }
+  // Identity's own texts are English; the known cases get a code so the screen shows them in the user's language
+  if (path !== "/auth/refresh") {
+    if (status === 401) throw new ApiError("invalidCredentials", status);
+    if (status === 409) throw new ApiError("emailTaken", status);
+    if (status === 400) throw new ApiError("invalidAuthInput", status);
   }
   if (status !== 200 || !body?.accessToken) {
-    throw new ApiError(messageFrom(body, fallback), status);
+    throw errorFrom(body, fallback, status);
   }
 
   const claims = decodeJwtPayload(body.accessToken);
@@ -41,7 +47,8 @@ async function authenticate(path: string, payload: object, fallback: string): Pr
     refreshToken: body.refreshToken,
     userId: String(claims.sub),
     // refreshed tokens carry no e-mail (Identity stores only its hash); authorizedRequest keeps the old one
-    email: String(claims.email ?? ""),
+    // on sign-in the typed address is the fallback, so the verification screen always knows where the code went
+    email: String(claims.email ?? (payload as { email?: string }).email ?? ""),
     role: typeof claims.role === "string" ? claims.role : undefined,
     emailVerified: body.emailVerified,
   };
@@ -51,31 +58,35 @@ async function authenticate(path: string, payload: object, fallback: string): Pr
 
 // 202 for every address, so the app cannot tell whether an account exists
 export function forgotPassword(email: string): Promise<void> {
-  return postCode("/auth/forgot-password", { email }, "Could not send the code.");
+  return postCode("/auth/forgot-password", { email }, "sendCodeFailed");
 }
 
 export function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
-  return postCode("/auth/reset-password", { email, code, newPassword }, "Could not change the password.");
+  return postCode("/auth/reset-password", { email, code, newPassword }, "resetPasswordFailed");
 }
 
 export function verifyEmail(email: string, code: string): Promise<void> {
-  return postCode("/auth/verify-email", { email, code }, "Could not verify the e-mail address.");
+  return postCode("/auth/verify-email", { email, code }, "verifyEmailFailed");
 }
 
 export function resendVerification(email: string): Promise<void> {
-  return postCode("/auth/verify-email/resend", { email }, "Could not send the code.");
+  return postCode("/auth/verify-email/resend", { email }, "sendCodeFailed");
 }
 
-async function postCode(path: string, payload: object, fallback: string): Promise<void> {
+async function postCode(path: string, payload: object, fallback: ErrorCode): Promise<void> {
   const { status, body, retryAfterSeconds } = await request<{ message: string }>(`${GATEWAY_URL}${path}`, {
     method: "POST",
     body: payload,
   });
   if (status === 429) {
-    throw new ApiError(tooManyRequestsMessage("Too many attempts.", retryAfterSeconds), status);
+    throw new ApiError("tooManyAttempts", status, null, { retryAfterSeconds });
+  }
+  // Identity's code errors are English; the expired / wrong code case gets a code so it is shown in the user's language
+  if (status === 400 && body?.message === "The code is invalid or has expired") {
+    throw new ApiError("invalidCode", status);
   }
   if (status !== 200 && status !== 202) {
-    throw new ApiError(messageFrom(body, fallback), status);
+    throw errorFrom(body, fallback, status);
   }
 }
 

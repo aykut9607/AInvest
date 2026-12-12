@@ -10,6 +10,8 @@ export const percent = (v: number, digits = 0) => `%${number(digits).format(v)}`
 export const signed = (v: number, digits = 2) => `${v < 0 ? "−" : "+"}${number(digits).format(Math.abs(v))}`;
 export const price = (v: number) => two.format(v);
 export const plain = (v: number, digits = 1) => number(digits).format(v);
+// a p value as the research reports write it: "< 0,001", "0,006", "0,18"; "–" when there is none
+export const pValue = (p: number | null) => (p === null ? "–" : p < 0.001 ? "< 0,001" : number(p < 0.01 ? 3 : 2).format(p));
 
 // a time without a zone is UTC
 export const date = (iso: string) =>

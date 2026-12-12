@@ -418,3 +418,6 @@ def test_ledger_page_shows_the_account_and_each_trade(db):
     page = ledger_page.build(db)
     for text in ("Kasa şu an", "Toplam kâr / zarar", "Finansal IQ: 50", "%2,00", "STOP oldu", "AÇIK", market.tsi(T0)):
         assert text in page, text
+    # the setups' internal names are never shown to the user; no missed signal -> no missed section
+    for hidden in ("Kurulum", "v1 (15m short)", "H (1h short)", "HL (1h long)", "M1 Pazartesi", "M2 golden", "Kaçırılan"):
+        assert hidden not in page, hidden

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "re
 import Field from "../components/Field";
 import PrimaryButton from "../components/PrimaryButton";
 import { forgotPassword, resetPassword } from "../api/identityApi";
+import { errorText, useLanguage } from "../i18n";
 import { colors, spacing } from "../theme";
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
 // Forgot password: 1) e-mail -> Identity mails a 6-digit code (same answer whether or not the account exists),
 // 2) code + new password -> password changed and every signed-in device signed out. Same flow as the web page.
 export default function ForgotPasswordScreen({ onBack }: Props) {
+  const { t } = useLanguage();
+  const a = t.account;
   const [step, setStep] = useState<"email" | "code" | "done">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -26,7 +29,7 @@ export default function ForgotPasswordScreen({ onBack }: Props) {
     try {
       await action();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(t, err));
     } finally {
       setLoading(false);
     }
@@ -34,7 +37,7 @@ export default function ForgotPasswordScreen({ onBack }: Props) {
 
   const sendCode = () => {
     if (!email.trim()) {
-      setError("Enter your e-mail address.");
+      setError(a.enterEmail);
       return;
     }
     void run(async () => {
@@ -45,15 +48,15 @@ export default function ForgotPasswordScreen({ onBack }: Props) {
 
   const changePassword = () => {
     if (!/^\d{6}$/.test(code.trim())) {
-      setError("The code has 6 digits.");
+      setError(a.codeSixDigits);
       return;
     }
     if (password.length < 8 || password.length > 72) {
-      setError("Password must be between 8 and 72 characters.");
+      setError(t.passwordLength);
       return;
     }
     if (password !== confirm) {
-      setError("The passwords do not match.");
+      setError(a.passwordsDiffer);
       return;
     }
     void run(async () => {
@@ -65,32 +68,30 @@ export default function ForgotPasswordScreen({ onBack }: Props) {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.heading}>Forgot password</Text>
+        <Text style={styles.heading}>{a.forgotTitle}</Text>
         {step === "email" ? (
           <>
-            <Text style={styles.text}>Enter your account's e-mail address; we will send you a 6-digit code.</Text>
-            <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+            <Text style={styles.text}>{a.forgotIntro}</Text>
+            <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            <PrimaryButton title="Send code" onPress={sendCode} loading={loading} />
+            <PrimaryButton title={a.sendCode} onPress={sendCode} loading={loading} />
           </>
         ) : null}
         {step === "code" ? (
           <>
-            <Text style={styles.text}>
-              If {email.trim()} has an account, a code is on its way. It is valid for 15 minutes; check the spam folder too.
-            </Text>
-            <Field label="Code" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
-            <Field label="New password" value={password} onChangeText={setPassword} secureTextEntry />
-            <Field label="New password (again)" value={confirm} onChangeText={setConfirm} secureTextEntry />
+            <Text style={styles.text}>{a.codeSent(email.trim())}</Text>
+            <Field label={a.code} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
+            <Field label={a.newPassword} value={password} onChangeText={setPassword} secureTextEntry />
+            <Field label={a.newPasswordAgain} value={confirm} onChangeText={setConfirm} secureTextEntry />
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            <PrimaryButton title="Change password" onPress={changePassword} loading={loading} />
-            <PrimaryButton title="Send a new code" variant="outline" onPress={() => setStep("email")} />
+            <PrimaryButton title={a.changePassword} onPress={changePassword} loading={loading} />
+            <PrimaryButton title={a.sendNewCode} variant="outline" onPress={() => setStep("email")} />
           </>
         ) : null}
         {step === "done" ? (
-          <Text style={styles.success}>Your password was changed and your other sessions were signed out. Sign in with the new password.</Text>
+          <Text style={styles.success}>{a.passwordChanged}</Text>
         ) : null}
-        <PrimaryButton title="Back to sign in" variant="outline" onPress={onBack} />
+        <PrimaryButton title={a.backToSignIn} variant="outline" onPress={onBack} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

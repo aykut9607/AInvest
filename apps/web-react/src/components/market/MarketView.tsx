@@ -20,7 +20,7 @@ import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, sign
 
 // The 4.4 screens (the live engine of signals/live/algo.py on Binance BTCUSDT perp). Presentational only: the page loads the data.
 
-export type MarketTab = "overview" | "trades" | "missed" | "stats" | "backtest";
+export type MarketTab = "overview" | "trades" | "missed" | "stats" | "backtest" | "backtest3" | "research";
 export type OpenTrade = (id: string) => void;
 
 const toneOf = (v: number | undefined | null) => (v === undefined || v === null || Math.abs(v) < 0.005 ? undefined : v > 0 ? "good" : "bad");
@@ -51,7 +51,8 @@ export function AccountStats({ account }: { account: MarketOverview["account"] }
         value={account.iqScore}
         hint={account.maxRiskPercent !== undefined ? `tek işlemde en çok ${percent(account.maxRiskPercent, 2)} = ${usd(account.maxRiskUsd ?? 0)} (1R)` : undefined}
       />
-      <Stat label="Kaçırılan" value={account.missed} hint="motor kapalıyken oluşan, kasaya yansımaz" />
+      {/* the engine runs 24/7 on the server; a missed signal (restart, deploy, data outage) is rare, so it shows only when there is one */}
+      {account.missed > 0 ? <Stat label="Kaçırılan" value={account.missed} hint="motor kapalıyken oluşan, kasaya yansımaz" /> : null}
     </div>
   );
 }
@@ -385,11 +386,19 @@ function Groups({ title, groups, name }: { title: string; groups: Record<string,
 
 const BACKTEST_ORDER = ["BTC", "GOLD", "SPX", "ALL"];
 
-// the last year replayed with the live rules (and, when stored, the same run with shuffled entries)
-export function BacktestView({ backtest, onOpen }: { backtest: MarketBacktest | null; onOpen: OpenTrade }) {
+// the last year (or three) replayed with the live rules (and, when stored, the same run with shuffled entries)
+export function BacktestView({
+  backtest,
+  onOpen,
+  title = "Geçen yılın testi",
+}: {
+  backtest: MarketBacktest | null;
+  onOpen: OpenTrade;
+  title?: string;
+}) {
   if (!backtest)
     return (
-      <Card title="Geçen yılın testi">
+      <Card title={title}>
         <EmptyState title={TEXT.noBacktestTitle} description={TEXT.noBacktestText} />
       </Card>
     );
@@ -402,8 +411,40 @@ export function BacktestView({ backtest, onOpen }: { backtest: MarketBacktest | 
   const common = backtest.real.ALL?.account ?? (assets.length === 1 ? backtest.real[assets[0]].account : undefined);
   return (
     <div className="stack-lg">
+      {backtest.byIq && backtest.byIq.length > 1 ? (
+        <Card title="IQ'ya göre kasa" subtitle="Aynı işlemler; işlem başı risk IQ ile büyür (IQ 0 → %1, IQ 50 → %2, IQ 100 → %3). Başlangıç 1.000 $.">
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>IQ</th>
+                  <th className="num">İşlem başı risk</th>
+                  <th className="num">İşlem</th>
+                  <th className="num">Başarı</th>
+                  <th className="num">Kasa</th>
+                  <th className="num">En derin düşüş</th>
+                </tr>
+              </thead>
+              <tbody>
+                {backtest.byIq.map((r) => (
+                  <tr key={r.iq}>
+                    <td>IQ {r.iq}</td>
+                    <td className="num">{percent(r.riskPercent, 1)}</td>
+                    <td className="num">{r.trades}</td>
+                    <td className="num">{r.winRate === undefined ? "–" : percent(100 * r.winRate, 1)}</td>
+                    <td className={`num ${textTone(r.percent)}`}>
+                      {usd(r.end, 0)} · {signed(r.percent, 1)} %
+                    </td>
+                    <td className="num">{r.maxDrawdownPercent === undefined ? "–" : percent(r.maxDrawdownPercent, 1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ) : null}
       <Card
-        title="Geçen yılın testi"
+        title={title}
         subtitle={`Aynı algoritma ${day(backtest.from)}${until ? ` – ${day(until)}` : ""} arasında 1.000 $ kasayla yeniden oynatıldı${
           backtest.iq !== undefined ? ` (IQ ${backtest.iq})` : ""
         }.${control ? " Karşılaştırma: aynı koşullarda rastgele girişler." : ""}`}

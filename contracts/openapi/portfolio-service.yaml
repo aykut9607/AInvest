@@ -766,9 +766,19 @@
     },
     "/api/portfolio/market/backtest": {
       "get": {
-        "description": "The last year played again with the same rules: every asset alone, all three from one account, and the trades of that common account.",
+        "description": "The last year (or the last three years) played again with the same rules: every asset alone, all three from one account, and the trades of that common account.",
         "operationId": "rehearsal_api_portfolio_market_backtest_get",
         "parameters": [
+          {
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "title": "Years",
+              "type": "integer"
+            }
+          },
           {
             "in": "header",
             "name": "X-User-Id",
@@ -992,6 +1002,56 @@
           }
         },
         "summary": "Performance",
+        "tags": [
+          "market"
+        ]
+      }
+    },
+    "/api/portfolio/market/research/news": {
+      "get": {
+        "description": "Aykut's news and fear (VIX / Fear & Greed) study at BTC and S&P 500 tops and bottoms, from the committed reports in\nsignals/reports (the screen opens it only on a click). Same for every user; numbers from the reports, words from the code.",
+        "operationId": "news_research_study_api_portfolio_market_research_news_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "News Research Study",
         "tags": [
           "market"
         ]

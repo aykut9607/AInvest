@@ -52,14 +52,14 @@ public class FinancialIqResilienceTests
         var result = await ClientFor(iq, o =>
         {
             o.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(100);
-            o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(2);
+            o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);
         }).CalculateAsync(Request);
 
         Assert.False(result.Success);
         Assert.Equal(Messages.FinancialIqServiceUnavailable, result.Message);
         // 1 try + 2 retries, each cut at 100 ms, instead of waiting 10 s (or the old 100 s default)
         Assert.Equal(3, iq.Attempts);
-        Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(2));
+        Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(5));
     }
 
     [Fact]

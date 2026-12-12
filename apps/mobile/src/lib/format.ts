@@ -1,10 +1,10 @@
 // small formatters; grouping by regex instead of Intl so the output is the same on every JS engine
 
-// 12500.4 -> "12,500 TL"
-export function formatMoney(value: number): string {
+// 12500.4 -> "12.500 TL" (Turkish, the default) or "12,500 TL" with "," (English); use t.formatMoney in screens
+export function formatMoney(value: number, thousandsSeparator = "."): string {
   const rounded = Math.round(value);
   const sign = rounded < 0 ? "-" : "";
-  const grouped = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const grouped = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, thousandsSeparator);
   return `${sign}${grouped} TL`;
 }
 

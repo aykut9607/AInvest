@@ -4,6 +4,7 @@ import Field from "../components/Field";
 import PrimaryButton from "../components/PrimaryButton";
 import TextButton from "../components/TextButton";
 import { resendVerification, verifyEmail } from "../api/identityApi";
+import { errorText, useLanguage } from "../i18n";
 import { colors, spacing } from "../theme";
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
 // shown right after registration: Identity mailed a 6-digit code. "Later" is allowed (same as the web page);
 // a verified address is what makes "forgot password" reach the right person.
 export default function VerifyEmailScreen({ email, onDone }: Props) {
+  const { t } = useLanguage();
+  const a = t.account;
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -21,7 +24,7 @@ export default function VerifyEmailScreen({ email, onDone }: Props) {
 
   const submit = async () => {
     if (!/^\d{6}$/.test(code.trim())) {
-      setError("The code has 6 digits.");
+      setError(a.codeSixDigits);
       return;
     }
     setLoading(true);
@@ -30,7 +33,7 @@ export default function VerifyEmailScreen({ email, onDone }: Props) {
       await verifyEmail(email, code.trim());
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(t, err));
       setLoading(false);
     }
   };
@@ -39,22 +42,22 @@ export default function VerifyEmailScreen({ email, onDone }: Props) {
     setError("");
     try {
       await resendVerification(email);
-      setInfo("A new code was sent.");
+      setInfo(a.newCodeSent);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(t, err));
     }
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.heading}>Verify your e-mail</Text>
-      <Text style={styles.text}>We sent a 6-digit code to {email} (valid for 15 minutes).</Text>
-      <Field label="Code" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
+      <Text style={styles.heading}>{a.verifyTitle}</Text>
+      <Text style={styles.text}>{a.verifyIntro(email)}</Text>
+      <Field label={a.code} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
       {info ? <Text style={styles.info}>{info}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <PrimaryButton title="Verify" onPress={submit} loading={loading} />
-      <PrimaryButton title="Send a new code" variant="outline" onPress={resend} />
-      <TextButton title="Later" onPress={onDone} />
+      <PrimaryButton title={a.verify} onPress={submit} loading={loading} />
+      <PrimaryButton title={a.sendNewCode} variant="outline" onPress={resend} />
+      <TextButton title={a.later} onPress={onDone} />
     </ScrollView>
   );
 }

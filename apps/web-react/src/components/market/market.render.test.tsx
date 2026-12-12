@@ -56,6 +56,13 @@ describe("4.4 market view", () => {
     expect(html).toContain("Henüz kapanan işlem yok");
     expect(html).not.toContain("tavsiyesi değildir");
     expect(html).not.toContain("Örnek veri");
+    // the engine runs 24/7: no missed signal, no "Kaçırılan" counter
+    expect(html).not.toContain("Kaçırılan");
+  });
+
+  it("shows the missed counter only when a signal was missed", () => {
+    const html = renderToString(<AccountStats account={{ ...account, missed: 1 }} />);
+    expect(html).toContain("Kaçırılan");
   });
 
   it("shows the account, the IQ with its 1R ceiling, the risk per trade (no setup names) and each trade with its money and levels", () => {
