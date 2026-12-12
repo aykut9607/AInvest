@@ -1,5 +1,6 @@
 import type { ApiResult } from "../types/api";
 import type {
+  TrAssetReturns,
   MarketAccount,
   MarketBacktest,
   MarketMissed,
@@ -77,4 +78,12 @@ export async function getNewsResearch(options: CallOptions = {}): Promise<NewsRe
   return data
     ? { ...data, method: data.method ?? [], assets: data.assets ?? [], limits: data.limits ?? [], longTerm: data.longTerm ?? null }
     : null;
+}
+
+// informational: what 1 TL became in each asset in Turkey over the last `years`, before and after inflation; with `assets`
+// the service adds their equal-weight basket (the screen computes nothing). null when the report is not built (404)
+export async function getTrAssetReturns(years: number, assets: string[], options: CallOptions = {}): Promise<TrAssetReturns | null> {
+  const query = new URLSearchParams({ years: String(years) });
+  if (assets.length) query.set("assets", assets.join(","));
+  return getData<TrAssetReturns>(`${MARKET}/tr-assets?${query}`, "Varlık getirileri yüklenemedi.", options);
 }

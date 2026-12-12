@@ -1057,6 +1057,82 @@
         ]
       }
     },
+    "/api/portfolio/market/tr-assets": {
+      "get": {
+        "description": "What 1 TL became in each asset a saver in Turkey can buy (BIST 100, gram gold, dollar, euro, S&P 500 and Bitcoin in TL),\nbefore and after inflation (TÜİK CPI), put in at once or month by month; assets= (comma-separated keys) adds the\nequal-weight basket of those assets. Informational, the same for every user; numbers from results/tr-assets.json.",
+        "operationId": "tr_asset_returns_api_portfolio_market_tr_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "title": "Years",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assets",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assets"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tr Asset Returns",
+        "tags": [
+          "market"
+        ]
+      }
+    },
     "/api/portfolio/market/trades": {
       "get": {
         "description": "The ledger, newest first. status = OPEN (also partly closed) or CLOSED.",

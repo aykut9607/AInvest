@@ -1,0 +1,433 @@
+{
+ "asOf": "2026-11",
+ "periods": [
+  1,
+  3,
+  5,
+  10,
+  20
+ ],
+ "inflation": {
+  "1": 1.3007,
+  "3": 2.5078,
+  "5": 7.4898,
+  "10": 15.7349,
+  "20": 33.7565
+ },
+ "assets": [
+  {
+   "key": "BIST100",
+   "name": "BIST 100",
+   "note": "Borsa İstanbul 100 endeksi, temettüler hariç",
+   "since": "2005-01",
+   "periods": {
+    "1": {
+     "lumpSum": {
+      "nominal": 1.0042,
+      "real": 0.7721,
+      "realYearly": -0.2279
+     },
+     "monthly": {
+      "nominal": 0.8554,
+      "real": 0.7497
+     },
+     "inflation": 1.3007
+    },
+    "3": {
+     "lumpSum": {
+      "nominal": 1.377,
+      "real": 0.5491,
+      "realYearly": -0.1811
+     },
+     "monthly": {
+      "nominal": 1.0436,
+      "real": 0.6654
+     },
+     "inflation": 2.5078
+    },
+    "5": {
+     "lumpSum": {
+      "nominal": 6.0479,
+      "real": 0.8075,
+      "realYearly": -0.0419
+     },
+     "monthly": {
+      "nominal": 1.9273,
+      "real": 0.7227
+     },
+     "inflation": 7.4898
+    },
+    "10": {
+     "lumpSum": {
+      "nominal": 14.7914,
+      "real": 0.94,
+      "realYearly": -0.0062
+     },
+     "monthly": {
+      "nominal": 6.0967,
+      "real": 0.8657
+     },
+     "inflation": 15.7349
+    },
+    "20": {
+     "lumpSum": {
+      "nominal": 28.6752,
+      "real": 0.8495,
+      "realYearly": -0.0081
+     },
+     "monthly": {
+      "nominal": 12.8751,
+      "real": 0.8402
+     },
+     "inflation": 33.7565
+    }
+   }
+  },
+  {
+   "key": "GOLD",
+   "name": "Gram altın",
+   "note": "Ons altın (vadeli) × USD/TRY ÷ 31,1035",
+   "since": "2005-01",
+   "periods": {
+    "1": {
+     "lumpSum": {
+      "nominal": 1.03,
+      "real": 0.7919,
+      "realYearly": -0.2081
+     },
+     "monthly": {
+      "nominal": 0.9234,
+      "real": 0.8094
+     },
+     "inflation": 1.3007
+    },
+    "3": {
+     "lumpSum": {
+      "nominal": 3.1567,
+      "real": 1.2588,
+      "realYearly": 0.0797
+     },
+     "monthly": {
+      "nominal": 1.6712,
+      "real": 1.0657
+     },
+     "inflation": 2.5078
+    },
+    "5": {
+     "lumpSum": {
+      "nominal": 8.267,
+      "real": 1.1038,
+      "realYearly": 0.0199
+     },
+     "monthly": {
+      "nominal": 3.2303,
+      "real": 1.2113
+     },
+     "inflation": 7.4898
+    },
+    "10": {
+     "lumpSum": {
+      "nominal": 46.6459,
+      "real": 2.9645,
+      "realYearly": 0.1148
+     },
+     "monthly": {
+      "nominal": 14.4517,
+      "real": 2.0521
+     },
+     "inflation": 15.7349
+    },
+    "20": {
+     "lumpSum": {
+      "nominal": 198.9844,
+      "real": 5.8947,
+      "realYearly": 0.0928
+     },
+     "monthly": {
+      "nominal": 57.2749,
+      "real": 3.7378
+     },
+     "inflation": 33.7565
+    }
+   }
+  },
+  {
+   "key": "USD",
+   "name": "Dolar",
+   "note": "USD/TRY",
+   "since": "2005-01",
+   "periods": {
+    "1": {
+     "lumpSum": {
+      "nominal": 1.1956,
+      "real": 0.9192,
+      "realYearly": -0.0808
+     },
+     "monthly": {
+      "nominal": 1.1117,
+      "real": 0.9744
+     },
+     "inflation": 1.3007
+    },
+    "3": {
+     "lumpSum": {
+      "nominal": 1.7551,
+      "real": 0.6999,
+      "realYearly": -0.1122
+     },
+     "monthly": {
+      "nominal": 1.3395,
+      "real": 0.8541
+     },
+     "inflation": 2.5078
+    },
+    "5": {
+     "lumpSum": {
+      "nominal": 3.9998,
+      "real": 0.534,
+      "realYearly": -0.1179
+     },
+     "monthly": {
+      "nominal": 1.925,
+      "real": 0.7218
+     },
+     "inflation": 7.4898
+    },
+    "10": {
+     "lumpSum": {
+      "nominal": 14.898,
+      "real": 0.9468,
+      "realYearly": -0.0055
+     },
+     "monthly": {
+      "nominal": 5.8119,
+      "real": 0.8253
+     },
+     "inflation": 15.7349
+    },
+    "20": {
+     "lumpSum": {
+      "nominal": 35.1146,
+      "real": 1.0402,
+      "realYearly": 0.002
+     },
+     "monthly": {
+      "nominal": 17.5442,
+      "real": 1.1449
+     },
+     "inflation": 33.7565
+    }
+   }
+  },
+  {
+   "key": "EUR",
+   "name": "Euro",
+   "note": "EUR/TRY",
+   "since": "2005-01",
+   "periods": {
+    "1": {
+     "lumpSum": {
+      "nominal": 1.1294,
+      "real": 0.8683,
+      "realYearly": -0.1317
+     },
+     "monthly": {
+      "nominal": 1.0484,
+      "real": 0.9189
+     },
+     "inflation": 1.3007
+    },
+    "3": {
+     "lumpSum": {
+      "nominal": 1.7501,
+      "real": 0.6979,
+      "realYearly": -0.113
+     },
+     "monthly": {
+      "nominal": 1.3165,
+      "real": 0.8395
+     },
+     "inflation": 2.5078
+    },
+    "5": {
+     "lumpSum": {
+      "nominal": 3.8737,
+      "real": 0.5172,
+      "realYearly": -0.1235
+     },
+     "monthly": {
+      "nominal": 1.9364,
+      "real": 0.7261
+     },
+     "inflation": 7.4898
+    },
+    "10": {
+     "lumpSum": {
+      "nominal": 15.3107,
+      "real": 0.973,
+      "realYearly": -0.0027
+     },
+     "monthly": {
+      "nominal": 5.6014,
+      "real": 0.7954
+     },
+     "inflation": 15.7349
+    },
+    "20": {
+     "lumpSum": {
+      "nominal": 29.5621,
+      "real": 0.8757,
+      "realYearly": -0.0066
+     },
+     "monthly": {
+      "nominal": 14.847,
+      "real": 0.9689
+     },
+     "inflation": 33.7565
+    }
+   }
+  },
+  {
+   "key": "SPX",
+   "name": "S&P 500 (TL)",
+   "note": "ABD 500 endeksi, TL'ye çevrilmiş, temettüler hariç",
+   "since": "2005-01",
+   "periods": {
+    "1": {
+     "lumpSum": {
+      "nominal": 1.2821,
+      "real": 0.9857,
+      "realYearly": -0.0143
+     },
+     "monthly": {
+      "nominal": 1.1355,
+      "real": 0.9953
+     },
+     "inflation": 1.3007
+    },
+    "3": {
+     "lumpSum": {
+      "nominal": 2.822,
+      "real": 1.1253,
+      "realYearly": 0.0401
+     },
+     "monthly": {
+      "nominal": 1.6564,
+      "real": 1.0562
+     },
+     "inflation": 2.5078
+    },
+    "5": {
+     "lumpSum": {
+      "nominal": 6.4325,
+      "real": 0.8588,
+      "realYearly": -0.03
+     },
+     "monthly": {
+      "nominal": 2.9593,
+      "real": 1.1097
+     },
+     "inflation": 7.4898
+    },
+    "10": {
+     "lumpSum": {
+      "nominal": 49.7641,
+      "real": 3.1626,
+      "realYearly": 0.122
+     },
+     "monthly": {
+      "nominal": 14.1914,
+      "real": 2.0151
+     },
+     "inflation": 15.7349
+    },
+    "20": {
+     "lumpSum": {
+      "nominal": 184.1364,
+      "real": 5.4548,
+      "realYearly": 0.0885
+     },
+     "monthly": {
+      "nominal": 86.7144,
+      "real": 5.6591
+     },
+     "inflation": 33.7565
+    }
+   }
+  },
+  {
+   "key": "BTC",
+   "name": "Bitcoin (TL)",
+   "note": "BTC/USD × USD/TRY",
+   "since": "2014-09",
+   "periods": {
+    "1": {
+     "lumpSum": {
+      "nominal": 0.7874,
+      "real": 0.6054,
+      "realYearly": -0.3946
+     },
+     "monthly": {
+      "nominal": 0.8927,
+      "real": 0.7824
+     },
+     "inflation": 1.3007
+    },
+    "3": {
+     "lumpSum": {
+      "nominal": 2.7707,
+      "real": 1.1048,
+      "realYearly": 0.0338
+     },
+     "monthly": {
+      "nominal": 1.1276,
+      "real": 0.7191
+     },
+     "inflation": 2.5078
+    },
+    "5": {
+     "lumpSum": {
+      "nominal": 4.1773,
+      "real": 0.5577,
+      "realYearly": -0.1102
+     },
+     "monthly": {
+      "nominal": 3.0962,
+      "real": 1.161
+     },
+     "inflation": 7.4898
+    },
+    "10": {
+     "lumpSum": {
+      "nominal": 1189.4497,
+      "real": 75.5929,
+      "realYearly": 0.5412
+     },
+     "monthly": {
+      "nominal": 80.0431,
+      "real": 11.3657
+     },
+     "inflation": 15.7349
+    },
+    "20": null
+   }
+  }
+ ],
+ "sources": [
+  {
+   "name": "Yahoo Finance aylık kapanışlar",
+   "items": [
+    "XU100.IS",
+    "USDTRY=X",
+    "EURTRY=X",
+    "GC=F",
+    "^GSPC",
+    "BTC-USD"
+   ]
+  },
+  {
+   "name": "TCMB, Tüketici Fiyatları (TÜİK TÜFE aylık değişim)",
+   "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Enflasyon+Verileri/Tuketici+Fiyatlari"
+  }
+ ]
+}

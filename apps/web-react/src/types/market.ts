@@ -331,3 +331,32 @@ export interface MarketBacktestByIq {
   percent: number;
   maxDrawdownPercent?: number;
 }
+
+// GET /api/portfolio/market/tr-assets: what 1 TL became in each asset, before and after inflation
+export interface TrAssetRow {
+  key: string;
+  name: string;
+  note: string;
+  // multiples: 2 = the money doubled
+  nominal: number;
+  real: number;
+  // lump sum only: the real result per year (0.05 = +5 % a year above inflation)
+  realYearly?: number;
+}
+
+export interface TrAssetReturns {
+  // "2026-11": the last month with both prices and TÜİK CPI
+  asOf: string;
+  years: number;
+  periods: number[];
+  // prices rose this many times over the period
+  inflation: number;
+  // ranked by the real result, best first
+  lumpSum: TrAssetRow[];
+  monthly: TrAssetRow[];
+  // assets whose history is shorter than the period
+  missing: { key: string; name: string; since: string }[];
+  sources: { name: string; url?: string; items?: string[] }[];
+  // the equal-weight basket of the chosen assets
+  basket: { assets: string[]; lumpSum: { nominal: number; real: number }; monthly: { nominal: number; real: number } } | null;
+}

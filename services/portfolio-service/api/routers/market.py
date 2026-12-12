@@ -11,7 +11,7 @@ from api.deps import current_user_id
 from api.routers.portfolio import Data, Db, Owner, failure
 from db.models import MarketScan, VirtualMissedTrade, VirtualTrade
 from schemas.envelope import Envelope
-from services import backtest, market, news_research, trade_story
+from services import backtest, market, news_research, tr_assets, trade_story
 from signals.live import plan as planning
 
 router = APIRouter(prefix="/api/portfolio", tags=["market"])
@@ -123,6 +123,20 @@ def news_research_study(caller: Caller):
     if study is None:
         raise HTTPException(status_code=404, detail="No stored news research yet.")
     return Envelope[dict].ok(study, "News research loaded.")
+
+
+@router.get("/market/tr-assets", response_model=Envelope[dict])
+def tr_asset_returns(caller: Caller, years: int = 5, assets: str | None = None):
+    """What 1 TL became in each asset a saver in Turkey can buy (BIST 100, gram gold, dollar, euro, S&P 500 and Bitcoin in TL),
+    before and after inflation (TÜİK CPI), put in at once or month by month; assets= (comma-separated keys) adds the
+    equal-weight basket of those assets. Informational, the same for every user; numbers from results/tr-assets.json."""
+    report = tr_assets.load()
+    if report is None:
+        raise HTTPException(status_code=404, detail="No stored asset returns yet.")
+    if years not in report["periods"]:
+        raise HTTPException(status_code=400, detail=f"years must be one of {report['periods']}.")
+    chosen = [a.strip().upper() for a in assets.split(",") if a.strip()] if assets else None
+    return Envelope[dict].ok(tr_assets.view(report, years, chosen), "Asset returns loaded.")
 
 
 @router.get("/{user_id}/market-plan", response_model=Envelope[dict])

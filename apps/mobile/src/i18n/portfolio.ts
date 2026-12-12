@@ -284,7 +284,30 @@ const tr = {
     loadProposalFailed: "Portföy önerisi yüklenemedi.",
     saveChoiceFailed: "Seçimin kaydedilemedi.",
     computeFailed: "Öneri hesaplanamadı.",
-  } satisfies Record<PortfolioErrorCode, string>,
+  } satisfies Record<PortfolioErrorCode, string>,  // ---- returns of the assets in Turkey (informational card) ----
+  trAssets: {
+    title: "Türkiye'de hangi varlık ne kazandırdı?",
+    intro: "Bir varlığa konan 1 TL'nin seçtiğin dönemde ne olduğu: TL olarak ve enflasyondan sonra. Varlık seçersen eşit ağırlıklı sepetini de görürsün.",
+    period: (years: number) => `Son ${years} yıl`,
+    loading: "Getiriler yükleniyor…",
+    empty: "Portföy servisinde varlık getirileri henüz hesaplanmamış.",
+    summary: (years: number, until: string, inflation: string) =>
+      `Son ${years} yıl, ${until} sonuna kadar. Bu sürede fiyatlar ${inflation} arttı (TÜİK TÜFE). Enflasyondan sonra ×1'in üstü alım gücünün arttığını, altı eridiğini gösterir.`,
+    lumpTitle: "Bir kerede yatırılan 1 TL",
+    monthlyTitle: "Her ay düzenli yatıran",
+    monthlyNote: "Dönem boyunca her ay sonunda aynı tutarı koyan biri: dönem sonundaki değer ÷ koyduğu para.",
+    asset: "Varlık",
+    nominal: "TL olarak",
+    real: "Enflasyondan sonra",
+    realYearly: "Yıllık reel",
+    pickTitle: "Sepetin için varlık seç",
+    basketTitle: "Seçtiğin sepet (eşit ağırlık)",
+    basket: (names: string, lump: string, lumpReal: string, monthly: string, monthlyReal: string) =>
+      `${names}: bir kerede yatırılan 1 TL ${lump}, enflasyondan sonra ${lumpReal}. Her ay düzenli yatıranda ${monthly}, enflasyondan sonra ${monthlyReal}.`,
+    missing: (list: string) => `Bu dönemde verisi olmayan: ${list}.`,
+    since: (name: string, since: string) => `${name} (verisi ${since}'den başlıyor)`,
+    sources: (list: string) => `Kaynak: ${list}. Hisse endekslerinde temettüler dahil değil.`,
+  },
 };
 
 export type PortfolioStrings = typeof tr;
@@ -459,6 +482,29 @@ const en: PortfolioStrings = {
     loadProposalFailed: "The portfolio proposal could not be loaded.",
     saveChoiceFailed: "Your choice could not be saved.",
     computeFailed: "The proposal could not be computed.",
+  },  // ---- returns of the assets in Turkey (informational card) ----
+  trAssets: {
+    title: "Which asset earned what in Turkey?",
+    intro: "What 1 TL put into an asset became over the chosen period: in TL and after inflation. Pick assets to see their equal-weight basket.",
+    period: (years: number) => `Last ${years} yr`,
+    loading: "Loading returns…",
+    empty: "The Portfolio service has not computed the asset returns yet.",
+    summary: (years: number, until: string, inflation: string) =>
+      `Last ${years} years, to the end of ${until}. Prices rose ${inflation} over this time (TÜİK CPI). After inflation, above ×1 means purchasing power grew, below means it shrank.`,
+    lumpTitle: "1 TL invested at once",
+    monthlyTitle: "Investing every month",
+    monthlyNote: "Someone putting the same amount in at the end of every month: value at the end ÷ money put in.",
+    asset: "Asset",
+    nominal: "In TL",
+    real: "After inflation",
+    realYearly: "Real per year",
+    pickTitle: "Pick assets for your basket",
+    basketTitle: "Your basket (equal weights)",
+    basket: (names: string, lump: string, lumpReal: string, monthly: string, monthlyReal: string) =>
+      `${names}: 1 TL invested at once became ${lump}, ${lumpReal} after inflation. Investing every month: ${monthly}, ${monthlyReal} after inflation.`,
+    missing: (list: string) => `No data for this period: ${list}.`,
+    since: (name: string, since: string) => `${name} (data from ${since})`,
+    sources: (list: string) => `Source: ${list}. Stock indices exclude dividends.`,
   },
 };
 
