@@ -39,10 +39,15 @@ def leg_arrays(T: pd.DataFrame, S: pd.DataFrame, s: str, side: int) -> tuple[np.
     """The confirmed leg (1, 0) in use at each candle's close of T, NaN where none."""
     ct = closes(T)
     one, zero = np.full(len(T), np.nan), np.full(len(T), np.nan)
-    for w in windows(S, s):
+    ws = windows(S, s)
+    for n, w in enumerate(ws):
         if w["side"] != side:
             continue
-        span = slice(ct.searchsorted(w["start"]), ct.searchsorted(w["stop"], side="right"))
+        # the last leg has no next turning point yet: it stays in use up to the newest candle of T, not only to the last closed
+        # candle of S (12 Dec 2026: live, the 15m candles between two 4h closes were in no window, so M2 fills there were never
+        # seen in time and H / HL read "no 4h leg"; the replay on past data is unchanged, its windows end at the next turning point)
+        end = len(T) if n == len(ws) - 1 else ct.searchsorted(w["stop"], side="right")
+        span = slice(ct.searchsorted(w["start"]), end)
         one[span], zero[span] = w["one"], w["zero"]
     return one, zero
 
