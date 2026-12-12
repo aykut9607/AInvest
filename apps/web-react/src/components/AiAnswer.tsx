@@ -42,9 +42,19 @@ export default function AiAnswer({ text, meta, title }: AiAnswerProps) {
         ) : null}
       </div>
       <div className="ai-answer-text">
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
+        {paragraphs.length > 0 ? <p>{paragraphs[0]}</p> : null}
+        {/* advisor, 12 Dec: the text after the first paragraph opens and closes (<details>: no state, keyboard ready) */}
+        {paragraphs.length > 1 ? (
+          <details className="ai-answer-more">
+            <summary>
+              <span className="ai-answer-more-open">Devamını oku ({paragraphs.length - 1} paragraf)</span>
+              <span className="ai-answer-more-close">Kısalt</span>
+            </summary>
+            {paragraphs.slice(1).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </details>
+        ) : null}
       </div>
     </div>
   );

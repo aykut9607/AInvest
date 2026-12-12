@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { getLatestIq } from "../api/iqApi";
 import { getInbox, onInboxChanged } from "../api/notificationApi";
 import { isAdminSession } from "../api/session";
 import { useAuth } from "../auth/useAuth";
 import { ROUTES } from "../lib/routes";
 import Button from "./Button";
+import SegmentBadge from "./SegmentBadge";
+import type { Segment } from "../types/api";
 import "./notifications/notifications.css";
 
 const NAV_ITEMS = [
@@ -42,6 +45,41 @@ function useUnreadCount(pathname: string, enabled: boolean): number {
   return enabled ? count : 0;
 }
 
+// the latest Financial IQ for the header chip (advisor, 12 Dec: "IQ ekranda sabit kalsın"); re-read on every page
+// change, so a recalculation on /profil shows up as soon as the user moves on. undefined = not loaded / unreachable,
+// null = nothing calculated yet.
+function useHeaderIq(pathname: string, enabled: boolean): { score: number; segment: Segment } | null | undefined {
+  const [iq, setIq] = useState<{ score: number; segment: Segment } | null | undefined>(undefined);
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    getLatestIq({ signal: controller.signal }).then(
+      (result) => setIq(result ? { score: result.score, segment: result.segment } : null),
+      () => {
+        if (!controller.signal.aborted) setIq(undefined);
+      }
+    );
+    return () => controller.abort();
+  }, [pathname, enabled]);
+  return enabled ? iq : undefined;
+}
+
+function IqChip({ iq }: { iq: { score: number; segment: Segment } | null | undefined }) {
+  if (iq === undefined) return null;
+  if (iq === null) {
+    return (
+      <Link to={ROUTES.profile} className="iq-chip" data-testid="iq-chip">
+        IQ: hesapla
+      </Link>
+    );
+  }
+  return (
+    <Link to={ROUTES.dashboard} className="iq-chip" data-testid="iq-chip" aria-label={`Finansal IQ ${iq.score}`}>
+      IQ <strong>{iq.score}</strong> <SegmentBadge segment={iq.segment} />
+    </Link>
+  );
+}
+
 function NavItems({ onNavigate, unread, admin }: { onNavigate?: () => void; unread: number; admin: boolean }) {
   return (
     <ul>
@@ -71,6 +109,7 @@ export default function Layout() {
   const [menuPath, setMenuPath] = useState(location.pathname);
   const admin = isAdminSession(session);
   const unread = useUnreadCount(location.pathname, !admin);
+  const headerIq = useHeaderIq(location.pathname, !admin);
 
   // close the phone menu after navigating (state adjusted during render, no effect needed)
   if (menuPath !== location.pathname) {
@@ -106,6 +145,7 @@ export default function Layout() {
             <NavItems unread={unread} admin={admin} />
           </nav>
           <div className="app-user">
+            <IqChip iq={headerIq} />
             <span className="app-user-email" title={session?.email}>
               {session?.email}
             </span>

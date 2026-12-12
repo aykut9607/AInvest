@@ -104,3 +104,15 @@ function toNumber(value: string): number {
   const parsed = Number(value.replace(/\D/g, ""));
   return Number.isFinite(parsed) ? parsed : 0;
 }
+
+// latest score for the top bar (advisor, 12 Dec: the IQ stays on screen); null = nothing calculated yet (404)
+export async function getLatestIq(userId: string): Promise<{ score: number; segment: IqResult["segment"] } | null> {
+  const { status, body } = await authorizedRequest<ApiResult<{ score: number; segment: IqResult["segment"] }>>(
+    `/api/financial-iq/${encodeURIComponent(userId)}/latest`
+  );
+  if (status === 404) return null;
+  if (status !== 200 || !body?.data) {
+    throw new ApiError(messageFrom(body, "Could not load the Financial IQ."), status);
+  }
+  return { score: body.data.score, segment: body.data.segment };
+}

@@ -47,8 +47,19 @@ interface Props {
 const SEVERITY: Record<NotificationSeverity, { label: string; color: string; soft: string }> = {
   CRITICAL: { label: "CRITICAL", color: colors.danger, soft: colors.dangerSoft },
   WARNING: { label: "WARNING", color: colors.warning, soft: colors.warningSoft },
-  INFO: { label: "INFO", color: colors.primary, soft: colors.track },
+  INFO: { label: "INFO", color: colors.success, soft: colors.successSoft },
 };
+
+// advisor, 12 Dec: items are red (problems) or green (information); the critical ones darker and bold
+function severityItemStyle(severity: NotificationSeverity) {
+  const info = SEVERITY[severity] ?? SEVERITY.INFO;
+  return { backgroundColor: info.soft, borderLeftWidth: 4, borderLeftColor: info.color, paddingHorizontal: spacing.sm, borderRadius: 8, marginTop: spacing.sm };
+}
+
+function severityTitleStyle(severity: NotificationSeverity) {
+  const info = SEVERITY[severity] ?? SEVERITY.INFO;
+  return { color: severity === "INFO" ? colors.success : info.color, fontWeight: severity === "CRITICAL" ? ("800" as const) : ("600" as const) };
+}
 
 const ALERT_TYPE_LABELS: Record<AlertType, string> = {
   PAYMENT_DUE: "Payment due",
@@ -94,12 +105,12 @@ function SeverityBadge({ severity }: { severity: NotificationSeverity }) {
 
 function AlertRow({ alert }: { alert: NotificationAlert }) {
   return (
-    <View style={styles.item}>
+    <View style={[styles.item, severityItemStyle(alert.severity)]}>
       <View style={styles.itemHeader}>
         <SeverityBadge severity={alert.severity} />
         <Text style={styles.meta}>{ALERT_TYPE_LABELS[alert.type] ?? alert.type}</Text>
       </View>
-      <Text style={styles.itemTitle}>{alert.title}</Text>
+      <Text style={[styles.itemTitle, severityTitleStyle(alert.severity)]}>{alert.title}</Text>
       <Text style={styles.body}>{alert.message}</Text>
       {alert.eventDate ? <Text style={styles.meta}>{formatDate(alert.eventDate)}</Text> : null}
     </View>
@@ -329,13 +340,13 @@ export default function NotificationsScreen({ session, onBack }: Props) {
               {inbox.items.map((item) => {
                 const isUnread = item.readAt === null;
                 return (
-                  <View key={item.id} style={[styles.item, isUnread && styles.unreadItem]}>
+                  <View key={item.id} style={[styles.item, isUnread && styles.unreadItem, severityItemStyle(item.severity)]}>
                     <View style={styles.itemHeader}>
                       {isUnread ? <View style={styles.unreadDot} /> : null}
                       <SeverityBadge severity={item.severity} />
                       <Text style={styles.meta}>{formatDate(item.createdAt)}</Text>
                     </View>
-                    <Text style={styles.itemTitle}>{item.title}</Text>
+                    <Text style={[styles.itemTitle, severityTitleStyle(item.severity)]}>{item.title}</Text>
                     <Text style={styles.body}>{item.message}</Text>
                     {isUnread ? <TextButton title="Mark as read" onPress={() => handleMarkRead(item.id)} /> : null}
                   </View>

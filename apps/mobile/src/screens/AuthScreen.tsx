@@ -2,6 +2,8 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import Field from "../components/Field";
 import PrimaryButton from "../components/PrimaryButton";
+import TextButton from "../components/TextButton";
+import ForgotPasswordScreen from "./ForgotPasswordScreen";
 import { login, register } from "../api/identityApi";
 import { colors, spacing } from "../theme";
 import type { AuthSession } from "../types";
@@ -13,7 +15,7 @@ interface Props {
 }
 
 export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -46,6 +48,10 @@ export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
     }
   };
 
+  if (mode === "forgot") {
+    return <ForgotPasswordScreen onBack={() => setMode("login")} />;
+  }
+
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -68,6 +74,15 @@ export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <PrimaryButton title={isLogin ? "Sign in" : "Register"} onPress={handleSubmit} loading={loading} />
+        {isLogin ? (
+          <TextButton
+            title="Forgot password?"
+            onPress={() => {
+              setMode("forgot");
+              setError("");
+            }}
+          />
+        ) : null}
         <PrimaryButton
           title={isLogin ? "No account? Register" : "Have an account? Sign in"}
           variant="outline"
