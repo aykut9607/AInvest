@@ -1,6 +1,6 @@
 import type { AlertsExplanation, Explanation, FactorBreakdown, Segment } from "../types";
 import { authorizedRequest } from "./authorizedRequest";
-import { ApiError, messageFrom } from "./http";
+import { errorFrom } from "./http";
 
 // factorBreakdown is an optional field: the AI service uses it to explain the factors, warnings and the
 // applied rule; a service that doesn't know the field ignores it
@@ -15,7 +15,7 @@ export async function explainScore(
   });
 
   if (status !== 200 || !body?.explanation) {
-    throw new ApiError(messageFrom(body, "Could not get an explanation."), status);
+    throw errorFrom(body, "explainFailed", status);
   }
   return body;
 }
@@ -25,7 +25,7 @@ export async function explainAlerts(): Promise<AlertsExplanation> {
   const { status, body } = await authorizedRequest<AlertsExplanation>("/ai/explain-alerts");
 
   if (status !== 200 || !body?.explanation) {
-    throw new ApiError(messageFrom(body, "Could not get an explanation."), status);
+    throw errorFrom(body, "explainFailed", status);
   }
   return body;
 }

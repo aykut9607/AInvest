@@ -26,10 +26,10 @@ import {
   recordSpending,
   saveSettings,
 } from "../api/notificationApi";
-import { formatDate, formatMoney } from "../lib/format";
+import { errorText, useLanguage } from "../i18n";
+import { formatDate } from "../lib/format";
 import { colors, spacing } from "../theme";
 import type {
-  AlertType,
   AlertsSummary,
   AuthSession,
   Inbox,
@@ -44,60 +44,46 @@ interface Props {
   onBack: () => void;
 }
 
-const SEVERITY: Record<NotificationSeverity, { label: string; color: string; soft: string }> = {
-  CRITICAL: { label: "CRITICAL", color: colors.danger, soft: colors.dangerSoft },
-  WARNING: { label: "WARNING", color: colors.warning, soft: colors.warningSoft },
-  INFO: { label: "INFO", color: colors.primary, soft: colors.track },
+const SEVERITY_COLORS: Record<NotificationSeverity, { color: string; soft: string }> = {
+  CRITICAL: { color: colors.danger, soft: colors.dangerSoft },
+  WARNING: { color: colors.warning, soft: colors.warningSoft },
+  INFO: { color: colors.primary, soft: colors.track },
 };
 
-const ALERT_TYPE_LABELS: Record<AlertType, string> = {
-  PAYMENT_DUE: "Payment due",
-  SHORTFALL_RISK: "Cash shortfall risk",
-  MONTHLY_DEFICIT: "Monthly deficit",
-  BUDGET_EXCEEDED: "Budget exceeded",
-  BUDGET_NEAR: "Budget nearly used",
-  LARGE_SPENDING: "Large spending",
-  SETUP: "Setup",
-};
-
-const SPENDING_CATEGORY_LABELS: Record<SpendingCategory, string> = {
-  FOOD: "Food",
-  SHOPPING: "Shopping",
-  TRANSPORT: "Transport",
-  ENTERTAINMENT: "Fun",
-  HEALTH: "Health",
-  EDUCATION: "Education",
-  TRAVEL: "Travel",
-  OTHER: "Other",
-};
-
-const SPENDING_OPTIONS = (Object.keys(SPENDING_CATEGORY_LABELS) as SpendingCategory[]).map((value) => ({
-  value,
-  label: SPENDING_CATEGORY_LABELS[value],
-}));
+// display order of the spending categories (labels: src/i18n)
+const SPENDING_CATEGORIES: SpendingCategory[] = [
+  "FOOD",
+  "SHOPPING",
+  "TRANSPORT",
+  "ENTERTAINMENT",
+  "HEALTH",
+  "EDUCATION",
+  "TRAVEL",
+  "OTHER",
+];
 
 const REMINDER_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, label: String(value) }));
 
 // same technical limit as the other amounts (15 digits)
 const AMOUNT_MAX_DIGITS = 15;
 
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
-
 function SeverityBadge({ severity }: { severity: NotificationSeverity }) {
-  const info = SEVERITY[severity] ?? SEVERITY.INFO;
+  const { t } = useLanguage();
+  const info = SEVERITY_COLORS[severity] ?? SEVERITY_COLORS.INFO;
   return (
     <View style={[styles.badge, { backgroundColor: info.soft }]}>
-      <Text style={[styles.badgeText, { color: info.color }]}>{info.label}</Text>
+      <Text style={[styles.badgeText, { color: info.color }]}>{t.severities[severity] ?? severity}</Text>
     </View>
   );
 }
 
 function AlertRow({ alert }: { alert: NotificationAlert }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.item}>
       <View style={styles.itemHeader}>
         <SeverityBadge severity={alert.severity} />
-        <Text style={styles.meta}>{ALERT_TYPE_LABELS[alert.type] ?? alert.type}</Text>
+        <Text style={styles.meta}>{t.alertTypes[alert.type] ?? alert.type}</Text>
       </View>
       <Text style={styles.itemTitle}>{alert.title}</Text>
       <Text style={styles.body}>{alert.message}</Text>
@@ -109,7 +95,9 @@ function AlertRow({ alert }: { alert: NotificationAlert }) {
 // Notification Service screen: current warnings, inbox, spending entry and the reminder settings.
 // Every number and sentence in a warning comes from the service; nothing is computed here.
 export default function NotificationsScreen({ session, onBack }: Props) {
+  const { t } = useLanguage();
   const userId = session.userId;
+  const spendingOptions = SPENDING_CATEGORIES.map((value) => ({ value, label: t.spendingCategories[value] }));
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -154,7 +142,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
       setLimit(settings.monthlyLimit !== null ? String(Math.round(settings.monthlyLimit)) : "");
       setReminderDays(settings.reminderDays);
     } catch (err) {
-      setLoadError(errorText(err, "Could not load the notifications."));
+      setLoadError(errorText(t, err));
     } finally {
       setLoading(false);
     }
@@ -172,7 +160,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
       await markRead(userId, id);
       await refreshInbox();
     } catch (err) {
-      setInboxError(errorText(err, "Could not update the notification."));
+      setInboxError(errorText(t, err));
     }
   };
 
@@ -182,7 +170,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
       await markAllRead(userId);
       await refreshInbox();
     } catch (err) {
-      setInboxError(errorText(err, "Could not update the notifications."));
+      setInboxError(errorText(t, err));
     }
   };
 
@@ -192,7 +180,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
     try {
       setExplanation((await explainAlerts()).explanation);
     } catch (err) {
-      setExplainError(errorText(err, "Could not get an explanation."));
+      setExplainError(errorText(t, err));
     } finally {
       setExplaining(false);
     }
@@ -200,7 +188,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
 
   const handleAddSpending = async () => {
     if (!(Number(amount) > 0)) {
-      setSpendingError("Amount must be greater than zero.");
+      setSpendingError(t.amountRequired);
       return;
     }
     setAdding(true);
@@ -212,24 +200,24 @@ export default function NotificationsScreen({ session, onBack }: Props) {
       setNote("");
       setSpendingNotice(
         !recorded.alertsAvailable
-          ? "Saved. It will be checked against your budget once your profile is available."
+          ? t.spendingSavedUnchecked
           : recorded.newAlerts.length > 0
-            ? `Saved. ${recorded.newAlerts.length} new warning(s) below.`
-            : "Saved."
+            ? t.spendingSavedNewAlerts(recorded.newAlerts.length)
+            : t.saved
       );
       await reloadAlertsAndInbox();
     } catch (err) {
-      setSpendingError(errorText(err, "Could not save the spending."));
+      setSpendingError(errorText(t, err));
     } finally {
       setAdding(false);
     }
   };
 
   const confirmDelete = (entry: SpendingEntry) => {
-    Alert.alert("Delete spending", `${formatMoney(entry.amount)} · ${SPENDING_CATEGORY_LABELS[entry.category] ?? entry.category}`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t.deleteSpending, `${t.formatMoney(entry.amount)} · ${t.spendingCategories[entry.category] ?? entry.category}`, [
+      { text: t.cancel, style: "cancel" },
       {
-        text: "Delete",
+        text: t.delete,
         style: "destructive",
         onPress: async () => {
           setSpendingError("");
@@ -238,7 +226,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
             await deleteSpending(userId, entry.id);
             await reloadAlertsAndInbox();
           } catch (err) {
-            setSpendingError(errorText(err, "Could not delete the spending."));
+            setSpendingError(errorText(t, err));
           }
         },
       },
@@ -253,11 +241,11 @@ export default function NotificationsScreen({ session, onBack }: Props) {
       const saved = await saveSettings(userId, { monthlyLimit: limit ? Number(limit) : null, reminderDays });
       setLimit(saved.monthlyLimit !== null ? String(Math.round(saved.monthlyLimit)) : "");
       setReminderDays(saved.reminderDays);
-      setSettingsMessage("Settings saved.");
+      setSettingsMessage(t.settingsSaved);
       // the limit and the reminder window change the warnings
       await reloadAlertsAndInbox();
     } catch (err) {
-      setSettingsError(errorText(err, "Could not save the settings."));
+      setSettingsError(errorText(t, err));
     } finally {
       setSavingSettings(false);
     }
@@ -274,10 +262,10 @@ export default function NotificationsScreen({ session, onBack }: Props) {
   if (loadError) {
     return (
       <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.heading}>Notifications</Text>
+        <Text style={styles.heading}>{t.notifications}</Text>
         <Text style={styles.error}>{loadError}</Text>
-        <PrimaryButton title="Try again" onPress={() => void loadAll()} />
-        <PrimaryButton title="Back to profile" variant="outline" onPress={onBack} />
+        <PrimaryButton title={t.tryAgain} onPress={() => void loadAll()} />
+        <PrimaryButton title={t.backToProfile} variant="outline" onPress={onBack} />
       </ScrollView>
     );
   }
@@ -287,24 +275,26 @@ export default function NotificationsScreen({ session, onBack }: Props) {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.heading}>Notifications</Text>
+        <Text style={styles.heading}>{t.notifications}</Text>
 
         {summary ? (
-          <Card title="This month">
-            <Text style={styles.body}>Estimated cash today: {formatMoney(summary.cashNow)}</Text>
+          <Card title={t.cardThisMonth}>
+            <Text style={styles.body}>{t.estimatedCash(t.formatMoney(summary.cashNow))}</Text>
             <Text style={styles.body}>
-              Spent this month: {formatMoney(summary.monthSpent)}
-              {summary.monthlyLimit !== null ? ` of ${formatMoney(summary.monthlyLimit)}` : " (no monthly limit)"}
+              {t.spentThisMonth(
+                t.formatMoney(summary.monthSpent),
+                summary.monthlyLimit !== null ? t.formatMoney(summary.monthlyLimit) : null
+              )}
             </Text>
-            <Text style={styles.body}>Fixed monthly payments: {formatMoney(summary.fixedMonthly)}</Text>
+            <Text style={styles.body}>{t.fixedPayments(t.formatMoney(summary.fixedMonthly))}</Text>
           </Card>
         ) : null}
 
-        <Card title="Alerts">
+        <Card title={t.cardAlerts}>
           {!summary ? (
-            <Text style={styles.muted}>Fill in your financial profile first; the alerts are calculated from it.</Text>
+            <Text style={styles.muted}>{t.noProfileForAlerts}</Text>
           ) : summary.alerts.length === 0 ? (
-            <Text style={styles.muted}>No warnings right now.</Text>
+            <Text style={styles.muted}>{t.noAlerts}</Text>
           ) : (
             summary.alerts.map((alert) => <AlertRow key={alert.dedupeKey} alert={alert} />)
           )}
@@ -313,7 +303,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
               {explanation ? <Text style={[styles.body, styles.explanation]}>{explanation}</Text> : null}
               {explainError ? <Text style={styles.error}>{explainError}</Text> : null}
               <PrimaryButton
-                title={explanation ? "Explain again" : "Coach, explain these alerts"}
+                title={explanation ? t.explainAgain : t.coachExplainAlerts}
                 variant="outline"
                 onPress={handleExplain}
                 loading={explaining}
@@ -322,10 +312,10 @@ export default function NotificationsScreen({ session, onBack }: Props) {
           ) : null}
         </Card>
 
-        <Card title={unread > 0 ? `Inbox (${unread} unread)` : "Inbox"}>
+        <Card title={unread > 0 ? t.inboxUnread(unread) : t.inbox}>
           {inbox && inbox.items.length > 0 ? (
             <>
-              {unread > 0 ? <TextButton title="Mark all as read" onPress={handleMarkAllRead} /> : null}
+              {unread > 0 ? <TextButton title={t.markAllRead} onPress={handleMarkAllRead} /> : null}
               {inbox.items.map((item) => {
                 const isUnread = item.readAt === null;
                 return (
@@ -337,76 +327,76 @@ export default function NotificationsScreen({ session, onBack }: Props) {
                     </View>
                     <Text style={styles.itemTitle}>{item.title}</Text>
                     <Text style={styles.body}>{item.message}</Text>
-                    {isUnread ? <TextButton title="Mark as read" onPress={() => handleMarkRead(item.id)} /> : null}
+                    {isUnread ? <TextButton title={t.markRead} onPress={() => handleMarkRead(item.id)} /> : null}
                   </View>
                 );
               })}
             </>
           ) : (
-            <Text style={styles.muted}>Your inbox is empty.</Text>
+            <Text style={styles.muted}>{t.inboxEmpty}</Text>
           )}
           {inboxError ? <Text style={styles.error}>{inboxError}</Text> : null}
         </Card>
 
-        <Card title="Add spending">
+        <Card title={t.addSpending}>
           <Field
-            label="Amount"
+            label={t.amount}
             value={amount}
             onChangeText={(value) => setAmount(value.replace(/\D/g, ""))}
             keyboardType="number-pad"
             maxLength={AMOUNT_MAX_DIGITS}
-            placeholder="e.g. 450"
+            placeholder={t.example("450")}
           />
-          <ChipGroup label="Category" options={SPENDING_OPTIONS} value={category} onChange={setCategory} />
-          <Field label="Note (optional)" value={note} onChangeText={setNote} autoCapitalize="sentences" maxLength={200} />
+          <ChipGroup label={t.category} options={spendingOptions} value={category} onChange={setCategory} />
+          <Field label={t.noteOptional} value={note} onChangeText={setNote} autoCapitalize="sentences" maxLength={200} />
           {spendingError ? <Text style={styles.error}>{spendingError}</Text> : null}
           {spendingNotice ? <Text style={styles.success}>{spendingNotice}</Text> : null}
-          <PrimaryButton title="Add spending" onPress={handleAddSpending} loading={adding} />
+          <PrimaryButton title={t.addSpending} onPress={handleAddSpending} loading={adding} />
         </Card>
 
-        <Card title="Spending this month">
+        <Card title={t.spendingThisMonth}>
           {spending.length === 0 ? (
-            <Text style={styles.muted}>No spending recorded this month.</Text>
+            <Text style={styles.muted}>{t.noSpending}</Text>
           ) : (
             spending.map((entry) => (
               <View key={entry.id} style={styles.spendingRow}>
                 <View style={styles.flex}>
                   <Text style={styles.itemTitle}>
-                    {formatMoney(entry.amount)} · {SPENDING_CATEGORY_LABELS[entry.category] ?? entry.category}
+                    {t.formatMoney(entry.amount)} · {t.spendingCategories[entry.category] ?? entry.category}
                   </Text>
                   <Text style={styles.meta}>
                     {formatDate(entry.spentOn)}
                     {entry.note ? ` · ${entry.note}` : ""}
                   </Text>
                 </View>
-                <TextButton title="Delete" tone="danger" onPress={() => confirmDelete(entry)} />
+                <TextButton title={t.delete} tone="danger" onPress={() => confirmDelete(entry)} />
               </View>
             ))
           )}
         </Card>
 
-        <Card title="Settings">
+        <Card title={t.settings}>
           <Field
-            label="Monthly spending limit"
+            label={t.monthlyLimit}
             value={limit}
             onChangeText={(value) => setLimit(value.replace(/\D/g, ""))}
             keyboardType="number-pad"
             maxLength={AMOUNT_MAX_DIGITS}
-            placeholder="No own limit"
-            hint="Empty = the planned spending of your profile is used."
+            placeholder={t.noOwnLimit}
+            hint={t.monthlyLimitHint}
           />
           <ChipGroup
-            label="Remind me this many days before a payment"
+            label={t.reminderDays}
             options={REMINDER_OPTIONS}
             value={reminderDays}
             onChange={setReminderDays}
           />
           {settingsError ? <Text style={styles.error}>{settingsError}</Text> : null}
           {settingsMessage ? <Text style={styles.success}>{settingsMessage}</Text> : null}
-          <PrimaryButton title="Save settings" onPress={handleSaveSettings} loading={savingSettings} />
+          <PrimaryButton title={t.saveSettings} onPress={handleSaveSettings} loading={savingSettings} />
         </Card>
 
-        <PrimaryButton title="Back to profile" variant="outline" onPress={onBack} />
+        <PrimaryButton title={t.backToProfile} variant="outline" onPress={onBack} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

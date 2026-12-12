@@ -1,6 +1,6 @@
 import { GATEWAY_URL } from "../config";
 import type { AuthSession } from "../types";
-import { ApiError, messageFrom, request, tooManyRequestsMessage } from "./http";
+import { ApiError, errorFrom, request, type ErrorCode } from "./http";
 
 interface AuthResponse {
   accessToken: string;
@@ -8,30 +8,36 @@ interface AuthResponse {
 }
 
 export function login(email: string, password: string): Promise<AuthSession> {
-  return authenticate("/auth/login", { email, password }, "Login failed.");
+  return authenticate("/auth/login", { email, password }, "loginFailed");
 }
 
 export function register(email: string, password: string): Promise<AuthSession> {
-  return authenticate("/auth/register", { email, password }, "Registration failed.");
+  return authenticate("/auth/register", { email, password }, "registrationFailed");
 }
 
 // trades the refresh token for a new pair; Identity rotates it, so the old refresh token stops working
 export function refresh(refreshToken: string): Promise<AuthSession> {
-  return authenticate("/auth/refresh", { refreshToken }, "Your session has expired. Please sign in again.");
+  return authenticate("/auth/refresh", { refreshToken }, "sessionExpired");
 }
 
 // the /auth routes need no token at the gateway; POST /auth/login is limited to 5 attempts per minute per IP
-async function authenticate(path: string, payload: object, fallback: string): Promise<AuthSession> {
+async function authenticate(path: string, payload: object, fallback: ErrorCode): Promise<AuthSession> {
   const { status, body, retryAfterSeconds } = await request<AuthResponse>(`${GATEWAY_URL}${path}`, {
     method: "POST",
     body: payload,
   });
 
   if (status === 429) {
-    throw new ApiError(tooManyRequestsMessage("Too many attempts.", retryAfterSeconds), status);
+    throw new ApiError("tooManyAttempts", status, null, { retryAfterSeconds });
+  }
+  // Identity's own texts are English; the known cases get a code so the screen shows them in the user's language
+  if (path !== "/auth/refresh") {
+    if (status === 401) throw new ApiError("invalidCredentials", status);
+    if (status === 409) throw new ApiError("emailTaken", status);
+    if (status === 400) throw new ApiError("invalidAuthInput", status);
   }
   if (status !== 200 || !body?.accessToken) {
-    throw new ApiError(messageFrom(body, fallback), status);
+    throw errorFrom(body, fallback, status);
   }
 
   const claims = decodeJwtPayload(body.accessToken);

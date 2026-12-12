@@ -1,34 +1,40 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import Field from "../components/Field";
+import LanguageToggle from "../components/LanguageToggle";
 import PrimaryButton from "../components/PrimaryButton";
 import { login, register } from "../api/identityApi";
+import { errorText, useLanguage } from "../i18n";
 import { colors, spacing } from "../theme";
 import type { AuthSession } from "../types";
 
 interface Props {
   onAuthenticated: (session: AuthSession) => void;
-  // message carried over from the previous screen, e.g. "session expired"
-  notice?: string;
+  // the previous session ran out: say so until the user acts
+  sessionExpired?: boolean;
 }
 
-export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
+export default function AuthScreen({ onAuthenticated, sessionExpired = false }: Props) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(notice);
+  const [error, setError] = useState("");
+  const [showExpired, setShowExpired] = useState(sessionExpired);
+  const shownError = error || (showExpired ? t.errors.sessionExpired({}) : "");
 
   const isLogin = mode === "login";
 
   const handleSubmit = async () => {
+    setShowExpired(false);
     if (!email.trim() || !password) {
-      setError("Email and password are required.");
+      setError(t.emailPasswordRequired);
       return;
     }
     // same rule as the Identity service (8-72 characters), checked here to save a round trip
     if (!isLogin && (password.length < 8 || password.length > 72)) {
-      setError("Password must be between 8 and 72 characters.");
+      setError(t.passwordLength);
       return;
     }
 
@@ -40,7 +46,7 @@ export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
         : await register(email.trim(), password);
       onAuthenticated(session);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(t, err));
     } finally {
       setLoading(false);
     }
@@ -49,31 +55,35 @@ export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <View style={styles.toggle}>
+          <LanguageToggle />
+        </View>
         <View style={styles.brand}>
           <Text style={styles.logo}>AInvest</Text>
-          <Text style={styles.tagline}>Know your Financial IQ</Text>
+          <Text style={styles.tagline}>{t.tagline}</Text>
         </View>
 
-        <Text style={styles.heading}>{isLogin ? "Sign in" : "Create account"}</Text>
+        <Text style={styles.heading}>{isLogin ? t.signIn : t.createAccount}</Text>
 
         <Field
-          label="Email"
+          label={t.email}
           value={email}
           onChangeText={setEmail}
           placeholder="demo@ainvest.dev"
           keyboardType="email-address"
         />
-        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry />
+        <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry />
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
 
-        <PrimaryButton title={isLogin ? "Sign in" : "Register"} onPress={handleSubmit} loading={loading} />
+        <PrimaryButton title={isLogin ? t.signIn : t.register} onPress={handleSubmit} loading={loading} />
         <PrimaryButton
-          title={isLogin ? "No account? Register" : "Have an account? Sign in"}
+          title={isLogin ? t.switchToRegister : t.switchToSignIn}
           variant="outline"
           onPress={() => {
             setMode(isLogin ? "register" : "login");
             setError("");
+            setShowExpired(false);
           }}
         />
       </ScrollView>
@@ -84,6 +94,7 @@ export default function AuthScreen({ onAuthenticated, notice = "" }: Props) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { flexGrow: 1, justifyContent: "center", padding: spacing.xl },
+  toggle: { alignItems: "center", marginBottom: spacing.lg },
   brand: { alignItems: "center", marginBottom: spacing.xl * 1.5 },
   logo: { fontSize: 36, fontWeight: "800", color: colors.primary },
   tagline: { fontSize: 15, color: colors.muted, marginTop: spacing.xs },

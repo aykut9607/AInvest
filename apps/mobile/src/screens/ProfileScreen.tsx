@@ -2,17 +2,21 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import Card from "../components/Card";
 import Field from "../components/Field";
+import LanguageToggle from "../components/LanguageToggle";
 import OptionGroup from "../components/OptionGroup";
 import PaymentItemsEditor from "../components/PaymentItemsEditor";
 import PrimaryButton from "../components/PrimaryButton";
 import { calculateIq, getProfile, keptFields, saveProfile } from "../api/financeApi";
 import { getInbox } from "../api/notificationApi";
+import { errorText, useLanguage } from "../i18n";
 import { MAX_PAYMENT_ITEMS, isValidDay, paymentTotals, paymentsFromRows, rowsFromPayments } from "../lib/monthlyPayments";
 import { colors, spacing } from "../theme";
 import type { AuthSession, IqResult, KeptProfileFields, ProfileForm } from "../types";
 
 interface Props {
   session: AuthSession;
+  // changes when the notifications screen closes; the unread badge is fetched again then
+  inboxVersion: number;
   onCalculated: (result: IqResult) => void;
   onLogout: () => void;
   onOpenNotifications: () => void;
@@ -30,16 +34,6 @@ const emptyForm: ProfileForm = {
   payments: [],
 };
 
-const impatienceHints: Record<number, string> = {
-  1: "Years, I'm in no hurry",
-  2: "A year or two",
-  3: "Several months",
-  4: "A few weeks",
-  5: "I want results right away",
-};
-
-const FROM_ITEMS_HINT = "Calculated from your payment items below.";
-
 // the form keeps digits only, so a saved 1250.50 (possible from web/API) must be loaded as "1251",
 // not "1250.5" - otherwise stripping the dot on save would turn it into 12505
 function toWholeAmount(value: number): string {
@@ -50,7 +44,8 @@ function toWholeAmount(value: number): string {
 // Not a scoring limit: very large incomes and debts are accepted and handled by the IQ rules
 const AMOUNT_MAX_DIGITS = 15;
 
-export default function ProfileScreen({ session, onCalculated, onLogout, onOpenNotifications }: Props) {
+export default function ProfileScreen({ session, inboxVersion, onCalculated, onLogout, onOpenNotifications }: Props) {
+  const { t } = useLanguage();
   const [form, setForm] = useState<ProfileForm>(emptyForm);
   const [kept, setKept] = useState<KeptProfileFields>({});
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -87,7 +82,7 @@ export default function ProfileScreen({ session, onCalculated, onLogout, onOpenN
       .catch((err) => {
         if (!active) return;
         setLoadFailed(true);
-        setError(err instanceof Error ? err.message : "Could not load the profile.");
+        setError(errorText(t, err));
       })
       .finally(() => active && setLoadingProfile(false));
     return () => {
@@ -104,7 +99,7 @@ export default function ProfileScreen({ session, onCalculated, onLogout, onOpenN
     return () => {
       active = false;
     };
-  }, [session.userId]);
+  }, [session.userId, inboxVersion]);
 
   // with payment items the Finance service computes expenses and installment from them; shown read-only here
   const totals = paymentTotals(form.payments);
@@ -115,23 +110,23 @@ export default function ProfileScreen({ session, onCalculated, onLogout, onOpenN
 
   const handleSubmit = async () => {
     if (loadFailed) {
-      setError("Your saved profile could not be loaded, so saving now would overwrite it. Try loading it again first.");
+      setError(t.loadFailedSaveBlocked);
       return;
     }
     if (!(Number(form.monthlyIncome) > 0)) {
-      setError("Monthly income must be greater than zero.");
+      setError(t.incomeRequired);
       return;
     }
     if (!isValidDay(form.incomeDay)) {
-      setError("Salary day must be between 1 and 31 (or empty).");
+      setError(t.salaryDayInvalid);
       return;
     }
     if (form.payments.some((row) => Number(row.amount) > 0 && !isValidDay(row.dueDay))) {
-      setError("Payment days must be between 1 and 31 (or empty).");
+      setError(t.paymentDayInvalid);
       return;
     }
     if (paymentsFromRows(form.payments).length > MAX_PAYMENT_ITEMS) {
-      setError(`At most ${MAX_PAYMENT_ITEMS} payment items.`);
+      setError(t.tooManyPaymentItems(MAX_PAYMENT_ITEMS));
       return;
     }
 
@@ -142,7 +137,7 @@ export default function ProfileScreen({ session, onCalculated, onLogout, onOpenN
       const result = await calculateIq(session.userId);
       onCalculated(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(t, err));
     } finally {
       setSubmitting(false);
     }
@@ -161,51 +156,54 @@ export default function ProfileScreen({ session, onCalculated, onLogout, onOpenN
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         {/* Sign out lives at the bottom: the top-right corner is covered by Expo Go's floating tools button */}
         <View style={styles.header}>
-          <Text style={styles.heading}>Financial profile</Text>
+          <Text style={styles.heading}>{t.financialProfile}</Text>
           <Text style={styles.email}>{session.email}</Text>
+          <View style={styles.toggle}>
+            <LanguageToggle />
+          </View>
         </View>
 
         <PrimaryButton
-          title={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
+          title={unread > 0 ? t.notificationsUnread(unread) : t.notifications}
           variant="outline"
           onPress={onOpenNotifications}
         />
         <View style={styles.gap} />
 
-        <Card title="Monthly">
-          <Field label="Income" value={form.monthlyIncome} onChangeText={update("monthlyIncome")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 50000" />
+        <Card title={t.cardMonthly}>
+          <Field label={t.income} value={form.monthlyIncome} onChangeText={update("monthlyIncome")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("50000")} />
           <Field
-            label="Salary day (1-31)"
+            label={t.salaryDay}
             value={form.incomeDay}
             onChangeText={(value) => setForm((prev) => ({ ...prev, incomeDay: value.replace(/\D/g, "") }))}
             keyboardType="number-pad"
             maxLength={2}
-            placeholder="No fixed day"
-            hint="Payment reminders and the cash forecast use it."
+            placeholder={t.noFixedDay}
+            hint={t.salaryDayHint}
           />
           <Field
-            label="Expenses"
+            label={t.expenses}
             value={totals.hasExpenses ? String(totals.expenses) : form.monthlyExpenses}
             onChangeText={update("monthlyExpenses")}
             keyboardType="number-pad"
             maxLength={AMOUNT_MAX_DIGITS}
-            placeholder="e.g. 25000"
+            placeholder={t.example("25000")}
             editable={!totals.hasExpenses}
-            hint={totals.hasExpenses ? FROM_ITEMS_HINT : undefined}
+            hint={totals.hasExpenses ? t.fromItemsHint : undefined}
           />
           <Field
-            label="Debt payment"
+            label={t.debtPayment}
             value={totals.hasCredit ? String(totals.credit) : form.monthlyDebtPayment}
             onChangeText={update("monthlyDebtPayment")}
             keyboardType="number-pad"
             maxLength={AMOUNT_MAX_DIGITS}
-            placeholder="e.g. 5000"
+            placeholder={t.example("5000")}
             editable={!totals.hasCredit}
-            hint={totals.hasCredit ? FROM_ITEMS_HINT : undefined}
+            hint={totals.hasCredit ? t.fromItemsHint : undefined}
           />
         </Card>
 
-        <Card title="Monthly payments">
+        <Card title={t.cardMonthlyPayments}>
           <PaymentItemsEditor
             rows={form.payments}
             onChange={(payments) => setForm((prev) => ({ ...prev, payments }))}
@@ -213,29 +211,29 @@ export default function ProfileScreen({ session, onCalculated, onLogout, onOpenN
           />
         </Card>
 
-        <Card title="Balances">
-          <Field label="Total debt" value={form.totalDebt} onChangeText={update("totalDebt")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 100000" />
-          <Field label="Cash reserve" value={form.cashReserve} onChangeText={update("cashReserve")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 30000" />
-          <Field label="Investments" value={form.investmentAmount} onChangeText={update("investmentAmount")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder="e.g. 10000" />
+        <Card title={t.cardBalances}>
+          <Field label={t.totalDebt} value={form.totalDebt} onChangeText={update("totalDebt")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("100000")} />
+          <Field label={t.cashReserve} value={form.cashReserve} onChangeText={update("cashReserve")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("30000")} />
+          <Field label={t.investments} value={form.investmentAmount} onChangeText={update("investmentAmount")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("10000")} />
         </Card>
 
-        <Card title="About you">
+        <Card title={t.cardAboutYou}>
           <OptionGroup<number>
-            label="How long can you wait to see a return?"
+            label={t.impatienceQuestion}
             value={form.impatienceLevel}
             onChange={(impatienceLevel) => setForm((prev) => ({ ...prev, impatienceLevel }))}
             options={[1, 2, 3, 4, 5].map((level) => ({ value: level, label: String(level) }))}
-            hint={impatienceHints[form.impatienceLevel]}
+            hint={t.impatienceHints[form.impatienceLevel]}
           />
         </Card>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {loadFailed ? (
-          <PrimaryButton title="Load my profile again" variant="outline" onPress={() => setLoadAttempt((n) => n + 1)} />
+          <PrimaryButton title={t.reloadProfile} variant="outline" onPress={() => setLoadAttempt((n) => n + 1)} />
         ) : null}
 
-        <PrimaryButton title="Save & calculate Financial IQ" onPress={handleSubmit} loading={submitting} />
-        <PrimaryButton title="Sign out" variant="outline" onPress={onLogout} />
+        <PrimaryButton title={t.saveAndCalculate} onPress={handleSubmit} loading={submitting} />
+        <PrimaryButton title={t.signOut} variant="outline" onPress={onLogout} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -248,6 +246,7 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.lg },
   heading: { fontSize: 24, fontWeight: "700", color: colors.text },
   email: { color: colors.muted, marginTop: 2 },
+  toggle: { marginTop: spacing.sm, alignSelf: "flex-start" },
   gap: { height: spacing.lg },
   error: { color: colors.danger, marginBottom: spacing.sm },
 });

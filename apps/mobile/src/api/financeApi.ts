@@ -1,7 +1,7 @@
 import type { ApiResult, FactorBreakdown, FinancialProfile, IqResult, KeptProfileFields, ProfileForm, Segment } from "../types";
 import { paymentTotals, paymentsFromRows } from "../lib/monthlyPayments";
 import { authorizedRequest } from "./authorizedRequest";
-import { ApiError, messageFrom } from "./http";
+import { errorFrom } from "./http";
 
 interface CalculateIqResponse {
   score: number;
@@ -20,7 +20,7 @@ export async function getProfile(userId: string): Promise<FinancialProfile | nul
 
   if (status === 404) return null;
   if (status !== 200 || !body?.data) {
-    throw new ApiError(messageFrom(body, "Could not load the profile."), status);
+    throw errorFrom(body, "loadProfileFailed", status);
   }
   return body.data;
 }
@@ -66,7 +66,7 @@ export async function saveProfile(userId: string, form: ProfileForm, kept: KeptP
   );
 
   if (status !== 200 || !body?.success) {
-    throw new ApiError(messageFrom(body, "Could not save the profile."), status);
+    throw errorFrom(body, "saveProfileFailed", status);
   }
 }
 
@@ -78,7 +78,7 @@ export async function calculateIq(userId: string): Promise<IqResult> {
   );
 
   if (status !== 200 || !body?.data) {
-    throw new ApiError(messageFrom(body, "Could not calculate the Financial IQ."), status);
+    throw errorFrom(body, "calculateFailed", status);
   }
 
   return {
