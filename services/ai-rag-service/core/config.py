@@ -44,17 +44,31 @@ class Settings:
     kafka_enabled: bool
     kafka_bootstrap_servers: str
     kafka_group_id: str
+    # RAG (rag/): FAQ search by meaning (pgvector + HNSW in ai_db) next to the keyword search; off by default, so
+    # tests, CI and the compose smoke test need neither the database nor the embedding model
+    rag_enabled: bool
+    # this service's own database (CLAUDE.md 3); the password comes separately, from AI_DB_PASSWORD (.env)
+    ai_db_url: str
+    ai_db_password: str
+    embedding_model: str
+    embedding_timeout_seconds: float
+    # a vector hit below this cosine similarity is ignored (scripts/rag_eval.py chose it on labelled questions)
+    rag_min_similarity: float
+    # with the vector side up, a keyword hit counts only above this similarity (filters off-topic stem matches)
+    rag_keyword_floor: float
 
 
 @lru_cache
 def get_settings() -> Settings:
     load_dotenv()
     return Settings(
-        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        # 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 (::1) first and Ollama and the .NET gateway
+        # listen on IPv4 only, so every call waited ~2 s for the fallback (measured 13 Dec: 2,470 ms -> 420 ms)
+        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
         ollama_model=os.getenv("OLLAMA_MODEL", "gemma3:4b"),
         llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
         llm_enabled=os.getenv("LLM_ENABLED", "true").lower() == "true",
-        gateway_base_url=os.getenv("GATEWAY_BASE_URL", "http://localhost:5000"),
+        gateway_base_url=os.getenv("GATEWAY_BASE_URL", "http://127.0.0.1:5000"),
         gateway_timeout_seconds=float(os.getenv("GATEWAY_TIMEOUT_SECONDS", "5")),
         assistant_mode=os.getenv("ASSISTANT_MODE", "router"),
         assistant_tools_model=os.getenv("ASSISTANT_TOOLS_MODEL", "llama3.1:8b"),
@@ -64,4 +78,11 @@ def get_settings() -> Settings:
         kafka_enabled=os.getenv("KAFKA_ENABLED", "false").lower() == "true",
         kafka_bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
         kafka_group_id=os.getenv("KAFKA_GROUP_ID", "ai-rag-service"),
+        rag_enabled=os.getenv("RAG_ENABLED", "false").lower() == "true",
+        ai_db_url=os.getenv("AI_DB_URL", "postgresql://ainvest@127.0.0.1:5432/ai_db"),
+        ai_db_password=os.getenv("AI_DB_PASSWORD", ""),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "embeddinggemma"),
+        embedding_timeout_seconds=float(os.getenv("EMBEDDING_TIMEOUT_SECONDS", "3")),
+        rag_min_similarity=float(os.getenv("RAG_MIN_SIMILARITY", "0.40")),
+        rag_keyword_floor=float(os.getenv("RAG_KEYWORD_FLOOR", "0.25")),
     )
