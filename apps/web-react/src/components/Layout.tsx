@@ -6,6 +6,7 @@ import { isAdminSession } from "../api/session";
 import { useAuth } from "../auth/useAuth";
 import { ROUTES } from "../lib/routes";
 import Button from "./Button";
+import Notice from "./Notice";
 import SegmentBadge from "./SegmentBadge";
 import type { Segment } from "../types/api";
 import "./notifications/notifications.css";
@@ -100,6 +101,45 @@ function NavItems({ onNavigate, unread, admin }: { onNavigate?: () => void; unre
   );
 }
 
+// An unverified account is reminded, not stopped (the verification page itself comes once, right after
+// registration). "Sonra" hides the reminder until the tab is closed; "Doğrula" mails a fresh code and opens the page.
+const REMINDER_DISMISSED_KEY = "ainvest.verifyReminderDismissed";
+
+function readDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(REMINDER_DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function VerifyReminder() {
+  const navigate = useNavigate();
+  const [dismissed, setDismissed] = useState(readDismissed);
+  if (dismissed) return null;
+  const dismiss = () => {
+    try {
+      sessionStorage.setItem(REMINDER_DISMISSED_KEY, "1");
+    } catch {
+      // storage blocked: hidden until the next reload only
+    }
+    setDismissed(true);
+  };
+  return (
+    <div className="verify-reminder" data-testid="verify-reminder">
+      <Notice tone="warning" title="E-posta adresin doğrulanmadı">
+        Doğrularsan şifreni unuttuğunda sıfırlama kodu sana ulaşır.{" "}
+        <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.verifyEmail, { state: { sendCode: true } })}>
+          Doğrula
+        </Button>{" "}
+        <Button variant="ghost" size="sm" onClick={dismiss}>
+          Sonra
+        </Button>
+      </Notice>
+    </div>
+  );
+}
+
 // shell of every signed-in page: header (brand, navigation, e-mail, Çıkış), main content, footer
 export default function Layout() {
   const { session, logout } = useAuth();
@@ -172,6 +212,7 @@ export default function Layout() {
         ) : null}
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
+        {!admin && session?.emailVerified === false && location.pathname !== ROUTES.verifyEmail ? <VerifyReminder /> : null}
         <Outlet />
       </main>
     </div>

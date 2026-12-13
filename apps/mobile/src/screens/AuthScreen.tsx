@@ -11,7 +11,8 @@ import { colors, spacing } from "../theme";
 import type { AuthSession } from "../types";
 
 interface Props {
-  onAuthenticated: (session: AuthSession) => void;
+  // isNew: the account was just registered (the app then asks for the e-mailed code once)
+  onAuthenticated: (session: AuthSession, isNew: boolean) => void;
   // the previous session ran out: say so until the user acts
   sessionExpired?: boolean;
 }
@@ -46,7 +47,7 @@ export default function AuthScreen({ onAuthenticated, sessionExpired = false }: 
       const session = isLogin
         ? await login(email.trim(), password)
         : await register(email.trim(), password);
-      onAuthenticated(session);
+      onAuthenticated(session, !isLogin);
     } catch (err) {
       setError(errorText(t, err));
     } finally {

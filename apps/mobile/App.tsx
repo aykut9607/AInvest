@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { BackHandler, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import TabBar, { type Tab } from "./src/components/TabBar";
+import VerifyReminder from "./src/components/VerifyReminder";
 import AdminScreen from "./src/screens/AdminScreen";
 import AssistantScreen from "./src/screens/AssistantScreen";
 import AuthScreen from "./src/screens/AuthScreen";
@@ -13,7 +14,8 @@ import ProfileScreen from "./src/screens/ProfileScreen";
 import ResultScreen from "./src/screens/ResultScreen";
 import VerifyEmailScreen from "./src/screens/VerifyEmailScreen";
 import { getLatestIq } from "./src/api/financeApi";
-import { onSessionExpired, setSession as storeSession } from "./src/api/session";
+import { resumeSession } from "./src/api/resumeSession";
+import { getSession, onSessionExpired, setSession as storeSession } from "./src/api/session";
 import { LanguageProvider, useLanguage } from "./src/i18n";
 import { colors, segmentColor, spacing } from "./src/theme";
 import type { AuthSession, IqResult, Segment } from "./src/types";
@@ -48,8 +50,14 @@ export default function App() {
   const [sessionExpired, setSessionExpired] = useState(false);
   // bumped when the notifications tab is left, so the profile's unread badge is fetched again
   const [inboxVersion, setInboxVersion] = useState(0);
-  // after registration (or signing in unverified) the verification screen comes first, until the code or "Later"
+  // right after registration the verification screen comes first, until the code or "Later"; from the reminder
+  // it opens again with a fresh code (verifySendCode)
   const [verifyPending, setVerifyPending] = useState(false);
+  const [verifySendCode, setVerifySendCode] = useState(false);
+  // "Later" on the reminder hides it until the app is started again
+  const [reminderDismissed, setReminderDismissed] = useState(false);
+  // true while the stored refresh token is traded for a new pair at start-up
+  const [restoring, setRestoring] = useState(true);
   // latest IQ for the top bar: undefined = unknown / unreachable, null = nothing calculated yet
   const [headerIq, setHeaderIq] = useState<HeaderIq>(undefined);
   const isAdmin = session?.role === "ADMIN";
@@ -80,6 +88,8 @@ export default function App() {
     setResult(null);
     setTab("profile");
     setVerifyPending(false);
+    setVerifySendCode(false);
+    setReminderDismissed(false);
     setHeaderIq(undefined);
     setSession(null);
   };
@@ -93,12 +103,40 @@ export default function App() {
     return () => onSessionExpired(null);
   }, []);
 
-  const signIn = (newSession: AuthSession) => {
+  // isNew: just registered, so the verification screen opens once; a later sign-in only gets the reminder
+  const signIn = (newSession: AuthSession, isNew = false) => {
     storeSession(newSession);
     setSessionExpired(false);
     setTab("profile");
-    setVerifyPending(newSession.emailVerified === false);
+    setVerifySendCode(false);
+    setVerifyPending(isNew && newSession.emailVerified === false);
     setSession(newSession);
+  };
+
+  // opens signed in when the device still holds an accepted refresh token
+  useEffect(() => {
+    let cancelled = false;
+    resumeSession()
+      .then((resumed) => {
+        if (!cancelled && resumed) signIn(resumed);
+      })
+      .finally(() => {
+        if (!cancelled) setRestoring(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const verificationDone = (verified: boolean) => {
+    setVerifyPending(false);
+    setVerifySendCode(false);
+    if (verified && session) {
+      // the API layer may have refreshed the tokens meanwhile: start from its copy
+      const updated = { ...(getSession() ?? session), emailVerified: true };
+      storeSession(updated);
+      setSession(updated);
+    }
   };
 
   // Android back button: any tab -> profile, on the profile the default behaviour (leave the app)
@@ -128,15 +166,29 @@ export default function App() {
       <SafeAreaProvider>
         <SafeAreaView style={styles.root}>
           <StatusBar style="dark" />
-          {!session ? (
+          {restoring ? (
+            <View style={styles.splash}>
+              <Text style={styles.splashBrand}>AInvest</Text>
+              <ActivityIndicator color={colors.primary} />
+            </View>
+          ) : !session ? (
             <AuthScreen onAuthenticated={signIn} sessionExpired={sessionExpired} />
           ) : isAdmin ? (
             <AdminScreen onLogout={logout} />
           ) : verifyPending ? (
-            <VerifyEmailScreen email={session.email} onDone={() => setVerifyPending(false)} />
+            <VerifyEmailScreen email={session.email} onDone={verificationDone} sendOnOpen={verifySendCode} />
           ) : (
             <>
               <IqBar iq={headerIq} />
+              {session.emailVerified === false && !reminderDismissed ? (
+                <VerifyReminder
+                  onVerify={() => {
+                    setVerifySendCode(true);
+                    setVerifyPending(true);
+                  }}
+                  onDismiss={() => setReminderDismissed(true)}
+                />
+              ) : null}
               <View style={styles.fill}>
                 {/* the profile stays mounted under the other tabs, so unsaved edits survive a visit to them */}
                 <View style={[styles.fill, tab !== "profile" && styles.hidden]}>
@@ -175,6 +227,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   hidden: { display: "none" },
+  splash: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md },
+  splashBrand: { fontSize: 32, fontWeight: "800", color: colors.primary },
   iqBar: {
     flexDirection: "row",
     justifyContent: "space-between",

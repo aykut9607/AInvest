@@ -299,13 +299,16 @@ const tr = {
     asset: "Varlık",
     nominal: "TL olarak",
     real: "Enflasyondan sonra",
+    // the narrow four-column table: "Enflasyondan" does not fit its column and broke mid-word
+    realShort: "Enflasyon sonrası",
     realYearly: "Yıllık reel",
     pickTitle: "Sepetin için varlık seç",
     basketTitle: "Seçtiğin sepet (eşit ağırlık)",
     basket: (names: string, lump: string, lumpReal: string, monthly: string, monthlyReal: string) =>
       `${names}: bir kerede yatırılan 1 TL ${lump}, enflasyondan sonra ${lumpReal}. Her ay düzenli yatıranda ${monthly}, enflasyondan sonra ${monthlyReal}.`,
     missing: (list: string) => `Bu dönemde verisi olmayan: ${list}.`,
-    since: (name: string, since: string) => `${name} (verisi ${since}'den başlıyor)`,
+    // no case suffix after the date: it would depend on how the year is read out
+    since: (name: string, since: string) => `${name} (veri başlangıcı: ${since})`,
     sources: (list: string) => `Kaynak: ${list}. Hisse endekslerinde temettüler dahil değil.`,
   },
 };
@@ -497,6 +500,7 @@ const en: PortfolioStrings = {
     asset: "Asset",
     nominal: "In TL",
     real: "After inflation",
+    realShort: "After inflation",
     realYearly: "Real per year",
     pickTitle: "Pick assets for your basket",
     basketTitle: "Your basket (equal weights)",

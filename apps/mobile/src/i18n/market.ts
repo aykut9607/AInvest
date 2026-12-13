@@ -169,7 +169,10 @@ const tr = {
   backtestTrades: "Testteki işlemler",
   byIqTitle: "IQ'ya göre kasa",
   byIqText: "Aynı işlemler; işlem başı risk IQ ile büyür (IQ 0 → %1, IQ 50 → %2, IQ 100 → %3). Başlangıç 1.000 $.",
+  byIqTrades: (n: number, win: string) => `Üç satırda da aynı ${n} işlem, başarı ${win}.`,
   riskShort: "Risk",
+  gainShort: "Getiri",
+  drawdownShort: "Düşüş",
   noBacktestTrades: "Bu testte işlem açılmadı.",
   noTradesTitle: "İşlem yok",
 
@@ -401,7 +404,10 @@ const en: MarketStrings = {
   backtestTrades: "Trades in the test",
   byIqTitle: "Balance by IQ",
   byIqText: "The same trades; the risk per trade grows with the IQ (IQ 0 → 1%, IQ 50 → 2%, IQ 100 → 3%). Start: 1,000 $.",
+  byIqTrades: (n: number, win: string) => `The same ${n} trades in every row, ${win} won.`,
   riskShort: "Risk",
+  gainShort: "Return",
+  drawdownShort: "Drawdown",
   noBacktestTrades: "No trade was opened in this test.",
   noTradesTitle: "No trades",
 

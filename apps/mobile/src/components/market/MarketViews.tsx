@@ -340,23 +340,31 @@ export function BacktestView({ backtest, onOpen, title }: { backtest: MarketBack
   const until = Math.max(0, ...Object.values(backtest.to));
   const control = Object.keys(backtest.control).length > 0;
   const common = backtest.real.ALL?.account ?? (assets.length === 1 ? backtest.real[assets[0]].account : undefined);
-  const headers = ["", m.trades, m.winShort, m.averageRShort, m.profitFactor, m.account, m.drawdown];
+  // the balance first: on a phone the columns after the third need a side scroll
+  const headers = ["", m.account, m.drawdown, m.trades, m.winShort, m.averageRShort, m.profitFactor];
   if (control) headers.push(m.randomEntry);
   return (
     <View>
       {backtest.byIq && backtest.byIq.length > 1 ? (
         <Card title={m.byIqTitle}>
           <Muted>{m.byIqText}</Muted>
+          {/* the trades and the win rate are the same in every row, so they go in one line and the balance fits a
+              phone without the side scroll that used to hide it */}
+          <Muted>
+            {m.byIqTrades(
+              backtest.byIq[0].trades,
+              backtest.byIq[0].winRate === undefined ? m.dash : f.percent(100 * backtest.byIq[0].winRate, 1)
+            )}
+          </Muted>
           <Table
-            headers={["IQ", m.riskShort, m.trades, m.winShort, m.account, m.drawdown]}
-            width={96}
-            firstWidth={70}
+            headers={["IQ", m.riskShort, m.account, m.gainShort, m.drawdownShort]}
+            width={68}
+            firstWidth={64}
             rows={backtest.byIq.map((r) => [
               { text: `IQ ${r.iq}`, bold: true },
               f.percent(r.riskPercent, 1),
-              String(r.trades),
-              r.winRate === undefined ? m.dash : f.percent(100 * r.winRate, 1),
-              { text: `${f.usd(r.end, 0)} · ${f.signedPercent(r.percent)}`, tone: toneOf(r.percent) },
+              { text: f.usd(r.end, 0), tone: toneOf(r.percent), bold: true },
+              { text: f.signedPercent(r.percent), tone: toneOf(r.percent) },
               r.maxDrawdownPercent === undefined ? m.dash : f.percent(r.maxDrawdownPercent, 1),
             ])}
           />
@@ -366,19 +374,19 @@ export function BacktestView({ backtest, onOpen, title }: { backtest: MarketBack
         <Muted>{m.backtestSubtitle(f.day(backtest.from), until ? f.day(until) : null, backtest.iq, control)}</Muted>
         <Table
           headers={headers}
-          width={96}
-          firstWidth={120}
+          width={112}
+          firstWidth={96}
           rows={assets.map((a) => {
             const r = backtest.real[a];
             const c = backtest.control[a];
             const row: (string | Cell)[] = [
               { text: f.asset(a), bold: true },
+              { text: `${f.usd(r.account.end, 0)} · ${f.signedPercent(r.account.percent)}`, tone: toneOf(r.account.percent) },
+              r.account.maxDrawdownPercent === undefined ? m.dash : f.percent(r.account.maxDrawdownPercent, 1),
               String(r.all.n),
               r.all.winRate === undefined ? m.dash : f.percent(100 * r.all.winRate, 1),
               r.all.averageR === undefined ? m.dash : f.signed(r.all.averageR),
               r.all.profitFactor === undefined || r.all.profitFactor === null ? m.dash : f.plain(r.all.profitFactor, 2),
-              { text: `${f.usd(r.account.end, 0)} · ${f.signedPercent(r.account.percent)}`, tone: toneOf(r.account.percent) },
-              r.account.maxDrawdownPercent === undefined ? m.dash : f.percent(r.account.maxDrawdownPercent, 1),
             ];
             if (control) row.push(c ? f.signedPercent(c.account.percent) : m.dash);
             return row;
