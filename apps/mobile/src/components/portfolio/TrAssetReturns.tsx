@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import Card from "../Card";
-import { Segmented, Table } from "../market/parts";
+import { Table } from "../market/parts";
 import { getTrAssetReturns, type TrAssetReturns as Report } from "../../api/marketApi";
 import { useMarket } from "../market/format";
 import { useLanguage } from "../../i18n";
@@ -53,7 +53,23 @@ export default function TrAssetReturns() {
   return (
     <Card title={a.title}>
       <Text style={portfolioStyles.muted}>{a.intro}</Text>
-      <Segmented tabs={PERIODS.map((p) => ({ id: p, label: a.period(Number(p)) }))} value={period} onChange={setPeriod} />
+      {/* wrapping chips rather than the market tabs' horizontal scroller: on a phone "20 years" fell off the screen */}
+      <View style={[styles.chips, styles.periods]} accessibilityRole="radiogroup">
+        {PERIODS.map((p) => {
+          const selected = p === period;
+          return (
+            <Pressable
+              key={p}
+              onPress={() => setPeriod(p)}
+              style={[styles.chip, selected && styles.chipSelected]}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+            >
+              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{a.period(Number(p))}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
       {failure ? <Text style={portfolioStyles.error}>{error(failure)}</Text> : null}
       {data === undefined && !failure ? (
         <View style={styles.row}>
@@ -68,9 +84,10 @@ export default function TrAssetReturns() {
 
           <Text style={styles.subtitle}>{a.lumpTitle}</Text>
           <Table
-            headers={[a.asset, a.nominal, a.real, a.realYearly]}
-            firstWidth={130}
-            width={96}
+            headers={[a.asset, a.nominal, a.realShort, a.realYearly]}
+            // four columns fit a 360 dp phone without the side scroll that hid the yearly column
+            firstWidth={112}
+            width={72}
             rows={data.lumpSum.map((r, i) => [
               { text: `${i + 1}. ${r.name}`, bold: true },
               times(r.nominal),
@@ -83,7 +100,7 @@ export default function TrAssetReturns() {
           <Text style={portfolioStyles.muted}>{a.monthlyNote}</Text>
           <Table
             headers={[a.asset, a.nominal, a.real]}
-            firstWidth={130}
+            firstWidth={112}
             width={96}
             rows={data.monthly.map((r, i) => [
               { text: `${i + 1}. ${r.name}`, bold: true },
@@ -125,7 +142,7 @@ export default function TrAssetReturns() {
           ) : null}
 
           {data.missing.length ? (
-            <Text style={portfolioStyles.muted}>{a.missing(data.missing.map((m) => a.since(m.name, m.since)).join(", "))}</Text>
+            <Text style={portfolioStyles.muted}>{a.missing(data.missing.map((m) => a.since(m.name, until(m.since))).join(", "))}</Text>
           ) : null}
           <Text style={portfolioStyles.muted}>{a.sources(data.sources.map((s) => s.name).join("; "))}</Text>
         </View>
@@ -139,6 +156,7 @@ const styles = StyleSheet.create({
   gap: { gap: spacing.sm, marginTop: spacing.sm },
   subtitle: { fontWeight: "700", color: colors.text, marginTop: spacing.sm },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  periods: { marginTop: spacing.md },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 16, paddingHorizontal: spacing.md, paddingVertical: 6 },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.text },

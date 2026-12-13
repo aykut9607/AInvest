@@ -33,7 +33,7 @@ describe("TrAssetReturns", () => {
     expect(html).toContain("−%11,9");
     expect(html).toContain("Seçtiğin sepet");
     expect(html).toContain("×6,14");
-    expect(html).toContain("Bitcoin (TL) (verisi 2014-09");
+    expect(html).toContain("Bitcoin (TL) (veri başlangıcı: Eylül 2014)");
   });
 
   it("asks for a choice when no asset is ticked", () => {

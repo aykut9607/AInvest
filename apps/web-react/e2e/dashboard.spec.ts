@@ -41,20 +41,23 @@ test("loads the warnings (or says there is nothing to warn about)", async () => 
   await expect(warnings.getByText(/Önemli bir uyarı yok|KRİTİK|UYARI|BİLGİ|temel uyarı listesi/).first()).toBeVisible();
 });
 
-test("draws the score history with four points and shows it as a table", async () => {
+test("draws the score history (at least the four seeded points) and shows the same points as a table", async () => {
   const trend = card("Skor geçmişi");
-  await expect(trend.getByTestId("trend-point")).toHaveCount(4);
+  const points = trend.getByTestId("trend-point");
+  // every run of the seed script adds demo.trend's four calculations again, so a reseeded stack has more
+  await expect(points.nth(3)).toBeVisible();
+  const count = await points.count();
 
   const toggle = trend.getByRole("button", { name: "Tablo" });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   const rows = trend.getByTestId("trend-table").locator("tbody tr");
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(count);
   await expect(rows.first()).toContainText("–");
   await expect(rows.last()).toContainText(/92|97/);
 
   await toggle.click();
-  await expect(trend.getByTestId("trend-point")).toHaveCount(4);
+  await expect(points).toHaveCount(count);
 });
 
 test("the Coach explains the score on demand", async () => {

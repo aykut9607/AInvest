@@ -135,7 +135,7 @@ export function ReportView({ data, chosen, onToggle }: { data: Report; chosen: s
 
       {data.missing.length ? (
         <p className="market-sub">
-          Bu dönemde verisi olmayan: {data.missing.map((m) => `${m.name} (verisi ${m.since}'den başlıyor)`).join(", ")}.
+          Bu dönemde verisi olmayan: {data.missing.map((m) => `${m.name} (veri başlangıcı: ${monthName(m.since)})`).join(", ")}.
         </p>
       ) : null}
       <p className="market-sub">
