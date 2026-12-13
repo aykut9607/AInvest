@@ -10,9 +10,13 @@ Endpoints (all under the gateway's /ai route):
 
 Kafka (KAFKA_ENABLED=true, off by default): consumes financial-iq.calculated.v1 and publishes
 ai.insight.generated.v1 / ai.insight.failed.v1 (messaging/).
+
+RAG (RAG_ENABLED=true, off by default): the assistant's FAQ search adds pgvector similarity in ai_db to the keyword
+search (rag/).
 """
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -24,6 +28,7 @@ from adapters.gateway import GatewayDenied, GatewayUnavailable
 from api.routers import assistant, explain, insights
 from core.config import get_settings
 from core.telemetry import setup_telemetry
+from rag import retriever
 
 logging.basicConfig(level=logging.INFO)
 
@@ -37,9 +42,20 @@ async def lifespan(_: FastAPI):
         from messaging.kafka import KafkaInsightService
         kafka = KafkaInsightService(settings)
         kafka.start()
+    if settings.rag_enabled:
+        # off by default for the same reason; on: index the FAQ in the background, search by keywords meanwhile
+        from rag.embeddings import OllamaEmbedder
+        from rag.store import PgVectorStore
+        semantic = retriever.SemanticSearch(
+            PgVectorStore(settings.ai_db_url, settings.ai_db_password),
+            OllamaEmbedder(settings.ollama_base_url, settings.embedding_model, settings.embedding_timeout_seconds),
+            settings.rag_min_similarity, settings.rag_keyword_floor)
+        retriever.configure(semantic)
+        threading.Thread(target=semantic.index, name="rag-index", daemon=True).start()
     try:
         yield
     finally:
+        retriever.configure(None)
         if kafka is not None:
             await kafka.stop()
 
@@ -98,6 +114,8 @@ def health():
         "toolsModel": settings.assistant_tools_model,
         "portfolioSource": settings.portfolio_source,
         "kafka": settings.kafka_enabled,
+        # off | indexing | ready | unavailable (FAQ search falls back to keywords unless ready or indexing)
+        "rag": retriever.rag_state(),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

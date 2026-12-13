@@ -22,7 +22,30 @@ orders or promises, also without numbers) and the number check; otherwise the de
 - **OpenTelemetry** (`core/telemetry.py`, like Portfolio): only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; service
   name `ai-rag-service`. FastAPI and httpx (gateway, Ollama) are instrumented; Kafka has manual consumer / producer
   spans with `ainvest.correlation_id`, and the insight carries `traceparent` in its headers.
+- **RAG** (`RAG_ENABLED=true`, off by default; 13 Dec): the assistant's FAQ search (`rag/`) fuses the keyword
+  search with vector similarity. The FAQ (`rag/faq.py`, 35 entries: the scoring rules and how the platform's
+  features work) is embedded by a local Ollama model (`embeddinggemma`, 768 dimensions, Turkish included) into
+  `rag_documents` in `ai_db`, searched by cosine distance through an HNSW index (pgvector 0.8). At start-up a
+  background thread embeds only new or changed entries (hash of text + model); by hand: `python -m rag.indexer`.
+  Fusion: reciprocal rank fusion; a vector hit counts at similarity ≥ 0.40, a keyword hit only at ≥ 0.25 (filters
+  stem matches like "nerede"/"nereden"). With RAG on, a question no intent claims goes to the FAQ when the search
+  finds an entry by meaning. Embedding model or database down → keywords only, the vector side is retried after
+  30 s; `/health` → `rag`: `off | indexing | ready | unavailable`.
+  Measured with `python -m scripts.rag_eval` on 63 labelled questions worded without the FAQ's words + 10 off-topic
+  ones (`scripts/rag_questions.json`, results `scripts/rag_eval_embeddinggemma.json`):
+
+  | Method | hit@1 | hit@2 | MRR | off-topic answered |
+  |---|---|---|---|---|
+  | keyword (before) | 0.70 | 0.79 | 0.77 | 0.30 |
+  | vector only (≥ 0.40) | 0.83 | 0.86 | 0.85 | 0.00 |
+  | **hybrid** (0.40 / 0.25) | **0.90** | **0.92** | **0.92** | **0.00** |
+
+  Median latency: embedding 41 ms, pgvector search 25 ms. `localhost` → `127.0.0.1` in the defaults: on Windows
+  `localhost` tried IPv6 first and every Ollama / gateway call waited ~2 s (embedding 2,470 ms → 41 ms with a pooled
+  client). Integration test against the real pieces: `$env:AINVEST_INTEGRATION_TESTS="1"`,
+  `tests/test_rag_integration.py` (own table, dropped afterwards).
 - **OpenAPI:** `contracts/openapi/ai-rag-service.yaml` is generated from `app.openapi()`;
   `tests/test_openapi_contract.py` fails when it differs (regenerate with `OPENAPI_WRITE=1`).
 
-Tests: `.\venv\Scripts\python.exe -m pytest` (fake model, fake gateway, fake Kafka; no Ollama, no broker).
+Tests: `.\venv\Scripts\python.exe -m pytest` (fake model, fake gateway, fake Kafka, fake embedder and vector store;
+no Ollama, no broker, no database).

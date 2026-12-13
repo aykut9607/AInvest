@@ -28,7 +28,7 @@ from core.fmt import date_tr, num
 from core.injection import looks_like_injection
 from core.number_check import allowed_from
 from core.text import tr_lower
-from rag.retriever import search
+from rag.retriever import faq_answers, search
 from schemas.assistant import AskResponse, AssistantMode
 from schemas.explain import FactorBreakdown
 from schemas.portfolio import PortfolioProposal
@@ -53,7 +53,9 @@ INTENTS: dict[str, str] = {
     "IQ_TREND": "Finansal IQ skorunun geçmişi ve değişimi",
     "WARNINGS": "uyarılar, riskler, dikkat edilmesi gerekenler",
     "PORTFOLIO": "portföy önerisi, yatırım dağılımı, nereye yatırım yapılacağı",
-    "FAQ": "uygulama ve kurallar hakkında genel sorular (Finansal IQ nedir, nasıl hesaplanır, verilerim nereye gidiyor)",
+    "FAQ": "uygulamanın nasıl çalıştığı ve kuralları (Finansal IQ nedir, nasıl hesaplanır, verilerim nereye gidiyor, "
+           "bildirimler, ödeme hatırlatmaları, nakit tahmini, portföy türleri, piyasa sayfası, e-posta doğrulama, "
+           "şifre sıfırlama)",
     "FX_RATE": "döviz kuru: dolar veya euro kaç TL",
     "MARKET_PRICE": "piyasa fiyatı: kripto para, hisse, altın fiyatı",
     "OTHER": "finansla ilgisi olmayan ya da yukarıdakilere uymayan sorular",
@@ -109,7 +111,9 @@ TOOLS: list[dict] = [
         ("get_fx_rate", "Güncel döviz kuru: 1 dolar veya 1 euro kaç TL.",
          {"currency": {"type": "string", "enum": ["USD", "EUR"], "description": "USD (dolar) veya EUR (euro)"}}),
         ("search_faq", "AInvest ve Finansal IQ hakkında genel bilgiler: nedir, nasıl hesaplanır, verilerin gizliliği, "
-                       "yatırım tavsiyesi olup olmadığı.", {"query": {"type": "string", "description": "aranacak konu"}}),
+                       "yatırım tavsiyesi olup olmadığı, bildirimler ve hatırlatmalar, nakit tahmini, portföy türleri, "
+                       "piyasa sayfası, hesap ve şifre işlemleri.",
+         {"query": {"type": "string", "description": "aranacak konu"}}),
     ]
 ]
 _TOOL_INTENT = {"get_financial_profile": "PROFILE_SUMMARY", "get_financial_iq": "IQ_SCORE",
@@ -135,7 +139,14 @@ _CURRENCIES = {"USD": ("dolar", re.compile(r"dolar|\busd\b")), "EUR": ("euro", r
 def keyword_intents(question: str) -> list[str]:
     lowered = tr_lower(question)
     found = [intent for intent, pattern in _KEYWORDS if pattern.search(lowered)]
-    return found[:3] or ["OTHER"]
+    return found[:3] or _faq_or_other(question)
+
+
+def _faq_or_other(question: str) -> list[str]:
+    """A question no intent claimed may still be about the app in the user's own words ("faturamı unutmamam için
+    kaç gün önce haber verilir?"): with RAG on, the FAQ answers it when the search finds an entry by meaning. With RAG
+    off nothing changes (a keyword-only FAQ hit is too loose to overrule OTHER)."""
+    return ["FAQ"] if faq_answers(question) else ["OTHER"]
 
 
 def router_intents(question: str, llm: JsonChatModel | None) -> list[str]:
@@ -145,6 +156,8 @@ def router_intents(question: str, llm: JsonChatModel | None) -> list[str]:
             picked = llm.chat_json(_ROUTER_PROMPT, f"<soru>\n{question}\n</soru>", _ROUTER_SCHEMA).get("intents")
             if isinstance(picked, list):
                 valid = list(dict.fromkeys(i for i in picked if i in INTENTS))[:3]
+                if valid == ["OTHER"]:
+                    return _faq_or_other(question)
                 if valid:
                     return valid
         except LlmUnavailable as error:
@@ -300,6 +313,9 @@ def deterministic_answer(question: str, data: UserData) -> tuple[str, list[str]]
     gathered = _gather_all(supported, data, question)
     if not gathered.lines and gathered.missing == [FX_UNAVAILABLE]:
         return FX_UNAVAILABLE_REPLY, intents
+    if supported == ["FAQ"] and gathered.lines:
+        # the FAQ answers are written for the user already: the best one as it is, not "Soru: ...; Cevap: ..."
+        return next(line.removeprefix("Cevap: ") for line in gathered.lines if line.startswith("Cevap: ")), intents
     # a line may be whole sentences (the portfolio reasons): its own full stop would double the one added below
     parts = [line.lstrip("- ").rstrip(".") for line in gathered.lines if not line.endswith(":")]
     parts += [f"Bu bilgi yok: {m.lower()}" for m in gathered.missing]
