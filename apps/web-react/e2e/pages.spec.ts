@@ -21,6 +21,17 @@ test("demo.low: Turkey asset returns, every 4.4 tab and the admin page", async (
   test.setTimeout(120_000);
   await signInToDashboard(page, DEMO_EMAIL);
 
+  await test.step("unverified e-mail: the sign-in is not stopped, a reminder can be put off for the session", async () => {
+    // the demo accounts never entered a code; "Doğrula" would mail one, so only "Sonra" is pressed here
+    const reminder = page.getByTestId("verify-reminder");
+    await expect(reminder).toContainText("E-posta adresin doğrulanmadı");
+    await expect(reminder.getByRole("button", { name: "Doğrula" })).toBeVisible();
+    await reminder.getByRole("button", { name: "Sonra" }).click();
+    await expect(reminder).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId("verify-reminder")).toHaveCount(0);
+  });
+
   await test.step("portfolio: asset returns by period, the chosen basket, assets without data", async () => {
     await openFromMenu(page, "Portföy", /\/portfoy$/);
     const card = page.getByRole("region", { name: "Türkiye'de hangi varlık ne kazandırdı?" });

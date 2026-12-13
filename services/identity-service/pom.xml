@@ -103,9 +103,34 @@
     </dependencies>
     <build>
         <plugins>
+            <!-- Lombok as an explicit annotation processor: since JDK 23 javac no longer runs processors found on the
+                 class path by itself, so without this a newer local JDK compiles without the generated getters.
+                 The version is the one Spring Boot manages; JDK 21 (CI, Docker) behaves the same. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <!-- Lombok is needed only at compile time; keep it out of the runnable jar -->
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
             </plugin>
             <!-- exposes each dependency's jar path as a property, e.g. ${org.mockito:mockito-core:jar} -->
             <plugin>

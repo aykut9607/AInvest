@@ -6,6 +6,7 @@ import { sessionFromTokens } from "./session";
 interface AuthResponse {
   accessToken: string;
   refreshToken: string;
+  emailVerified?: boolean;
 }
 
 // The /auth routes need no token at the gateway. POST /auth/login is limited to 5 attempts a minute per IP
@@ -63,7 +64,8 @@ async function authenticate(path: string, payload: object, fallback: string, ema
     throw errorFrom(response, fallback);
   }
   try {
-    return sessionFromTokens(body.accessToken, body.refreshToken, email);
+    const session = sessionFromTokens(body.accessToken, body.refreshToken, email);
+    return typeof body.emailVerified === "boolean" ? { ...session, emailVerified: body.emailVerified } : session;
   } catch {
     throw new ApiError("Kimlik servisinden gelen oturum bilgisi okunamadı.", status);
   }

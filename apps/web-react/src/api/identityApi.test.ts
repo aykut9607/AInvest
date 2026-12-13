@@ -19,6 +19,15 @@ describe("identityApi", () => {
     expect(session).toEqual({ accessToken: token, refreshToken: "r1", userId: "u-42", email: "demo.medium@ainvest.local" });
   });
 
+  it("keeps Identity's emailVerified answer on the session", async () => {
+    const token = makeJwt({ sub: "u-7", email: "new@ainvest.local" });
+    mockFetch(() => json(200, { accessToken: token, refreshToken: "r2", emailVerified: false }));
+
+    const session = await login("new@ainvest.local", "Demo12345!");
+
+    expect(session.emailVerified).toBe(false);
+  });
+
   it("explains a login 429 in Turkish with the wait", async () => {
     mockFetch(() => empty(429, { "Retry-After": "30" }));
 

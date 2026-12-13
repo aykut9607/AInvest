@@ -848,6 +848,11 @@ svg {
   --notice-bar: var(--color-good);
 }
 
+/* the unverified-e-mail reminder above the page content */
+.verify-reminder {
+  margin-bottom: var(--space-4, 16px);
+}
+
 /* ---- spinner -------------------------------------------------------------------------------------------------- */
 
 .spinner {

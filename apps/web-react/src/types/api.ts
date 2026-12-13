@@ -12,6 +12,8 @@ export interface AuthSession {
   // JWT "sub" claim (UUID) from the Identity service: the userId in every other service
   userId: string;
   email: string;
+  // from Identity's AuthResponse: false until the e-mailed code is entered (absent in sessions stored before this)
+  emailVerified?: boolean;
 }
 
 // ---- .NET Result envelope ------------------------------------------------------------------------------------------
