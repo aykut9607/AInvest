@@ -33,15 +33,24 @@ class ToolChatModel(Protocol):
 
 
 class OllamaChatModel:
-    def __init__(self, base_url: str, model: str, timeout_seconds: float):
+    def __init__(self, base_url: str, model: str, timeout_seconds: float, keep_alive: str | None = None,
+                 answer_cache_seconds: float = 0):
         self.model = model
         self._url = base_url.rstrip("/") + "/api/chat"
         self._timeout = timeout_seconds
+        # How long Ollama keeps the model in RAM after a call (its default is 5 min). Reloading gemma3:4b on a CPU
+        # server costs seconds on the first click after a pause. Bounded on purpose, never "-1" by default: the model
+        # holds ~3-4 GB while loaded. None = Ollama's default (the 8B tools model is not held longer).
+        self._keep_alive = keep_alive or None
+        # > 0: generate_checked may reuse an answer that passed the checks for the same prompt (services/checked.py)
+        self.answer_cache_seconds = answer_cache_seconds
 
     def _post(self, payload: dict) -> dict:
+        body = {"model": self.model, "stream": False, **payload}
+        if self._keep_alive:
+            body["keep_alive"] = self._keep_alive
         try:
-            response = httpx.post(self._url, json={"model": self.model, "stream": False, **payload},
-                                  timeout=self._timeout)
+            response = httpx.post(self._url, json=body, timeout=self._timeout)
             response.raise_for_status()
             return response.json().get("message", {})
         except (httpx.HTTPError, ValueError) as error:
