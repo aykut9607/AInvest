@@ -2,6 +2,7 @@
 //
 //   npm run build:apk -- https://api.example.com          the build for testers (HTTPS gateway)
 //   npm run build:apk -- http://192.168.1.20:5000         a phone on the same Wi-Fi (cleartext allowed, see plugin)
+//   npm run build:apk -- https://api.example.com --aab    the bundle for the Play Store (raise versionCode first)
 //
 // Needs the Android SDK (ANDROID_HOME) and a JDK (JAVA_HOME). Signing: plugins/withAndroidRelease.js. The APK is
 // copied to dist/ainvest-<version>-<versionCode>.apk with its SHA-256, so testers can check what they install.
@@ -19,7 +20,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const gateway = (process.argv[2] || process.env.EXPO_PUBLIC_GATEWAY_URL || "").replace(/\/+$/, "");
+// --aab: the Play Store takes an Android App Bundle, not an APK; every upload needs a higher android.versionCode
+const aab = process.argv.includes("--aab");
+const args = process.argv.slice(2).filter((a) => a !== "--aab");
+const gateway = (args[0] || process.env.EXPO_PUBLIC_GATEWAY_URL || "").replace(/\/+$/, "");
 
 if (!/^https?:\/\/[^\s/]+(:\d+)?$/.test(gateway)) {
   console.error("Give the gateway address: npm run build:apk -- https://api.example.com");
@@ -64,16 +68,18 @@ if (cmake) {
 }
 // full path: through cmd.exe a bare "gradlew.bat" is not found in the working directory
 run(join(root, "android", windows ? "gradlew.bat" : "gradlew"),
-    ["assembleRelease", `-PreactNativeArchitectures=${ABIS}`], join(root, "android"));
+    [aab ? "bundleRelease" : "assembleRelease", `-PreactNativeArchitectures=${ABIS}`], join(root, "android"));
 
 const app = JSON.parse(readFileSync(join(root, "app.json"), "utf8")).expo;
-const built = join(root, "android", "app", "build", "outputs", "apk", "release", "app-release.apk");
+const built = aab
+  ? join(root, "android", "app", "build", "outputs", "bundle", "release", "app-release.aab")
+  : join(root, "android", "app", "build", "outputs", "apk", "release", "app-release.apk");
 if (!existsSync(built)) {
   console.error(`not found: ${built}`);
   process.exit(1);
 }
 mkdirSync(join(root, "dist"), { recursive: true });
-const target = join(root, "dist", `ainvest-${app.version}-${app.android.versionCode}.apk`);
+const target = join(root, "dist", `ainvest-${app.version}-${app.android.versionCode}.${aab ? "aab" : "apk"}`);
 copyFileSync(built, target);
 const sha256 = createHash("sha256").update(readFileSync(target)).digest("hex");
-console.log(`\nAPK: ${target}\nSHA-256: ${sha256}\ngateway: ${gateway}`);
+console.log(`\n${aab ? "AAB" : "APK"}: ${target}\nSHA-256: ${sha256}\ngateway: ${gateway}`);
