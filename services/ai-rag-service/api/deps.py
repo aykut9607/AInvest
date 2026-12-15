@@ -12,7 +12,8 @@ def get_chat_model() -> OllamaChatModel | None:
     settings = get_settings()
     if not settings.llm_enabled:
         return None
-    return OllamaChatModel(settings.ollama_base_url, settings.ollama_model, settings.llm_timeout_seconds)
+    return OllamaChatModel(settings.ollama_base_url, settings.ollama_model, settings.llm_timeout_seconds,
+                           keep_alive=settings.llm_keep_alive, answer_cache_seconds=settings.answer_cache_seconds)
 
 
 def get_tools_model() -> OllamaChatModel | None:

@@ -22,6 +22,11 @@ class Settings:
     # writes the coach explanations and, in router mode, the assistant answers
     ollama_model: str
     llm_timeout_seconds: float
+    # how long Ollama keeps the coach model in RAM after a call ("30m"; "" = Ollama's default of 5 min). The tools
+    # model (8B) is never held longer: two models held together would not fit next to the services on 16 GB
+    llm_keep_alive: str
+    # seconds an answer that passed the checks is reused for the same prompt (same data -> same text); 0 = off
+    answer_cache_seconds: float
     # false -> never call a model, always use the deterministic templates (no GPU / no Ollama)
     llm_enabled: bool
     # all user data is read through the edge gateway with the user's own token (CLAUDE.md 8.1), never from a database
@@ -67,6 +72,8 @@ def get_settings() -> Settings:
         ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
         ollama_model=os.getenv("OLLAMA_MODEL", "gemma3:4b"),
         llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
+        llm_keep_alive=os.getenv("LLM_KEEP_ALIVE", "30m").strip(),
+        answer_cache_seconds=float(os.getenv("ANSWER_CACHE_SECONDS", "43200")),
         llm_enabled=os.getenv("LLM_ENABLED", "true").lower() == "true",
         gateway_base_url=os.getenv("GATEWAY_BASE_URL", "http://127.0.0.1:5000"),
         gateway_timeout_seconds=float(os.getenv("GATEWAY_TIMEOUT_SECONDS", "5")),

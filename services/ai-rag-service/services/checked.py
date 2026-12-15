@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import Callable, Iterator
 
 from adapters.llm import ChatModel, LlmUnavailable
+from core.answer_cache import ANSWERS, answer_key
 from core.advice_check import advice_found
 from core.language_check import foreign_letters
 from core.number_check import Allowed, verify_numbers
@@ -112,6 +113,14 @@ def generate_checked(llm: ChatModel | None, system: str, user: str, allowed: All
                      fallback: Callable[[], str], max_sentences: int | None = None) -> Generated:
     if llm is None:
         return Generated(fallback(), None, "LLM_UNAVAILABLE")
+    # only the real model opts in (OllamaChatModel.answer_cache_seconds); test fakes and the playground never do
+    cache_seconds = getattr(llm, "answer_cache_seconds", 0) or 0
+    key = answer_key(llm.model, system, user, max_sentences) if cache_seconds > 0 else None
+    if key is not None:
+        cached = ANSWERS.get(key)
+        if cached is not None:
+            log.info("llm answer reused from the cache")
+            return Generated(cached, llm.model, None)
     try:
         text = llm.chat(system, user).strip()
     except LlmUnavailable as error:
@@ -123,4 +132,6 @@ def generate_checked(llm: ChatModel | None, system: str, user: str, allowed: All
     reason = rejection(text, allowed, llm.model, user)
     if reason:
         return Generated(fallback(), None, reason)
+    if key is not None:
+        ANSWERS.put(key, text, cache_seconds)
     return Generated(text, llm.model, None)
