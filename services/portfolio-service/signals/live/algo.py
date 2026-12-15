@@ -17,6 +17,8 @@ Research rules in the engine (Aykut, 7 Dec 2026): N-25 on every setup, no trade 
 least half its range (`filters.wick_drop`); N-54, a signal candle whose body is at most 25 % of its range sizes the trade x 1.5
 (`filters.small_body`). The signal candle is the research's: v1 / M1 the 15m candle of the decision, H / HL the 1h one, M2 golden the
 15m candle that confirmed the leg.
+Divergence gate (step 51, Aykut, 16 Dec 2026; `div_gate`): v1, M2 and M1 open only after a divergence in their direction, an intact 1h
+turning point with RSI + CVD divergence on 15m-1h within 96 h, or (M2 / M1) their own x2 divergence. H and HL require one already.
 """
 
 from __future__ import annotations
@@ -201,7 +203,8 @@ def build(F: dict, bars5: pd.DataFrame, funding: pd.Series, oi: pd.Series, ls: p
             when = (r.time + q15).timestamp()
             if after(r.time + q15):
                 out.append(_plan("M1 Pazartesi", side, when, r.entry, r.stop, steps, "15m",
-                                 {"slot": "M1 Pazartesi", "risk_percent": r.stopPct, "size": WEIGHT["M1 Pazartesi"] * (2.0 if r.div else 1.0) * r.body}))
+                                 {"slot": "M1 Pazartesi", "risk_percent": r.stopPct, "size": WEIGHT["M1 Pazartesi"] * (2.0 if r.div else 1.0) * r.body,
+                                  "div": bool(r.div)}))
     # --- M2 golden: one plan per filled half
     G = pd.DataFrame(fib_setups(D, H4, "4h", vw.to_numpy(), 0.382, "avg2.5", 8.7, hold=True, tp1=False))
     if len(G):
@@ -227,7 +230,12 @@ def build(F: dict, bars5: pd.DataFrame, funding: pd.Series, oi: pd.Series, ls: p
                     steps.insert(0, {"zone": "FILL_CANDLE_STOP", "price": r.stopPx, "units": 0.0, "moves_stop": False, "stop_now": True})
                 out.append(_plan("M2 golden", side, close.timestamp(), px, r.stopPx, steps, "15m",
                                  {"slot": f"M2 golden {r.legStart} {half}", "risk_percent": risk_ref, "size": WEIGHT["M2 golden"] * 0.5 * (2.0 if r.div else 1.0) * r.body, "share": 0.5,
-                                  "setup": int(r.legStart)}))
+                                  "setup": int(r.legStart), "div": bool(r.div)}))
+    # --- step 51: the divergence gate (v1 / M2 / M1); events from a day before the window of the oldest plan that can still be returned
+    from signals.live.div_gate import WINDOW, Gate
+    gate = Gate({**F, "45m": F["45m"] if "45m" in F else frame(bars5, "45m")},
+                0.0 if since is None else since.timestamp() - WINDOW - 86400)
+    out = [p for p in out if gate.passes(p.evidence["rule"], p.time, LONG if p.direction == "LONG" else SHORT, p.evidence.get("div", False))]
     return sorted(out, key=lambda p: p.time)
 
 
