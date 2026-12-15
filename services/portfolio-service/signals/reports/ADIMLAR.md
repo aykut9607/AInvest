@@ -1052,3 +1052,70 @@ Testler 776.
   - kaçırılanlar.
 - Motor 7 Ara 13:12 TSİ'de açıldı. İlk geçişte bir v1 short kaçırılan olarak işlendi (06:15, stop oldu, −1,05R; kasaya yansımaz).
 - Testler 779.
+
+## Sırada, motora GİRMEDİ: uyumsuzluk şartı W96 + birleşik kural (13 Ara 2026)
+
+- **Karar (Aykut):** aktif motor değişmez; bu kural sırada bekler, ETH sınavı ve komşu pencere kontrolünden sonra bakılır. "Sepete ekle kalsın" yok.
+- **Kural:** v1 / M2 / M1 planı ancak önünde aynı yönde bir uyumsuzluk varsa açılır: son 96 saatte, 1h tepe/dip adayında (mumun ucu o saatin o ana
+  kadarki ucu ve önceki saatin ucunun ötesinde) 15m / 30m / 45m / 1h'den birinde **aynı mumda RSI ve CVD** uyumsuzluğu, fiyat o ucu geçmemiş.
+  **Birleşik** hali: ya bu, ya da M2/M1'in kendi x2'si (dolumdan önceki 15m mumda RSI veya CVD uyumsuzluğu). H ve HL bu şartı zaten sağlıyor.
+- **Prova (IQ 100, 1.000 $):**
+
+  | | bugünkü motor | W96 | birleşik |
+  |---|---|---|---|
+  | 3 yıl | 299 işlem, %60,2, +114,7R, 9.274 $ | 199, %66,3, +114,4R, 8.888 $ | 216, %66,7, +131,2R, 10.495 $ |
+  | son 1 yıl | 85, %61,2, +38,8R, 2.430 $ | 60, %66,7, +42,0R, 2.455 $ | 65, %66,2, +45,2R, 2.543 $ |
+
+- W96 tek başına 3 yılda R'de ölçütü 0,3R ile ıskalıyor; birleşik kural ölçütü geçiyor ama 96 saat ve "kendi x2'si" aynı veride seçildi (iyimser olabilir).
+- Canlı kontrol: 225 planın 225'inde veriyi karar anında kesince aynı sonuç (`div_w96.py`). Veri: `veri-2026-12-12/uyumsuzluk-*.json`.
+- Kalan sınavlar: ETHUSDT'de (kurallar orada hiç seçilmedi), komşu pencereler (48 / 72 / 120 saat).
+- **ETH sınavı ve komşu pencereler (13 Ara, aynı gün; `veri-2026-12-12/eth-sinav.json`):**
+  - BTC'de birleşik kural 48 / 72 / 96 / 120 saatin hepsinde ölçütü geçiyor (3 yıl %65,4–66,7, +117,6…+131,2R, 9.758–10.495 $; son 1 yıl %65,2–66,7). 1. yılda R hepsinde biraz düşük.
+  - ETHUSDT'de bugünkü kurallar tutmuyor: 3 yıl 443 işlem, %47,6, +2,9R, 796 $ (düşüş %44,5). v1 (−12,7R) ve H (−1,9R) ETH'de kaybettiriyor; M1 (%71) ve HL tutuyor.
+  - Uyumsuzluk şartı ETH'de de M2'yi (%48 → %55, +5,8 → +16,0R) ve M1'i iyileştiriyor: şartın kendisi başka piyasada da çalışıyor.
+  - BTC + ETH tek kasa: kazanma ve kasa BTC tek başınadan kötü (bugünkü 6.952 $, birleşik 8.927 $, düşüş %31). Bugünkü kurallarla ETH eklenmez.
+- **ATR stop denemesi (13 Ara; `veri-2026-12-12/atr-stop.json`): RED.** v1 / H / HL'de sabit % stop payı yerine "sabit % x m x ATR14% / BTC'nin
+  1.–2. yıl medyan ATR%'si" (15m 0,308, 1h 0,658), m = 0,75 / 1 / 1,25 / 1,5. BTC'de her m'de kazanma oranı, R ve kasa sabit %'den düşük
+  (3 yıl %57,3–58,4, 4.218–7.462 $; birleşik kuralla en iyisi x0,75: %63,3, 8.456 $ < sabit % + birleşik 10.495 $). ETH'de v1 yine kaybettiriyor
+  (−11…−36R): v1'in ETH'deki sorunu stop genişliği değil. Sabit % stop kalıyor.
+- **Yuva kapasitesi 2 (13 Ara; `veri-2026-12-12/yuva-2.json`), sırada, motora girmedi:** birleşik kural + yalnız H'de yuva 2 → 3 yıl 265 işlem,
+  %65,3, +150,2R, 15.779 $ (düşüş %15,6, kayıp serisi 8); son 1 yıl 79, %65,8, +56,1R, 3.297 $. v1/H/HL/M1'in hepsinde yuva 2: 274, %65,0,
+  +156,2R, 17.408 $, düşüş %17,4. Fazladan açılan H'ler %59 kazanıyor; kasa artışının bir kısmı aynı anda daha çok risk. ETH'de H zaten
+  kaybettirdiği için yuva 2 orada kötüleştiriyor (sınav bilgi vermiyor). Canlıya girerse `services/market.open_trade`'in tek-yuva kuralı da değişir.
+- **Long tarafını genişletme (13 Ara; `veri-2026-12-12/long-genisletme.json`), temel = birleşik kural + H yuva 2 (265 işlem, %65,3, 15.779 $):**
+  HL OI'siz (+21 işlem, %49, ~0R) ve HL funding ≤ %0,01 (OI'li: HL %39; OI'siz: 3 yılda +21R ama son 1 yılda longlar −6,4R) ve v1 long
+  (74 işlem, %32, −17,4R) RED. **L4** (4h long, uyumsuzluk şartıyla) tek aday: 3 yıl 320 işlem, %61,9, +157,9R, 18.053 $, düşüş %12,7 (temelden
+  az); son 1 yıl 3.332 $ (temel 3.297 $), L4 orada ~0R. ETH sınavında L4 +12,7R (%48). Kazanma oranını %62'ye indirdiği için %66 hedefiyle çelişiyor.
+- **Birleşik kural denetimi (13 Ara; `veri-2026-12-12/birlesik-denetim.json`):** (1) bağımsız yeniden yazılmış kod (kendi mum, RSI, CVD,
+  kural 1/2) 60 örnekte 60/60 aynı karar; (2) bugünkü motorun kendi işlemlerinde 6 yarım yılın 6'sında tutulanlar elenenlerden iyi
+  (tutulan 136 işlem %70,6 +90,8R, elenen 83 işlem %43 −16,1R); (3) aynı sayıda işlemi rastgele elemek 200 denemenin hiçbirinde kuralın
+  3 yıllık kazanma / R / kasasına ulaşmadı; (4) 2 kat masrafta da üstün (%61,1 / 8.462 $ ↔ %52,8 / 7.242 $); (5) parça çıkarma: işi CVD
+  yapıyor (yalnız CVD ≈ tam kural), RSI çok az katkı; 1h tepe şartı son yılda +2,4 puan; tek dilim (15m ya da 1h) daha kötü.
+- **%66'yı tutup işlem sayısını artırma (13 Ara; `veri-2026-12-12/ilk-kar-alma.json`), sırada:** v1 / H / HL / L4'ün ilk kâr alması 1,5R → 1,25R
+  (%30, sonra stop girişe) + birleşik kural + H yuva 2: 3 yıl 269 işlem, %67,3, +142,4R, 13.146 $ (düşüş %15,8); son 1 yıl 80, %67,5, +50,5R,
+  2.884 $; 1. yıl %59,0, 2. yıl %73,6. Yuva 2 hepsinde: 278 işlem, %67,3, 15.214 $ (düşüş %17,4); son 1 yıl %66,7. 1R'de kasa düşüyor
+  (8.635 $), L4 eklenince kazanma %64'e iniyor. ETH sınavında da erken ilk kâr kazanma oranını artırıyor (%47,8 → %50,0 → %53,0).
+  Katman fikri ve az işlem / çok kazanç listesi: `veri-2026-12-12/NOT-katmanlar-ve-az-islem-cok-kazanc.md`.
+- **İlk kâr 1,25R önerisi geri çekildi** (Aykut: kâra geçen her işlemden pay kesiyor, işlem sayısı için kâr feda edilmez).
+- **R / kâr alma sistemi (13 Ara; `veri-2026-12-12/r-sistemi.json`), birleşik kural, yuva 1, v1 / H / HL:** fiyat stoptan önce BTC'de
+  işlemlerin %62'sinde 1R, %57'sinde 1,5R, %48'inde 2R, %34'ünde 3R, %21'inde 5R, %9,5'inde 8R, %3,5'inde 12R'ye gidiyor, 20R'ye hiç; medyan 1,9R.
+  1h / 4h tepe-dipte açılanlar diğerlerinden belirgin uzağa gitmiyor (1h medyan 2,0R, değil 1,8R). 10 plan denendi: 1.–2. yılda da son yılda da en
+  iyisi **1,5 / 3 / 6 / 12R (%20-20-30-30)**: 3 yıl 214 işlem, %66,8, +134,8R, 11.039 $ (bugünkü 1,5/3/5/8: %66,7, +131,2R, 10.495 $); her yıl
+  bugünküyle aynı ya da iyi, ETH'de aynı (902 $ ↔ 905 $). Fark küçük: bugünkü plan zaten iyiye yakın. Sık kâr alan planlar (1,5/2/3/5, tek 2R)
+  ve yalnız uzak hedefler (3/8, tek 3R / 5R: düşüş %20–28) daha kötü. Sırada, motora girmedi.
+- **R sistemi denetimi (13 Ara, `veri-2026-12-12/r-sistemi-denetim.json`), birleşik kural tabanında, motora GİRMEDİ:**
+  - v1/H/HL için 1,5/3/6/12 (20-20-30-30): 3y 214 işlem %66,8 +134,8R 11.039 $ (bugünkü merdiven 216 / %66,7 / +131,2R / 10.495 $). 5m mum, IQ 50 ve 2 kat masrafta da küçük fark aynı yönde.
+  - Ama fark kanıtlanmadı: her plan tek başına (317 plan) ort. +0,048R, %95 güven aralığı [−0,011, +0,113] sıfırı içeriyor; yeni plan 7 yarım yılın yalnız 2'sinde (2026) iyi, 4'ünde kötü. Komşu ayarlar 10.250–12.580 $ arası dağınık (1,5/3/6/10: 12.580 $; 30-30-20-20: 10.250 $). İlk basamak 1,5R kalmalı (2R'de %59,8, 8.043 $). ETH'de fark yok. Sonuç: v1/H/HL merdiveni değiştirmek için yeterli kanıt yok.
+  - **R oranları (not):** M2 hedefi (0,382) medyan 0,95R (çeyrekler 0,8–2,05); fiyat stop/süre bitmeden medyan 1,89R gidiyor (≥1R %71, ≥2R %48, ≥3R %40). M1: TP1 medyan 0,69R, TP2 2,78R, TP3 3,09R; fiyat medyan 1,68R gidiyor (≥1R %63, ≥2R %41, ≥5R %26). ETH: M2 medyan 1,48R, M1 1,0R.
+  - M2'ye R merdiveni: kötü (M2 +44,6R → 22–43R, sistem kazanma %63–64). M2'nin 0,382 hedefi kalmalı.
+  - **M1'e R merdiveni (1,5/3/6/12 ya da 1,5/3/5/8): aday.** M1 +6,0R → +14,9R, kazanma aynı (20/27); BTC'de her yıl iyi (y1 23,1→27,9R, y2 65,8→67,7R, y3 45,9→48,2R; 3y 11.039 → 11.804 $), ETH'de nötr (+14,6 → +15,5R). Örnek küçük (27 işlem).
+- **İşlem sayısını artırma testleri (16 Ara, `veri-2026-12-12/islem-sayisi-log.txt`, `islem-sayisi-sistem.json`), birleşik kural tabanında, motora GİRMEDİ.** Kabul şartı: 3y ve son 1y kazanma ≥ %66, kasa ≥ 10.495 $, düşüş artmasın. **Hiçbiri geçmedi; motor adayı birleşik kural olarak kalıyor (216 işlem).**
+  - Risksiz ikinci yuva (ikinci H ancak birincinin stopu girişte/kârdayken): H yuva 2 → 241 işlem, %64,7, +139,2R, 12.252 $, düşüş %12,7 (aynı); fazladan 30 işlem %50, +10,1R. H yuva 3: 249, %63,9, 12.320 $. Hepsi yuva 2: 247, %64,4, 12.029 $. (Eski risk şartsız yuva 2: 265, %65,3, 15.779 $, düşüş %15,6.) %66'yı tutmuyor; düşüşü artırmadan en çok işlem/kasa ekleyen bu.
+  - H/HL'nin 30m ve 45m hali (ayar 1.–2. yılda seçildi, canlı kesim kontrolü 25/25 her birinde): H30m kendi yuvası 327 işlem %61,2 16.663 $ düşüş %18,2 (ETH −9,8R, düşüş %83); H45m (CVD-dilim) ortak yuva 236 / %64,8 / 10.252 $ (3. yıl %67,6); HL30m kendi yuvası 259 / %63,7 / 13.305 $ (3. yıl %56); HL45m ortak yuva 230 / %65,7 / 9.956 $ (1.–2. yılda seçildi, 3. yıl sınavında tek başına %26). Hepsi birlikte 482 / %56,8 / 26.098 $ / düşüş %31: hayır.
+  - Katman notu: H30m tek başına 3 yılda 720 sinyal, %51 kazanma, +227R; H45m 407 sinyal, %50, +111R → "çok işlem, düşük oran, yüksek kâr" katmanı için aday (`NOT-katmanlar-ve-az-islem-cok-kazanc.md`).
+
+## Adım 51 (16 Ara 2026, Aykut onayı): uyumsuzluk şartı (birleşik kural, W96) MOTORA GİRDİ
+- Kod: `signals/live/div_gate.py` (Gate), `algo.build` sonunda v1 / M2 / M1 planlarını süzer; H ve HL'ye dokunmaz. M1 / M2 planlarının kanıtına `div` (kendi x2 uyumsuzluğu) eklendi. 45m dilimi `build` içinde 5m'den üretilir. Testler `tests/test_div_gate.py` (7; biri veri kesilince olayların değişmediğini sınar).
+- Prova (motorun kendi kodu, `algo.year`): son 3 yıl IQ 100 216 işlem, %66,7, +131,2R, 10.494,81 $, düşüş %12,4 (araştırmayla birebir); IQ 50 4.945 $ (önce 4.557 $); son 1 yıl 65 işlem %66,2, IQ 50 1.889 $ (önce 1.833 $), IQ 100 2.543 $.
+- Canlı geçiş süresi 3,4 sn (kural 0,3 sn). Canlı dönem (7–15 Ara) kontrolü: H 9 Ara ve H 11 Ara aynen; 10 Ara iki M2 LONG kendi uyumsuzluğuyla geçer; 15 Ara 04:15 M1 LONG (kendi uyumsuzluğu yok, 96 saatte dip olayı yok) kuralla açılmazdı.
+- Sırada kalanlar (girmedi): M1'e R basamakları, risksiz H yuva 2, H30m katmanı.

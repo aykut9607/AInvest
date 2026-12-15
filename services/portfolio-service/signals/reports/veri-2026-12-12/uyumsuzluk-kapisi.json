@@ -1,0 +1,503 @@
+{
+ "rehearsal": {
+  "baseline | 365d": {
+   "v1": [
+    17,
+    11,
+    16.6
+   ],
+   "H": [
+    20,
+    12,
+    13.4
+   ],
+   "HL": [
+    8,
+    5,
+    4.3
+   ],
+   "M2 golden": [
+    26,
+    12,
+    2.0
+   ],
+   "M1 Pazartesi": [
+    14,
+    12,
+    2.6
+   ],
+   "TOTAL": [
+    85,
+    52,
+    38.8
+   ],
+   "balance": 2430.33,
+   "balance_last_opened": 2430.33
+  },
+  "baseline | 1095d": {
+   "v1": [
+    48,
+    34,
+    39.6
+   ],
+   "H": [
+    66,
+    40,
+    32.9
+   ],
+   "HL": [
+    14,
+    8,
+    7.4
+   ],
+   "M2 golden": [
+    117,
+    59,
+    30.0
+   ],
+   "M1 Pazartesi": [
+    54,
+    39,
+    4.9
+   ],
+   "TOTAL": [
+    299,
+    180,
+    114.7
+   ],
+   "balance": 9273.88,
+   "balance_last_opened": 9273.88
+  },
+  "v1+M2+M1 W6h | 365d": {
+   "v1": [
+    16,
+    10,
+    16.2
+   ],
+   "H": [
+    20,
+    12,
+    13.4
+   ],
+   "HL": [
+    8,
+    5,
+    4.3
+   ],
+   "M2 golden": [
+    2,
+    2,
+    1.6
+   ],
+   "M1 Pazartesi": [
+    4,
+    3,
+    2.1
+   ],
+   "TOTAL": [
+    50,
+    32,
+    37.6
+   ],
+   "balance": 2347.02,
+   "balance_last_opened": 2347.02
+  },
+  "v1+M2+M1 W6h | 1095d": {
+   "v1": [
+    35,
+    25,
+    34.2
+   ],
+   "H": [
+    66,
+    40,
+    32.9
+   ],
+   "HL": [
+    14,
+    8,
+    7.4
+   ],
+   "M2 golden": [
+    9,
+    6,
+    4.4
+   ],
+   "M1 Pazartesi": [
+    13,
+    8,
+    4.7
+   ],
+   "TOTAL": [
+    137,
+    87,
+    83.6
+   ],
+   "balance": 6487.45,
+   "balance_last_opened": 6487.45
+  },
+  "v1+M2+M1 W24h | 365d": {
+   "v1": [
+    17,
+    11,
+    16.6
+   ],
+   "H": [
+    20,
+    12,
+    13.4
+   ],
+   "HL": [
+    8,
+    5,
+    4.3
+   ],
+   "M2 golden": [
+    2,
+    2,
+    1.6
+   ],
+   "M1 Pazartesi": [
+    4,
+    3,
+    2.1
+   ],
+   "TOTAL": [
+    51,
+    33,
+    37.9
+   ],
+   "balance": 2366.55,
+   "balance_last_opened": 2366.55
+  },
+  "v1+M2+M1 W24h | 1095d": {
+   "v1": [
+    42,
+    29,
+    38.8
+   ],
+   "H": [
+    66,
+    40,
+    32.9
+   ],
+   "HL": [
+    14,
+    8,
+    7.4
+   ],
+   "M2 golden": [
+    15,
+    9,
+    4.9
+   ],
+   "M1 Pazartesi": [
+    13,
+    8,
+    4.7
+   ],
+   "TOTAL": [
+    150,
+    94,
+    88.8
+   ],
+   "balance": 7333.01,
+   "balance_last_opened": 7333.01
+  },
+  "v1+M2+M1 W72h | 365d": {
+   "v1": [
+    17,
+    11,
+    16.6
+   ],
+   "H": [
+    20,
+    12,
+    13.4
+   ],
+   "HL": [
+    8,
+    5,
+    4.3
+   ],
+   "M2 golden": [
+    5,
+    4,
+    2.7
+   ],
+   "M1 Pazartesi": [
+    4,
+    3,
+    2.1
+   ],
+   "TOTAL": [
+    54,
+    35,
+    39.0
+   ],
+   "balance": 2398.07,
+   "balance_last_opened": 2398.07
+  },
+  "v1+M2+M1 W72h | 1095d": {
+   "v1": [
+    44,
+    31,
+    39.6
+   ],
+   "H": [
+    66,
+    40,
+    32.9
+   ],
+   "HL": [
+    14,
+    8,
+    7.4
+   ],
+   "M2 golden": [
+    35,
+    25,
+    23.8
+   ],
+   "M1 Pazartesi": [
+    16,
+    10,
+    3.7
+   ],
+   "TOTAL": [
+    175,
+    114,
+    107.3
+   ],
+   "balance": 8495.68,
+   "balance_last_opened": 8495.68
+  },
+  "all W24h | 365d": {
+   "v1": [
+    17,
+    11,
+    16.6
+   ],
+   "H": [
+    20,
+    12,
+    13.4
+   ],
+   "HL": [
+    8,
+    5,
+    4.3
+   ],
+   "M2 golden": [
+    2,
+    2,
+    1.6
+   ],
+   "M1 Pazartesi": [
+    4,
+    3,
+    2.1
+   ],
+   "TOTAL": [
+    51,
+    33,
+    37.9
+   ],
+   "balance": 2366.55,
+   "balance_last_opened": 2366.55
+  },
+  "all W24h | 1095d": {
+   "v1": [
+    42,
+    29,
+    38.8
+   ],
+   "H": [
+    66,
+    40,
+    32.9
+   ],
+   "HL": [
+    14,
+    8,
+    7.4
+   ],
+   "M2 golden": [
+    15,
+    9,
+    4.9
+   ],
+   "M1 Pazartesi": [
+    13,
+    8,
+    4.7
+   ],
+   "TOTAL": [
+    150,
+    94,
+    88.8
+   ],
+   "balance": 7333.01,
+   "balance_last_opened": 7333.01
+  }
+ },
+ "tops": {
+  "1h tepe": {
+   "pivots": 1675,
+   "with_divergence": 904,
+   "divergence_events_3y": 5527,
+   "events_at_this_pivot": 904
+  },
+  "1h dip": {
+   "pivots": 1657,
+   "with_divergence": 822,
+   "divergence_events_3y": 5117,
+   "events_at_this_pivot": 822
+  },
+  "4h tepe": {
+   "pivots": 440,
+   "with_divergence": 222,
+   "divergence_events_3y": 5527,
+   "events_at_this_pivot": 222
+  },
+  "4h dip": {
+   "pivots": 417,
+   "with_divergence": 190,
+   "divergence_events_3y": 5117,
+   "events_at_this_pivot": 190
+  },
+  "1d tepe": {
+   "pivots": 70,
+   "with_divergence": 31,
+   "divergence_events_3y": 5527,
+   "events_at_this_pivot": 31
+  },
+  "1d dip": {
+   "pivots": 68,
+   "with_divergence": 27,
+   "divergence_events_3y": 5117,
+   "events_at_this_pivot": 27
+  },
+  "1w tepe": {
+   "pivots": 16,
+   "with_divergence": 7,
+   "divergence_events_3y": 5527,
+   "events_at_this_pivot": 7
+  },
+  "1w dip": {
+   "pivots": 16,
+   "with_divergence": 5,
+   "divergence_events_3y": 5117,
+   "events_at_this_pivot": 5
+  }
+ },
+ "trades_at_tops": {
+  "uyumsuzluk yok": {
+   "M1 Pazartesi": [
+    41,
+    31,
+    0.07
+   ],
+   "M2 golden": [
+    102,
+    50,
+    25.07
+   ],
+   "v1": [
+    6,
+    5,
+    0.74
+   ]
+  },
+  "uyumsuzluk var, pivot degil": {
+   "v1": [
+    28,
+    19,
+    28.5
+   ],
+   "H": [
+    56,
+    31,
+    21.49
+   ],
+   "HL": [
+    9,
+    7,
+    8.66
+   ],
+   "M2 golden": [
+    9,
+    6,
+    4.7
+   ],
+   "M1 Pazartesi": [
+    5,
+    3,
+    0.87
+   ]
+  },
+  "en buyuk pivot 4h": {
+   "M1 Pazartesi": [
+    3,
+    2,
+    3.72
+   ],
+   "M2 golden": [
+    3,
+    1,
+    -1.37
+   ],
+   "v1": [
+    2,
+    1,
+    0.78
+   ],
+   "H": [
+    2,
+    2,
+    2.33
+   ]
+  },
+  "en buyuk pivot 1h": {
+   "M2 golden": [
+    3,
+    2,
+    1.61
+   ],
+   "v1": [
+    12,
+    9,
+    9.56
+   ],
+   "M1 Pazartesi": [
+    3,
+    2,
+    0.18
+   ],
+   "H": [
+    8,
+    7,
+    9.06
+   ],
+   "HL": [
+    5,
+    1,
+    -1.31
+   ]
+  },
+  "en buyuk pivot 1w": {
+   "M1 Pazartesi": [
+    1,
+    1,
+    0.01
+   ]
+  },
+  "en buyuk pivot 1d": {
+   "M1 Pazartesi": [
+    1,
+    0,
+    -0.06
+   ]
+  }
+ }
+}
