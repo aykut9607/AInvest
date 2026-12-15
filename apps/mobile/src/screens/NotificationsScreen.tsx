@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import Card from "../components/Card";
 import ChipGroup from "../components/ChipGroup";
+import CollapsibleText from "../components/CollapsibleText";
 import Field from "../components/Field";
 import PrimaryButton from "../components/PrimaryButton";
 import TextButton from "../components/TextButton";
@@ -311,7 +312,11 @@ export default function NotificationsScreen({ session, onBack }: Props) {
           )}
           {summary && summary.alerts.length > 0 ? (
             <>
-              {explanation ? <Text style={[styles.body, styles.explanation]}>{explanation}</Text> : null}
+              {explanation ? (
+                <View style={styles.explanation}>
+                  <CollapsibleText text={explanation} style={styles.body} />
+                </View>
+              ) : null}
               {explainError ? <Text style={styles.error}>{explainError}</Text> : null}
               <PrimaryButton
                 title={explanation ? t.explainAgain : t.coachExplainAlerts}
