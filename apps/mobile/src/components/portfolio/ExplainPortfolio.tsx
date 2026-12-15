@@ -4,6 +4,7 @@ import { explainPortfolio, type PortfolioExplanation } from "../../api/portfolio
 import { errorText, type Strings } from "../../i18n";
 import type { PortfolioStrings } from "../../i18n/portfolio";
 import { colors, spacing } from "../../theme";
+import CollapsibleText from "../CollapsibleText";
 import PrimaryButton from "../PrimaryButton";
 import { Notice, portfolioStyles } from "./ui";
 
@@ -45,7 +46,9 @@ export default function ExplainPortfolio({ t, p }: { t: Strings; p: PortfolioStr
               {p.explainStaleText}
             </Notice>
           ) : null}
-          <Text style={[portfolioStyles.body, styles.explanation]}>{result.explanation}</Text>
+          <View style={styles.explanation}>
+            <CollapsibleText text={result.explanation} style={portfolioStyles.body} />
+          </View>
         </View>
       ) : null}
       {loading ? <Text style={[portfolioStyles.small, styles.status]}>{p.explaining}</Text> : null}
