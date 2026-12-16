@@ -1119,3 +1119,6 @@ Testler 776.
 - Prova (motorun kendi kodu, `algo.year`): son 3 yıl IQ 100 216 işlem, %66,7, +131,2R, 10.494,81 $, düşüş %12,4 (araştırmayla birebir); IQ 50 4.945 $ (önce 4.557 $); son 1 yıl 65 işlem %66,2, IQ 50 1.889 $ (önce 1.833 $), IQ 100 2.543 $.
 - Canlı geçiş süresi 3,4 sn (kural 0,3 sn). Canlı dönem (7–15 Ara) kontrolü: H 9 Ara ve H 11 Ara aynen; 10 Ara iki M2 LONG kendi uyumsuzluğuyla geçer; 15 Ara 04:15 M1 LONG (kendi uyumsuzluğu yok, 96 saatte dip olayı yok) kuralla açılmazdı.
 - Sırada kalanlar (girmedi): M1'e R basamakları, risksiz H yuva 2, H30m katmanı.
+
+## Sıradaki iş (16 Ara 2026, Aykut kararı)
+Teslimden (26 Ara) önce motora değişiklik yok. Teslimden sonra ilk iş: M1 için R basamakları (%30 1,5R · %30 3R · %20 5R · %20 8R; fiyat hedefleri 0,69/2,78/3,09R yerine) tam sınavdan geçer: son 3 yıl VE son 1 yıl, toplam R ve kazanma oranı ayrı ayrı artmalı, BTC yıl yıl rapor, ETH yalnız sınav. Ön bulgu: M1 +6,0R → +14,9R (R sistemi denetimi). Risksiz ikinci yuva ve H30m katmanı beklemede (kazanma oranı %66'nın altında).
