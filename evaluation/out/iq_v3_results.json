@@ -363,7 +363,7 @@
   "v3a": {
    "jump1pct": {
     "checked": 22524,
-    "max": 4,
+    "max": 3,
     "p99": 2,
     "p999": 2,
     "mean": 0.196,
@@ -373,15 +373,15 @@
      "monthlyDebtPayment": 2,
      "totalDebt": 2,
      "cashReserve": 2,
-     "investmentAmount": 4
+     "investmentAmount": 2
     },
     "worst": {
-     "userId": "G10b",
-     "input": "investmentAmount",
-     "change": "+1",
-     "before": 93,
-     "after": 97,
-     "absDelta": 4
+     "userId": "core-00193",
+     "input": "monthlyExpenses",
+     "change": "x0.99",
+     "before": 49,
+     "after": 52,
+     "absDelta": 3
     }
    },
    "monotonicity": {
@@ -452,7 +452,7 @@
   "v3b": {
    "jump1pct": {
     "checked": 22524,
-    "max": 4,
+    "max": 3,
     "p99": 1,
     "p999": 2,
     "mean": 0.161,
@@ -462,15 +462,15 @@
      "monthlyDebtPayment": 3,
      "totalDebt": 2,
      "cashReserve": 1,
-     "investmentAmount": 4
+     "investmentAmount": 1
     },
     "worst": {
-     "userId": "G10b",
-     "input": "investmentAmount",
-     "change": "+1",
-     "before": 93,
-     "after": 97,
-     "absDelta": 4
+     "userId": "core-00042",
+     "input": "monthlyDebtPayment",
+     "change": "x1.01",
+     "before": 64,
+     "after": 61,
+     "absDelta": 3
     }
    },
    "monotonicity": {
@@ -541,7 +541,7 @@
   "v3c": {
    "jump1pct": {
     "checked": 22524,
-    "max": 4,
+    "max": 3,
     "p99": 2,
     "p999": 2,
     "mean": 0.187,
@@ -551,15 +551,15 @@
      "monthlyDebtPayment": 2,
      "totalDebt": 2,
      "cashReserve": 1,
-     "investmentAmount": 4
+     "investmentAmount": 1
     },
     "worst": {
-     "userId": "G10b",
-     "input": "investmentAmount",
-     "change": "+1",
-     "before": 92,
-     "after": 96,
-     "absDelta": 4
+     "userId": "core-00022",
+     "input": "monthlyExpenses",
+     "change": "x0.99",
+     "before": 48,
+     "after": 51,
+     "absDelta": 3
     }
    },
    "monotonicity": {
@@ -630,9 +630,9 @@
   "v3a-i5": {
    "jump1pct": {
     "checked": 22524,
-    "max": 4,
+    "max": 3,
     "p99": 2,
-    "p999": 3,
+    "p999": 2,
     "mean": 0.2,
     "maxPerInput": {
      "monthlyIncome": 3,
@@ -640,15 +640,15 @@
      "monthlyDebtPayment": 2,
      "totalDebt": 2,
      "cashReserve": 2,
-     "investmentAmount": 4
+     "investmentAmount": 2
     },
     "worst": {
-     "userId": "G10b",
-     "input": "investmentAmount",
-     "change": "+1",
-     "before": 92,
-     "after": 96,
-     "absDelta": 4
+     "userId": "core-00091",
+     "input": "monthlyExpenses",
+     "change": "x0.99",
+     "before": 58,
+     "after": 61,
+     "absDelta": 3
     }
    },
    "monotonicity": {
@@ -719,7 +719,7 @@
   "v3b-i5": {
    "jump1pct": {
     "checked": 22524,
-    "max": 4,
+    "max": 3,
     "p99": 1,
     "p999": 2,
     "mean": 0.165,
@@ -729,15 +729,15 @@
      "monthlyDebtPayment": 2,
      "totalDebt": 2,
      "cashReserve": 1,
-     "investmentAmount": 4
+     "investmentAmount": 1
     },
     "worst": {
-     "userId": "G10b",
-     "input": "investmentAmount",
-     "change": "+1",
-     "before": 92,
-     "after": 96,
-     "absDelta": 4
+     "userId": "core-00778",
+     "input": "monthlyIncome",
+     "change": "x0.99",
+     "before": 39,
+     "after": 36,
+     "absDelta": 3
     }
    },
    "monotonicity": {
@@ -808,7 +808,7 @@
   "v3c-i5": {
    "jump1pct": {
     "checked": 22524,
-    "max": 4,
+    "max": 3,
     "p99": 2,
     "p999": 2,
     "mean": 0.189,
@@ -818,15 +818,15 @@
      "monthlyDebtPayment": 2,
      "totalDebt": 2,
      "cashReserve": 1,
-     "investmentAmount": 4
+     "investmentAmount": 1
     },
     "worst": {
-     "userId": "G10b",
-     "input": "investmentAmount",
-     "change": "+1",
-     "before": 92,
-     "after": 96,
-     "absDelta": 4
+     "userId": "core-00022",
+     "input": "monthlyExpenses",
+     "change": "x0.99",
+     "before": 50,
+     "after": 53,
+     "absDelta": 3
     }
    },
    "monotonicity": {
@@ -1588,12 +1588,12 @@
   {
    "id": "G10b",
    "finding": "tiny amounts (income 1)",
-   "v3a": "93",
-   "v3b": "93",
-   "v3c": "92",
-   "v3a-i5": "92",
-   "v3b-i5": "92",
-   "v3c-i5": "92",
+   "v3a": "75",
+   "v3b": "75",
+   "v3c": "70",
+   "v3a-i5": "70",
+   "v3b-i5": "70",
+   "v3c-i5": "70",
    "v2": "90"
   },
   {
@@ -1921,61 +1921,8 @@
    "segment": 0,
    "factors": 0,
    "warnings": 0,
-   "appliedRule": 702
+   "appliedRule": 0
   },
-  "examples": {
-   "appliedRule": [
-    {
-     "userId": "core-00059",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-00221",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-00293",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-00454",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-00468",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-00619",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-00749",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-01052",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-01296",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    },
-    {
-     "userId": "core-01472",
-     "csharp": "WEALTH_RUNWAY",
-     "python": null
-    }
-   ]
-  }
+  "examples": {}
  }
 }

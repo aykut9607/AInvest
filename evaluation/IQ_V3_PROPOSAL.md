@@ -3,6 +3,7 @@
 **Hazırlayan:** Ahmet (Claude ile), 24 Kasım 2026; 25 Kasım'da `WEALTH_RUNWAY` etiket kuralı düzeltildi (Bölüm 8.6).
 **Okuyucular:** Ahmet, Aykut (IQ servisinin sahibi), danışman.
 **Durum:** v3c-i5 24 Kasım'da kabul edildi (Bölüm 10) ve C#'a aktarıldı. Bu belgedeki v2 ölçümleri aktarımdan önce, 24 Kasım'da alındı.
+**17 Aralık güncellemesi:** 26 Kasım'da rezerv ve pist hesabına 2000 TL gider tabanı eklendi (`5eb45e3`). `iq_eval_v3.py` güncel kurallarla yeniden koşuldu; `out/iq_v3_results.json` ve bu belgede etkilenen rakamlar güncellendi: ±%1'de en büyük sıçrama 4 → 3, G10b 93/92 → 75/70, C#–Python `appliedRule` farkı 702 → 0. Diğer ölçümler değişmedi.
 
 Bu belgede v2'nin denetimde bulunan açıkları, bunlara önerilen v3 tasarımı ve v3'ün üretimdeki v2 ile karşılaştırması var. C# aktarımı için gereken şartname Bölüm 8'de.
 
@@ -22,7 +23,7 @@ Bu belgede v2'nin denetimde bulunan açıkları, bunlara önerilen v3 tasarımı
 - **v2'nin asıl sorunu yön değil, uçurum.** 48.789 tek girdili değişiklikte (gelir dahil, olumlu ve olumsuz) v2'de hiç monotonluk ihlali çıkmadı. Ama 1 TL'lik değişiklik skoru 100 puan oynatabiliyor. Örnekler: yatırım +1 TL ile 0 → 100, borç +1 TL ile 75 → 0. Ayrıca 104 yıllık gelir kadar borcu olan biri 75 alıyor ve 59 puana kadar kayıp uyarısız kalabiliyor.
 - **v3** basamak yerine doğrusal enterpolasyon kullanıyor, TL eşiği içermiyor ve hiçbir girdiyi iki kez saymıyor. Aşırı durumları sürekli bir **ödeme gücü tavanı** ve **servet pisti** karşılıyor. Bir faktör puanının %60'ının altına düşerse uyarısı mutlaka çıkıyor.
 - **Ölçülen etki (v2 → v3):**
-  - ±%1 değişiklikte en büyük sıçrama 100 → 4, p99 8 → 2.
+  - ±%1 değişiklikte en büyük sıçrama 100 → 3, p99 8 → 2.
   - Eşik problarında (1 TL) en büyük sıçrama 75 → 0–1.
   - Monotonluk ihlali 0 → 0.
   - Uyarısız en düşük skor 41 → 67–73. Tasarım gereği hiçbir zaman 60'ın altına inmiyor.
@@ -106,7 +107,7 @@ v3a / v3c-i5 değerleri `iq_v3_results.json`'dan (`regressionProbes`, `threshold
 | G9 | Aynı mekanizma, büyük borçta | Demo `highdebt`: 63 | 37 | 22 |
 | G9 | Borçsuz taksit | sessiz | "Installment without debt" | aynı |
 | G10 | Gider 0, nakit 0 → nakit +1 TL | 70→95 | 71→71 | 68→68 |
-| G10 | Çok küçük tutarlar | gelir 1 TL: 90 | 93 (sınırlama, Bölüm 9) | 92 |
+| G10 | Çok küçük tutarlar | gelir 1 TL: 90 | 75 (gider tabanı, Bölüm 9) | 70 |
 | G11 | Uyarı = puan | Uyarısız en düşük skor 41. Uyarısız en çok faktör kaybı 17 | 72; 10 (= maksimumun %40'ı) | 67; 12 (= 30'un %40'ı) |
 | G12 | TL eşiği yok | 3 TL kuralı | Bütün tutarlar ×1,3 → döküm birebir aynı (birim testi) | aynı |
 | G14 | Yeni değerlendirme | — | Bölüm 5 | — |
@@ -129,7 +130,7 @@ cd evaluation; py -3 -m unittest discover -s iq_v3 -t . -v   # 17 test
 - **25 Kasım'dan beri BatchScorer v3c-i5'in C# aktarımını çalıştırıyor.** Betik, skorlayıcının yazdığı sürümü okuyor:
   - Sürüm v2 ise v2 sütununu canlı ölçüyor.
   - Sürüm v3 ise v2 sütununu `iq_v3_v2_frozen.json`'dan alıyor (24 Kasım ölçümleri; L1/L2 problarında v2 değeri yok). Ayrıca C# çıktısını Python v3c-i5 ile profil profil karşılaştırıyor (`csharpPortCheck`).
-  - 25 Kasım sonucu, 63.026 profilde: skor, segment, faktörler ve uyarılarda **0 fark**. 702 `appliedRule` farkının hepsi bu düzeltme: C# eski kuralla `WEALTH_RUNWAY` yazıyor, prototip artık pisti 5 yılın altında olan bu profillerde `null` yazıyor.
+  - 25 Kasım sonucu, 63.026 profilde: skor, segment, faktörler ve uyarılarda **0 fark**. 702 `appliedRule` farkının hepsi bu düzeltme: C# eski kuralla `WEALTH_RUNWAY` yazıyor, prototip artık pisti 5 yılın altında olan bu profillerde `null` yazıyor. 17 Aralık yeniden koşumunda C# da düzeltilmiş kuralı kullandığı için `appliedRule` farkı da 0.
 - v3 skorları `iq_v3/scoring.py`'den. Bütün hesap `decimal` ile yapılıyor (C# `decimal` ile aynı mantık).
 
 ### 5.1 Nüfus (Türkiye paylarına kalibre)
@@ -181,7 +182,7 @@ Ayrıca 100 **stres** profili var: çok yüksek gelir, büyük servet, aşırı 
 
 | Ölçü | v2 | v3a | v3b | v3c | v3a-i5 | v3c-i5 |
 |---|---|---|---|---|---|---|
-| ±%1 sıçrama: en büyük / p99 / p99,9 | **100** / 8 / 25 | 4 / 2 / 2 | 4 / 1 / 2 | 4 / 2 / 2 | 4 / 2 / 3 | 4 / 2 / 2 |
+| ±%1 sıçrama: en büyük / p99 / p99,9 | **100** / 8 / 25 | 3 / 2 / 2 | 3 / 1 / 2 | 3 / 2 / 2 | 3 / 2 / 2 | 3 / 2 / 2 |
 | Eşik probu (1 TL), en büyük | **75** | 1 | 1 | 0 | 1 | 0 |
 | Monotonluk ihlali (v2 / 48.789; v3 / 48.831) | 0 | 0 | 0 | 0 | 0 | 0 |
 | Sabırsızlık 5→1 kazancı | 10 | 10 | 10 | 10 | 5 | 5 |
@@ -197,7 +198,7 @@ Ayrıca 100 **stres** profili var: çok yüksek gelir, büyük servet, aşırı 
 
 Karşılaştırma için Türkiye payları: beklenmedik harcamayı karşılayamayanlar %25,1 (Eurostat 2025), 2 aydan uzun idare edebilenler %22,3 (Findex 2025). Bunlar doğrulama değil, kabaca bir tutarlılık kontrolü: vekil ölçüler ve sentetik nüfus kullanıldı.
 
-- v3'ün en büyük sıçraması (4), gelirin 1 TL olduğu G10b probunda +1 TL yatırımdan geliyor; orada 1 TL bir aylık gelire eşit. Bütün eşik problarında ve tek adımlı denetim örneklerinde 1 TL skoru en fazla 1 oynatıyor (birim testi).
+- v3c-i5'in en büyük sıçraması 3: `core-00022`'de giderin %1 azalması skoru 50'den 53'e çıkarıyor. (Gider tabanından önce en büyük sıçrama 4'tü ve gelirin 1 TL olduğu G10b probunda +1 TL yatırımdan geliyordu.) Bütün eşik problarında ve tek adımlı denetim örneklerinde 1 TL skoru en fazla 1 oynatıyor (birim testi).
 - v3b ölçüldüğü haliyle fazla cömert: LOW payı %10, ortalama +17,5. Neden: bedava net borç puanı ve kırılgan nüfusun çoğunu cezalandıran gider oranının kalkması.
 - v3c-i5'in HIGH payı (%26,3) Findex'in %22,3'ünden biraz yüksek. HIGH sınırı FinHealth'teki gibi 80 olsaydı pay %14,2 olurdu (Bölüm 10).
 - Mekanizmaların sıklığı (çekirdek, `v3Diagnostics`):
@@ -403,7 +404,7 @@ Bu örnek `richwealth` demosunun v3c-i5 sonucu. Faktörler skora eşit (84), sko
 ---
 
 ## 9. Sınırlamalar
-- **Ölçekten bağımsızlık:** TL eşiği olmadığından gelir 1 TL ile 100.000 TL aynı oranlarla aynı skoru alır (G10b: 93).
+- **Ölçekten bağımsızlık:** 2000 TL gider tabanı dışında TL eşiği yok; gider tabanın üstündeyken bütün tutarlar aynı oranda değişirse skor değişmez. Çok küçük tutarlarda taban devreye girer: gelir 1 TL olan G10b 70 alır (tabandan önce 92).
   - Bilinçli bir seçim (G12).
   - İstenirse yıllık güncellenen bir asgari ücret referansıyla yalnızca *uyarı* eklenebilir.
 - **Gelir 0** hâlâ kabul edilmiyor (v2 doğrulaması). Emekli gibi geliri olmayanlar ileride servet pistiyle skorlanabilir. Bunun için paydaların sıfır durumları tanımlanmalı.
