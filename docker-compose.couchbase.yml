@@ -1,0 +1,44 @@
+# Market Data with its Couchbase snapshot store (Phase 5, ADR-0005). Without this file Market Data keeps its
+# snapshots in memory and everything else works the same.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.apps.yml -f docker-compose.couchbase.yml \
+#     up -d --build postgres sqlserver web
+#
+# Couchbase needs about 1 GB more memory (16 GB machines: leave the observability stack off at the same time).
+# couchbase-init prepares the cluster, the bucket "market" and the history index once; it is safe to run again.
+# The user and password are the local development defaults of infra/couchbase/init-market.sh, never real ones.
+
+x-couchbase-user: &couchbase-user ${COUCHBASE_USERNAME:-ainvest}
+x-couchbase-password: &couchbase-password ${COUCHBASE_PASSWORD:-ainvest_dev_pw}
+
+services:
+  couchbase:
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:8091/ui/index.html"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  couchbase-init:
+    image: couchbase:community-7.6.0
+    entrypoint: ["sh", "/init/init-market.sh"]
+    environment:
+      COUCHBASE_HOST: couchbase
+      COUCHBASE_USERNAME: *couchbase-user
+      COUCHBASE_PASSWORD: *couchbase-password
+    volumes:
+      - ./infra/couchbase:/init:ro
+    depends_on:
+      couchbase:
+        condition: service_healthy
+
+  market-data:
+    environment:
+      MARKET_SNAPSHOT_STORE: couchbase
+      SPRING_COUCHBASE_CONNECTION_STRING: couchbase://couchbase
+      SPRING_COUCHBASE_USERNAME: *couchbase-user
+      SPRING_COUCHBASE_PASSWORD: *couchbase-password
+    depends_on:
+      couchbase-init:
+        condition: service_completed_successfully
