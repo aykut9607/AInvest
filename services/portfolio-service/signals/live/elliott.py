@@ -95,8 +95,8 @@ def signals(H1: pd.DataFrame, D: pd.DataFrame, since: pd.Timestamp | None = None
         if not _has_rsi_div(rsi_15m, price_arr, j, c.direction):
             continue
 
-        entry_time = float(t_15m[j])
-        if since is not None and entry_time < since.timestamp():
+        entry_time = float(t_15m[j]) + 900.0
+        if since is not None and entry_time <= since.timestamp():
             continue
 
         side = 1 if c.direction == UP else -1
