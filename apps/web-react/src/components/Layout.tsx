@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { getLatestIq } from "../api/iqApi";
+import { getLatestIq, onIqChanged } from "../api/iqApi";
 import { getInbox, onInboxChanged } from "../api/notificationApi";
 import { isAdminSession } from "../api/session";
 import { useAuth } from "../auth/useAuth";
@@ -47,10 +47,12 @@ function useUnreadCount(pathname: string, enabled: boolean): number {
 }
 
 // the latest Financial IQ for the header chip (advisor, 12 Dec: "IQ ekranda sabit kalsın"); re-read on every page
-// change, so a recalculation on /profil shows up as soon as the user moves on. undefined = not loaded / unreachable,
+// change and after a recalculation that stays on the page (a spending taken off the cash). undefined = not loaded / unreachable,
 // null = nothing calculated yet.
 function useHeaderIq(pathname: string, enabled: boolean): { score: number; segment: Segment } | null | undefined {
   const [iq, setIq] = useState<{ score: number; segment: Segment } | null | undefined>(undefined);
+  const [version, setVersion] = useState(0);
+  useEffect(() => onIqChanged(() => setVersion((value) => value + 1)), []);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
@@ -61,7 +63,7 @@ function useHeaderIq(pathname: string, enabled: boolean): { score: number; segme
       }
     );
     return () => controller.abort();
-  }, [pathname, enabled]);
+  }, [pathname, version, enabled]);
   return enabled ? iq : undefined;
 }
 

@@ -321,7 +321,7 @@ export default function NotificationsPage() {
               )}
             </Card>
             <Card title="Ekstra harcama yaptın mı?" subtitle="Girdiğin anda nakdini, limitini ve yaklaşan ödemelerini yeniden kontrol ederiz.">
-              <SpendingQuickAdd onRecorded={bump} />
+              <SpendingQuickAdd onRecorded={bump} onCashUpdated={bump} />
             </Card>
           </>
         ) : null}

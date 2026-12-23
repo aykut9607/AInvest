@@ -11,6 +11,7 @@ import ErrorBox from "../ErrorBox";
 import Field from "../Field";
 import Notice from "../Notice";
 import NotificationAlertList from "./NotificationAlertList";
+import SpendingCashPrompt from "./SpendingCashPrompt";
 import "./notifications.css";
 
 const CATEGORIES = Object.keys(SPENDING_CATEGORY_LABELS) as SpendingCategory[];
@@ -23,8 +24,9 @@ interface Result {
 
 // "Ekstra harcama yaptın mı?": a spending the user made after saving the profile (shopping, a trip...). The moment
 // it is saved the Notification Service checks everything again (payments ahead, the month's limit, the cash
-// forecast) and the warnings it caused are shown right here.
-export default function SpendingQuickAdd({ onRecorded }: { onRecorded?: () => void }) {
+// forecast) and the warnings it caused are shown right here. Then the user is asked whether the money came out of the
+// savings; only then the profile's cash and the Financial IQ change.
+export default function SpendingQuickAdd({ onRecorded, onCashUpdated }: { onRecorded?: () => void; onCashUpdated?: (cash: number) => void }) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<SpendingCategory>("SHOPPING");
   const [note, setNote] = useState("");
@@ -109,6 +111,14 @@ export default function SpendingQuickAdd({ onRecorded }: { onRecorded?: () => vo
       <ErrorBox error={error} title="Harcama kaydedilemedi" />
 
       {result ? <SpendingResult result={result} /> : null}
+      {result?.summary ? (
+        <SpendingCashPrompt
+          key={result.recorded.spending.id}
+          cashNow={result.summary.cashNow}
+          cashAsOf={result.summary.cashAsOf}
+          onUpdated={onCashUpdated}
+        />
+      ) : null}
     </div>
   );
 }
