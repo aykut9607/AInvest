@@ -184,7 +184,9 @@ FAQ: tuple[FaqEntry, ...] = (
         "spending-limit", "Harcama kaydı ve aylık harcama limiti ne işe yarar?",
         "Bildirimler sayfasında günlük harcamalarını kaydedebilir ve aylık bir harcama limiti koyabilirsin. Limite "
         "yaklaştığında ve limiti aştığında uyarı alırsın; tek seferde yapılan büyük bir harcama da ayrıca "
-        "bildirilir. Kaydedilen harcamalar nakit tahminindeki böyle giderse senaryosunu da günceller.",
+        "bildirilir. Kaydedilen harcamalar nakit tahminindeki böyle giderse senaryosunu da günceller. Harcama Finansal "
+        "IQ skorunu kendiliğinden değiştirmez: kaydettikten sonra sorulur, onaylarsan nakit birikimin güncellenir ve "
+        "skorun yeniden hesaplanır.",
         ("harcama", "limit", "bütçe", "kaydet", "aş", "masraf"),
     ),
     FaqEntry(
