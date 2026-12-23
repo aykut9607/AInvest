@@ -1,7 +1,7 @@
 import type { ApiResult, FactorBreakdown, FinancialProfile, IqResult, KeptProfileFields, ProfileForm, Segment } from "../types";
 import { paymentTotals, paymentsFromRows } from "../lib/monthlyPayments";
 import { authorizedRequest } from "./authorizedRequest";
-import { errorFrom } from "./http";
+import { ApiError, errorFrom } from "./http";
 
 interface CalculateIqResponse {
   score: number;
@@ -65,6 +65,31 @@ export async function saveProfile(userId: string, form: ProfileForm, kept: KeptP
     }
   );
 
+  if (status !== 200 || !body?.success) {
+    throw errorFrom(body, "saveProfileFailed", status);
+  }
+}
+
+// Only the cash changes (after a spending the user says came out of the savings). PUT replaces the whole profile, so it is
+// read again right before and every other field goes back exactly as saved.
+export async function updateCashReserve(userId: string, cashReserve: number): Promise<void> {
+  const profile = await getProfile(userId);
+  if (!profile) throw new ApiError("loadProfileFailed", 404);
+  const { status, body } = await authorizedRequest<ApiResult<null>>(`/api/Profiles/${encodeURIComponent(userId)}`, {
+    method: "PUT",
+    body: {
+      ...keptFields(profile),
+      monthlyIncome: profile.monthlyIncome,
+      monthlyExpenses: profile.monthlyExpenses,
+      monthlyDebtPayment: profile.monthlyDebtPayment,
+      totalDebt: profile.totalDebt,
+      cashReserve,
+      investmentAmount: profile.investmentAmount,
+      impatienceLevel: profile.impatienceLevel,
+      incomeDay: profile.incomeDay ?? null,
+      monthlyPayments: profile.monthlyPayments ?? [],
+    },
+  });
   if (status !== 200 || !body?.success) {
     throw errorFrom(body, "saveProfileFailed", status);
   }

@@ -17,6 +17,8 @@ interface Props {
   session: AuthSession;
   // changes when the notifications screen closes; the unread badge is fetched again then
   inboxVersion: number;
+  // the cash saved from the notifications screen (a new object per change); null = none yet
+  savedCash: { amount: number } | null;
   onCalculated: (result: IqResult) => void;
   onLogout: () => void;
   onOpenNotifications: () => void;
@@ -44,7 +46,7 @@ function toWholeAmount(value: number): string {
 // Not a scoring limit: very large incomes and debts are accepted and handled by the IQ rules
 const AMOUNT_MAX_DIGITS = 15;
 
-export default function ProfileScreen({ session, inboxVersion, onCalculated, onLogout, onOpenNotifications }: Props) {
+export default function ProfileScreen({ session, inboxVersion, savedCash, onCalculated, onLogout, onOpenNotifications }: Props) {
   const { t } = useLanguage();
   const [form, setForm] = useState<ProfileForm>(emptyForm);
   const [kept, setKept] = useState<KeptProfileFields>({});
@@ -54,6 +56,12 @@ export default function ProfileScreen({ session, inboxVersion, onCalculated, onL
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [unread, setUnread] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+
+  // the form stays mounted under the other tabs: without this, saving it later would put the old cash back
+  useEffect(() => {
+    if (!savedCash) return;
+    setForm((prev) => ({ ...prev, cashReserve: toWholeAmount(savedCash.amount) }));
+  }, [savedCash]);
   const [error, setError] = useState("");
 
   // returning users get their saved profile back, new users start with an empty form

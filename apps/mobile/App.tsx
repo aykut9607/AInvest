@@ -60,6 +60,8 @@ export default function App() {
   const [restoring, setRestoring] = useState(true);
   // latest IQ for the top bar: undefined = unknown / unreachable, null = nothing calculated yet
   const [headerIq, setHeaderIq] = useState<HeaderIq>(undefined);
+  // cash changed on the notifications screen after a spending; the profile form (still mounted) takes it over
+  const [savedCash, setSavedCash] = useState<{ amount: number } | null>(null);
   const isAdmin = session?.role === "ADMIN";
 
   // re-read on sign-in and whenever the user moves between tabs (a new calculation shows up at once)
@@ -86,6 +88,7 @@ export default function App() {
 
   const reset = () => {
     setResult(null);
+    setSavedCash(null);
     setTab("profile");
     setVerifyPending(false);
     setVerifySendCode(false);
@@ -199,6 +202,7 @@ export default function App() {
                     <ProfileScreen
                       session={session}
                       inboxVersion={inboxVersion}
+                      savedCash={savedCash}
                       onCalculated={showCalculated}
                       onLogout={logout}
                       onOpenNotifications={() => openTab("notifications")}
@@ -215,7 +219,12 @@ export default function App() {
                   ) : tab === "market" ? (
                     <MarketScreen session={session} />
                   ) : tab === "notifications" ? (
-                    <NotificationsScreen session={session} onBack={() => openTab("profile")} />
+                    <NotificationsScreen
+                      session={session}
+                      onBack={() => openTab("profile")}
+                      onCashUpdated={(amount) => setSavedCash({ amount })}
+                      onCalculated={setResult}
+                    />
                   ) : null}
                 </View>
                 <TabBar active={tab} onChange={openTab} />

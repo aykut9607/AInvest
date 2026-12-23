@@ -12,6 +12,7 @@ import ChipGroup from "../components/ChipGroup";
 import CollapsibleText from "../components/CollapsibleText";
 import Field from "../components/Field";
 import PrimaryButton from "../components/PrimaryButton";
+import SpendingCashPrompt from "../components/SpendingCashPrompt";
 import TextButton from "../components/TextButton";
 import { explainAlerts } from "../api/aiApi";
 import {
@@ -32,6 +33,7 @@ import type {
   AlertsSummary,
   AuthSession,
   Inbox,
+  IqResult,
   NotificationAlert,
   NotificationSeverity,
   SpendingCategory,
@@ -41,6 +43,9 @@ import type {
 interface Props {
   session: AuthSession;
   onBack: () => void;
+  // the cash / the score changed after a spending (SpendingCashPrompt)
+  onCashUpdated: (cash: number) => void;
+  onCalculated: (result: IqResult) => void;
 }
 
 const SEVERITY_COLORS: Record<NotificationSeverity, { color: string; soft: string }> = {
@@ -104,7 +109,7 @@ function AlertRow({ alert }: { alert: NotificationAlert }) {
 
 // Notification Service screen: current warnings, inbox, spending entry and the reminder settings.
 // Every number and sentence in a warning comes from the service; nothing is computed here.
-export default function NotificationsScreen({ session, onBack }: Props) {
+export default function NotificationsScreen({ session, onBack, onCashUpdated, onCalculated }: Props) {
   const { t } = useLanguage();
   const userId = session.userId;
   const spendingOptions = SPENDING_CATEGORIES.map((value) => ({ value, label: t.spendingCategories[value] }));
@@ -128,6 +133,8 @@ export default function NotificationsScreen({ session, onBack }: Props) {
   const [adding, setAdding] = useState(false);
   const [spendingError, setSpendingError] = useState("");
   const [spendingNotice, setSpendingNotice] = useState("");
+  // the last spending with the cash estimate right after it: asks whether the savings and the score should follow
+  const [cashPrompt, setCashPrompt] = useState<{ spendingId: number; cashNow: number; cashAsOf: string } | null>(null);
 
   const [limit, setLimit] = useState("");
   const [reminderDays, setReminderDays] = useState(3);
@@ -142,6 +149,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
     setSummary(alerts);
     setInbox(newInbox);
     setSpending(newSpending);
+    return alerts;
   }, [userId]);
 
   const loadAll = useCallback(async () => {
@@ -204,6 +212,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
     setAdding(true);
     setSpendingError("");
     setSpendingNotice("");
+    setCashPrompt(null);
     try {
       const recorded = await recordSpending(userId, { amount: Number(amount), category, note });
       setAmount("");
@@ -215,12 +224,21 @@ export default function NotificationsScreen({ session, onBack }: Props) {
             ? t.spendingSavedNewAlerts(recorded.newAlerts.length)
             : t.saved
       );
-      await reloadAlertsAndInbox();
+      const alerts = await reloadAlertsAndInbox();
+      if (recorded.alertsAvailable && alerts) {
+        setCashPrompt({ spendingId: recorded.spending.id, cashNow: alerts.cashNow, cashAsOf: alerts.cashAsOf });
+      }
     } catch (err) {
       setSpendingError(errorText(t, err));
     } finally {
       setAdding(false);
     }
+  };
+
+  // the warnings are computed from the cash; a failed refresh must not hide that the cash itself was saved
+  const handleCashUpdated = (cash: number) => {
+    onCashUpdated(cash);
+    reloadAlertsAndInbox().catch((err) => setSpendingError(errorText(t, err)));
   };
 
   const confirmDelete = (entry: SpendingEntry) => {
@@ -232,6 +250,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
         onPress: async () => {
           setSpendingError("");
           setSpendingNotice("");
+          setCashPrompt(null);
           try {
             await deleteSpending(userId, entry.id);
             await reloadAlertsAndInbox();
@@ -366,6 +385,16 @@ export default function NotificationsScreen({ session, onBack }: Props) {
           {spendingError ? <Text style={styles.error}>{spendingError}</Text> : null}
           {spendingNotice ? <Text style={styles.success}>{spendingNotice}</Text> : null}
           <PrimaryButton title={t.addSpending} onPress={handleAddSpending} loading={adding} />
+          {cashPrompt ? (
+            <SpendingCashPrompt
+              key={cashPrompt.spendingId}
+              userId={userId}
+              cashNow={cashPrompt.cashNow}
+              cashAsOf={cashPrompt.cashAsOf}
+              onCashUpdated={handleCashUpdated}
+              onCalculated={onCalculated}
+            />
+          ) : null}
         </Card>
 
         <Card title={t.spendingThisMonth}>
