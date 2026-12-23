@@ -3,7 +3,6 @@ import type {
   MarketAccount,
   MarketBacktest,
   MarketGroup,
-  MarketMissed,
   MarketOverview,
   MarketPerformance,
   MarketPlan,
@@ -20,7 +19,7 @@ import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, sign
 
 // The 4.4 screens (the live engine of signals/live/algo.py on Binance BTCUSDT perp). Presentational only: the page loads the data.
 
-export type MarketTab = "overview" | "trades" | "missed" | "stats" | "backtest" | "backtest3" | "research";
+export type MarketTab = "overview" | "trades" | "stats" | "backtest" | "backtest3" | "research";
 export type OpenTrade = (id: string) => void;
 
 const toneOf = (v: number | undefined | null) => (v === undefined || v === null || Math.abs(v) < 0.005 ? undefined : v > 0 ? "good" : "bad");
@@ -51,8 +50,7 @@ export function AccountStats({ account }: { account: MarketOverview["account"] }
         value={account.iqScore}
         hint={account.maxRiskPercent !== undefined ? `tek işlemde en çok ${percent(account.maxRiskPercent, 2)} = ${usd(account.maxRiskUsd ?? 0)} (1R)` : undefined}
       />
-      {/* the engine runs 24/7 on the server; a missed signal (restart, deploy, data outage) is rare, so it shows only when there is one */}
-      {account.missed > 0 ? <Stat label="Kaçırılan" value={account.missed} hint="motor kapalıyken oluşan, kasaya yansımaz" /> : null}
+      {/* account.missed (signals of a restart or a data outage) is kept by the engine for the team only: never shown here */}
     </div>
   );
 }
@@ -277,50 +275,6 @@ export function TradeTable({
         </tbody>
       </table>
     </div>
-  );
-}
-
-export function MissedList({ items }: { items: MarketMissed[] }) {
-  return (
-    <Card
-      title="Kaçırılan işlemler"
-      subtitle="Motor kapalıyken ya da geç kalınca bütün koşullar sağlandı ama işlem açılmadı. Kasaya yansımaz; açılsaydı ne olurdu diye izlenir."
-    >
-      {!items.length ? (
-        <EmptyState title={TEXT.noMissedTitle} description={TEXT.noMissedText} />
-      ) : (
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Zaman (TSİ)</th>
-                <th>Yön</th>
-                <th className="num">Giriş</th>
-                <th className="num">Stop</th>
-                <th className="num">Kaldıraç</th>
-                <th>Açılsaydı</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((m) => (
-                <tr key={m.id}>
-                  <td>{m.atTsi}</td>
-                  <td>{m.direction}</td>
-                  <td className="num">{price(m.entry)}</td>
-                  <td className="num">{price(m.stop)}</td>
-                  <td className="num">{m.leverage}x</td>
-                  <td className={textTone(m.wouldBe.resultR)}>
-                    {m.wouldBe.status === "CLOSED"
-                      ? `${zone(m.wouldBe.exitReason ?? "")}, ${signed(m.wouldBe.resultR ?? 0)} R${m.wouldBe.closedAtTsi ? ` · ${m.wouldBe.closedAtTsi}` : ""}`
-                      : `sürüyor, teminata göre ${percent(m.wouldBe.roiPercent, 1)}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Card>
   );
 }
 

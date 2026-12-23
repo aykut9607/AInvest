@@ -41,7 +41,7 @@ describe("4.4 market view", () => {
   });
 
   it("shows the empty state, not an error, when the engine has no trades yet", () => {
-    const empty: MarketOverview = { account, view: [], setups: [], trades: [], missed: [], performance: null };
+    const empty: MarketOverview = { account, view: [], setups: [], trades: [], performance: null };
     const html = renderToString(
       <>
         <AccountStats account={empty.account} />
@@ -56,13 +56,11 @@ describe("4.4 market view", () => {
     expect(html).toContain("Henüz kapanan işlem yok");
     expect(html).not.toContain("tavsiyesi değildir");
     expect(html).not.toContain("Örnek veri");
-    // the engine runs 24/7: no missed signal, no "Kaçırılan" counter
-    expect(html).not.toContain("Kaçırılan");
   });
 
-  it("shows the missed counter only when a signal was missed", () => {
+  it("never shows the missed signals (they are for the team only)", () => {
     const html = renderToString(<AccountStats account={{ ...account, missed: 1 }} />);
-    expect(html).toContain("Kaçırılan");
+    expect(html).not.toContain("Kaçırılan");
   });
 
   it("shows the account, the IQ with its 1R ceiling, the risk per trade (no setup names) and each trade with its money and levels", () => {
@@ -74,7 +72,7 @@ describe("4.4 market view", () => {
       sizing: { iq: 50, maxRiskPercent: 2, maxRiskUsd: 20, riskPercent: 1.52, riskUsd: 15.2 },
     };
     const data: MarketOverview = {
-      account: live, view: [], trades: [open], missed: [], performance: null,
+      account: live, view: [], trades: [open], performance: null,
       setups: [
         { setup: "v1", text: "15m short", riskPercent: 1.52, riskUsd: 15.39, mostRiskPercent: 2, mostRiskUsd: 20.25 },
         { setup: "H", text: "1h short", riskPercent: 1.8, riskUsd: 18.23, mostRiskPercent: 2, mostRiskUsd: 20.25 },

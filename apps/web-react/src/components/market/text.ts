@@ -78,8 +78,6 @@ export const TEXT = {
   noPlanTitle: "Henüz plan yok",
   noPlanText: "Algoritmanın bütün koşulları sağlanınca motorun açtığı ilk sanal işlem burada görünecek.",
   noOpenText: "Şu an açık sanal işlem yok. Motor her 15 dakikada bir bakıyor.",
-  noMissedTitle: "Kaçırılan işlem yok",
-  noMissedText: "Motor kapalıyken uygun bir durum oluşursa açıldığında buraya yazılır.",
   noStatsTitle: "Henüz kapanan işlem yok",
   noStatsText: "İlk işlem kapanınca başarı oranı, çıkış türleri ve hangi onayın nasıl gittiği burada görünür.",
   noBacktestTitle: "Geçmiş test yok",
