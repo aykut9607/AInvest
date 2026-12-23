@@ -148,23 +148,6 @@ export interface TradeDetail extends Trade {
   analysis: { trader: string; standard: string };
 }
 
-export interface Missed {
-  id: string;
-  asset: string;
-  direction: "LONG" | "SHORT";
-  kind: Kind;
-  atTsi: string;
-  notedAtTsi: string;
-  entry: number;
-  stop: number;
-  stopPercent: number;
-  leverage: number;
-  score: number;
-  triggerFrame: string;
-  categories: Record<string, Category>;
-  wouldBe: { status: "OPEN" | "CLOSED"; exitReason: string | null; resultR: number | null; roiPercent: number; maxProfitRoi: number; closedAtTsi: string | null; fills: { zone: string; price: number; units: number; atTsi: string }[] };
-}
-
 export interface Account {
   iqScore: number;
   startBalance: number;

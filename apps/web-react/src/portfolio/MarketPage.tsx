@@ -2,32 +2,30 @@ import { useCallback, useState } from "react";
 import type { PortfolioApi } from "./api";
 import { ScoreBars, TradeDrawer } from "./TradeDetail";
 import { ASSET, KIND, date, percent, plain, price, problem, rule, signed, signedUsd, usd, zone } from "./text";
-import type { Account, Group, Kind, Missed, Performance, Trade, ViewItem } from "./types";
+import type { Account, Group, Kind, Performance, Trade, ViewItem } from "./types";
 import { Banner, Button, Card, Empty, Loading, Pill, Tabs, Tile } from "./ui";
 import { useLoad } from "./useLoad";
 
 const MARKET = "/api/portfolio/market";
 const KINDS: Kind[] = ["SCALP", "SCALP_SWING", "SWING"];
-type Tab = "overview" | "trades" | "missed" | "stats";
+type Tab = "overview" | "trades" | "stats";
 
 interface Live {
   account: Account;
   view: ViewItem[];
   trades: Trade[];
-  missed: Missed[];
   performance: Performance;
 }
 
 export default function MarketPage({ api }: { api: PortfolioApi }) {
   const load = useCallback(async (): Promise<Live> => {
-    const [account, view, trades, missed, performance] = await Promise.all([
+    const [account, view, trades, performance] = await Promise.all([
       api.get<Account>(`${MARKET}/account`),
       api.get<{ items: ViewItem[] }>(`${MARKET}/view`),
       api.get<{ items: Trade[] }>(`${MARKET}/trades?limit=200`),
-      api.get<{ items: Missed[] }>(`${MARKET}/missed`),
       api.get<Performance>(`${MARKET}/performance`),
     ]);
-    return { account, view: view.items, trades: trades.items, missed: missed.items, performance };
+    return { account, view: view.items, trades: trades.items, performance };
   }, [api]);
   const { data, error, loading, reload } = useLoad(load);
   const [tab, setTab] = useState<Tab>("overview");
@@ -59,13 +57,11 @@ export default function MarketPage({ api }: { api: PortfolioApi }) {
             <Tile label="Sanal kasa" value={usd(data.account.equity)} tone={data.account.percent < 0 ? "bad" : data.account.percent > 0 ? "good" : ""} hint={`${signed(data.account.percent)} % · ${usd(data.account.startBalance, 0)} ile başladı`} />
             <Tile label="Başarılı / başarısız" value={`${data.account.won} / ${data.account.lost}`} hint={data.account.closedTrades ? `başarı ${percent((100 * data.account.won) / data.account.closedTrades, 1)}` : "kapanan işlem yok"} />
             <Tile label="Açık işlem" value={data.account.openTrades} hint={data.account.openTrades ? `açık sonuç ${signedUsd(data.account.openPnlUsd)}` : "şu an yok"} />
-            <Tile label="Kaçırılan" value={data.account.missed} hint="motor kapalıyken oluşan" />
           </div>
           <Tabs<Tab>
             tabs={[
               { id: "overview", label: "Genel bakış" },
               { id: "trades", label: "İşlemler", count: data.trades.length },
-              { id: "missed", label: "Kaçırılanlar", count: data.missed.length },
               { id: "stats", label: "İstatistik" },
             ]}
             value={tab}
@@ -77,7 +73,6 @@ export default function MarketPage({ api }: { api: PortfolioApi }) {
               <TradeTable trades={data.trades} onOpen={(id) => setOpen(`${MARKET}/trades/${id}`)} empty="Motor açıkken oluşan ilk işlem burada görünecek." />
             </Card>
           )}
-          {tab === "missed" && <MissedList items={data.missed} />}
           {tab === "stats" && <StatsView p={data.performance} />}
         </>
       )}
@@ -207,53 +202,6 @@ function TradeTable({ trades, onOpen, empty }: { trades: Trade[]; onOpen: (id: s
         </tbody>
       </table>
     </div>
-  );
-}
-
-function MissedList({ items }: { items: Missed[] }) {
-  return (
-    <Card title="Kaçırılan işlemler" note="Motor kapalıyken bütün koşullar sağlandı ama işlem açılmadı. Kasaya yansımaz; açılsaydı ne olurdu diye izlenir.">
-      {!items.length ? (
-        <Empty title="Kaçırılan işlem yok">Motor kapalıyken uygun bir durum oluşursa açıldığında buraya yazılır.</Empty>
-      ) : (
-        <div className="pf-scroll">
-          <table className="pf-table">
-            <thead>
-              <tr>
-                <th>Zaman (TSİ)</th>
-                <th>Varlık</th>
-                <th>Yön</th>
-                <th>Tür</th>
-                <th>Giriş</th>
-                <th>Stop</th>
-                <th>Kaldıraç</th>
-                <th>Puan</th>
-                <th>Onaylar</th>
-                <th>Açılsaydı</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((m) => (
-                <tr key={m.id}>
-                  <td>{m.atTsi}</td>
-                  <td>{ASSET[m.asset] ?? m.asset}</td>
-                  <td>{m.direction}</td>
-                  <td>{KIND[m.kind]}</td>
-                  <td>{price(m.entry)}</td>
-                  <td>{price(m.stop)}</td>
-                  <td>{m.leverage}x</td>
-                  <td>{plain(m.score)}</td>
-                  <td>{Object.entries(m.categories).map(([c, v]) => `${c} ${v.frame}`).join(", ")}</td>
-                  <td>
-                    {m.wouldBe.status === "CLOSED" ? `${zone(m.wouldBe.exitReason ?? "")}, ${signed(m.wouldBe.resultR ?? 0)} R` : `sürüyor, teminata göre ${percent(m.wouldBe.roiPercent, 1)}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Card>
   );
 }
 

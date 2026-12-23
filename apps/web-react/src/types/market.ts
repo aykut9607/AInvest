@@ -90,32 +90,6 @@ export interface MarketTradeDetail extends MarketTrade {
   analysis?: { trader?: string; standard?: string };
 }
 
-// a trade the engine would have opened while it was off; never touches the account
-export interface MarketMissed {
-  id: string;
-  setup?: string | null;
-  asset: string;
-  direction: MarketDirection;
-  kind: MarketKind;
-  atTsi: string;
-  notedAtTsi: string;
-  entry: number;
-  stop: number;
-  stopPercent: number;
-  leverage: number;
-  score: number;
-  triggerFrame: string;
-  categories: Record<string, MarketCategory>;
-  wouldBe: {
-    status: "OPEN" | "CLOSED";
-    exitReason: string | null;
-    resultR: number | null;
-    roiPercent: number;
-    maxProfitRoi: number;
-    closedAtTsi: string | null;
-  };
-}
-
 // the virtual account (USD); every trade is opened from the current balance
 export interface MarketAccount {
   iqScore: number;
@@ -133,6 +107,7 @@ export interface MarketAccount {
   won: number;
   lost: number;
   closedTrades: number;
+  // signals that came while the engine was off: for the team, not shown on any screen
   missed: number;
 }
 
@@ -241,7 +216,6 @@ export interface MarketOverview {
   // the setups with their risk at the live account's IQ
   setups: MarketSetup[];
   trades: MarketTrade[];
-  missed: MarketMissed[];
   performance: MarketPerformance | null;
 }
 
