@@ -46,7 +46,8 @@ class FakeUserData:
     """UserData without a gateway; raise_unavailable simulates the gateway being down."""
 
     def __init__(self, profile=None, latest_iq=None, history=None, portfolio=None, source="sample",
-                 raise_unavailable=False, notification_alerts=None, notification_down=False, fx_rates=None):
+                 raise_unavailable=False, notification_alerts=None, notification_down=False, fx_rates=None,
+                 cash_forecast=None, forecast_down=False):
         self._profile, self._latest, self._history = profile, latest_iq, history or []
         self._portfolio, self._source = portfolio, source
         self._down = raise_unavailable
@@ -55,6 +56,8 @@ class FakeUserData:
         # {"USD": {...GET /api/market/fx/latest body...}}; a missing currency = no rate right now
         self._fx = fx_rates or {}
         self.fx_calls: list[tuple[str, str]] = []
+        # GET /api/notifications/{userId}/forecast body; forecast_down: Notification does not answer
+        self._forecast, self._forecast_down = cash_forecast, forecast_down
 
     def _check(self):
         if self._down:
@@ -80,6 +83,11 @@ class FakeUserData:
         if self._down or self._alerts_down:
             raise GatewayUnavailable("connection refused")
         return self._alerts
+
+    def cash_forecast(self):
+        if self._down or self._forecast_down:
+            raise GatewayUnavailable("connection refused")
+        return self._forecast
 
     def fx_rate(self, base, symbol):
         # like GatewayUserData: a rate that cannot be read is None, never an error
@@ -109,6 +117,33 @@ PAYMENT_ALERT = {
 
 def alerts_summary(*alerts) -> dict:
     return {"today": "2026-12-07", "cashNow": 20000, "monthlyIncome": 30000, "newCount": 0, "alerts": list(alerts)}
+
+
+# --- Notification Service (GET /api/notifications/{userId}/forecast), trimmed to what the AI reads --------------------
+def _scenario(name, spending, month_ends, lowest, lowest_date, shortfall=None) -> dict:
+    return {"name": name, "monthlyVariableSpending": spending, "events": [],
+            "monthEnds": [{"date": d, "balance": b} for d, b in month_ends],
+            "lowestBalance": lowest, "lowestBalanceDate": lowest_date, "firstShortfall": shortfall}
+
+
+# income 50.000, plan 38.000 a month: the balance grows every month (like demo.medium)
+GROWING_FORECAST = {
+    "today": "2026-12-14", "horizonEnd": "2027-03-14", "cashNow": 60000, "monthlyIncome": 50000, "incomeDay": 1,
+    "plan": _scenario("PLAN", 20000, [("2026-12-31", 66580.65), ("2027-01-31", 78580.65), ("2027-02-28", 90580.65)],
+                      58000, "2026-12-31"),
+    "pace": _scenario("PACE", 20000, [("2026-12-31", 66580.65), ("2027-01-31", 78580.65), ("2027-02-28", 90580.65)],
+                      58000, "2026-12-31"),
+}
+# the plan itself runs out of cash on 30 January (like demo.low)
+CASH_OUT_FORECAST = {
+    "today": "2026-12-14", "horizonEnd": "2027-03-14", "cashNow": 5000, "monthlyIncome": 30000, "incomeDay": 1,
+    "plan": _scenario("PLAN", 15000, [("2026-12-31", 2100), ("2027-01-31", -900)], -4200, "2027-03-14",
+                      {"date": "2027-01-30", "kind": "CASH_OUT", "label": None, "category": None, "amount": None,
+                       "balanceBefore": 150, "missing": None}),
+    "pace": _scenario("PACE", 15000, [("2026-12-31", 2100), ("2027-01-31", -900)], -4200, "2027-03-14",
+                      {"date": "2027-01-30", "kind": "CASH_OUT", "label": None, "category": None, "amount": None,
+                       "balanceBefore": 150, "missing": None}),
+}
 
 
 USD_TRY = {"base": "USD", "symbol": "TRY", "rate": 34.2512, "date": "2026-12-04",

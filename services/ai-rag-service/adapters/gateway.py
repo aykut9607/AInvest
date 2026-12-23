@@ -35,6 +35,9 @@ class UserData(Protocol):
     # the Notification Service's current alerts (GET /api/notifications/{userId}/alerts, plain JSON); None when the
     # user has no Finance profile yet (404). Raises GatewayUnavailable when that service does not answer
     def notification_alerts(self) -> dict | None: ...
+    # the Notification Service's day-by-day cash forecast (GET /api/notifications/{userId}/forecast, plain JSON: PLAN
+    # and PACE scenarios); None without a Finance profile. Raises GatewayUnavailable when that service does not answer
+    def cash_forecast(self) -> dict | None: ...
     # a stored or live exchange rate from the Market Data Service; None when it is unknown or unavailable
     def fx_rate(self, base: str, symbol: str) -> dict | None: ...
 
@@ -95,6 +98,10 @@ class GatewayUserData:
         # the call also writes new alerts to the user's inbox; the service makes that idempotent (dedupe key), so
         # reading them here changes nothing the web did not already see
         return self._once("alerts", lambda: self._client.get_data(f"/api/notifications/{self._user}/alerts"))
+
+    def cash_forecast(self) -> dict | None:
+        # read only: unlike /alerts it writes nothing to the inbox
+        return self._once("forecast", lambda: self._client.get_data(f"/api/notifications/{self._user}/forecast"))
 
     def fx_rate(self, base: str, symbol: str) -> dict | None:
         """The stored hourly snapshot first (no outside call), the live rate when there is none yet. Both are the
