@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Field from "../components/Field";
 import LanguageToggle from "../components/LanguageToggle";
 import PrimaryButton from "../components/PrimaryButton";
@@ -60,56 +60,53 @@ export default function AuthScreen({ onAuthenticated, sessionExpired = false }: 
   }
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.toggle}>
-          <LanguageToggle />
-        </View>
-        <View style={styles.brand}>
-          <Text style={styles.logo}>AInvest</Text>
-          <Text style={styles.tagline}>{t.tagline}</Text>
-        </View>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <View style={styles.toggle}>
+        <LanguageToggle />
+      </View>
+      <View style={styles.brand}>
+        <Text style={styles.logo}>AInvest</Text>
+        <Text style={styles.tagline}>{t.tagline}</Text>
+      </View>
 
-        <Text style={styles.heading}>{isLogin ? t.signIn : t.createAccount}</Text>
+      <Text style={styles.heading}>{isLogin ? t.signIn : t.createAccount}</Text>
 
-        <Field
-          label={t.email}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="demo@ainvest.dev"
-          keyboardType="email-address"
-        />
-        <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry />
+      <Field
+        label={t.email}
+        value={email}
+        onChangeText={setEmail}
+        placeholder="demo@ainvest.dev"
+        keyboardType="email-address"
+      />
+      <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry />
 
-        {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
+      {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
 
-        <PrimaryButton title={isLogin ? t.signIn : t.register} onPress={handleSubmit} loading={loading} />
-        {isLogin ? (
-          <TextButton
-            title={t.forgotPassword}
-            onPress={() => {
-              setMode("forgot");
-              setError("");
-              setShowExpired(false);
-            }}
-          />
-        ) : null}
-        <PrimaryButton
-          title={isLogin ? t.switchToRegister : t.switchToSignIn}
-          variant="outline"
+      <PrimaryButton title={isLogin ? t.signIn : t.register} onPress={handleSubmit} loading={loading} />
+      {isLogin ? (
+        <TextButton
+          title={t.forgotPassword}
           onPress={() => {
-            setMode(isLogin ? "register" : "login");
+            setMode("forgot");
             setError("");
             setShowExpired(false);
           }}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      ) : null}
+      <PrimaryButton
+        title={isLogin ? t.switchToRegister : t.switchToSignIn}
+        variant="outline"
+        onPress={() => {
+          setMode(isLogin ? "register" : "login");
+          setError("");
+          setShowExpired(false);
+        }}
+      />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   container: { flexGrow: 1, justifyContent: "center", padding: spacing.xl },
   toggle: { alignItems: "center", marginBottom: spacing.lg },
   brand: { alignItems: "center", marginBottom: spacing.xl * 1.5 },

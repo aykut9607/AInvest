@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import Card from "../components/Card";
 import Field from "../components/Field";
 import LanguageToggle from "../components/LanguageToggle";
@@ -152,95 +152,92 @@ export default function ProfileScreen({ session, inboxVersion, onCalculated, onL
   }
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        {/* Sign out lives at the bottom: the top-right corner is covered by Expo Go's floating tools button */}
-        <View style={styles.header}>
-          <Text style={styles.heading}>{t.financialProfile}</Text>
-          <Text style={styles.email}>{session.email}</Text>
-          <View style={styles.toggle}>
-            <LanguageToggle />
-          </View>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      {/* Sign out lives at the bottom: the top-right corner is covered by Expo Go's floating tools button */}
+      <View style={styles.header}>
+        <Text style={styles.heading}>{t.financialProfile}</Text>
+        <Text style={styles.email}>{session.email}</Text>
+        <View style={styles.toggle}>
+          <LanguageToggle />
         </View>
+      </View>
 
-        <PrimaryButton
-          title={unread > 0 ? t.notificationsUnread(unread) : t.notifications}
-          variant="outline"
-          onPress={onOpenNotifications}
+      <PrimaryButton
+        title={unread > 0 ? t.notificationsUnread(unread) : t.notifications}
+        variant="outline"
+        onPress={onOpenNotifications}
+      />
+      <View style={styles.gap} />
+
+      <Card title={t.cardMonthly}>
+        <Field label={t.income} value={form.monthlyIncome} onChangeText={update("monthlyIncome")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("50000")} />
+        <Field
+          label={t.salaryDay}
+          value={form.incomeDay}
+          onChangeText={(value) => setForm((prev) => ({ ...prev, incomeDay: value.replace(/\D/g, "") }))}
+          keyboardType="number-pad"
+          maxLength={2}
+          placeholder={t.noFixedDay}
+          hint={t.salaryDayHint}
         />
-        <View style={styles.gap} />
+        <Field
+          label={t.expenses}
+          value={totals.hasExpenses ? String(totals.expenses) : form.monthlyExpenses}
+          onChangeText={update("monthlyExpenses")}
+          keyboardType="number-pad"
+          maxLength={AMOUNT_MAX_DIGITS}
+          placeholder={t.example("25000")}
+          editable={!totals.hasExpenses}
+          hint={totals.hasExpenses ? t.fromItemsHint : undefined}
+        />
+        <Field
+          label={t.debtPayment}
+          value={totals.hasCredit ? String(totals.credit) : form.monthlyDebtPayment}
+          onChangeText={update("monthlyDebtPayment")}
+          keyboardType="number-pad"
+          maxLength={AMOUNT_MAX_DIGITS}
+          placeholder={t.example("5000")}
+          editable={!totals.hasCredit}
+          hint={totals.hasCredit ? t.fromItemsHint : undefined}
+        />
+      </Card>
 
-        <Card title={t.cardMonthly}>
-          <Field label={t.income} value={form.monthlyIncome} onChangeText={update("monthlyIncome")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("50000")} />
-          <Field
-            label={t.salaryDay}
-            value={form.incomeDay}
-            onChangeText={(value) => setForm((prev) => ({ ...prev, incomeDay: value.replace(/\D/g, "") }))}
-            keyboardType="number-pad"
-            maxLength={2}
-            placeholder={t.noFixedDay}
-            hint={t.salaryDayHint}
-          />
-          <Field
-            label={t.expenses}
-            value={totals.hasExpenses ? String(totals.expenses) : form.monthlyExpenses}
-            onChangeText={update("monthlyExpenses")}
-            keyboardType="number-pad"
-            maxLength={AMOUNT_MAX_DIGITS}
-            placeholder={t.example("25000")}
-            editable={!totals.hasExpenses}
-            hint={totals.hasExpenses ? t.fromItemsHint : undefined}
-          />
-          <Field
-            label={t.debtPayment}
-            value={totals.hasCredit ? String(totals.credit) : form.monthlyDebtPayment}
-            onChangeText={update("monthlyDebtPayment")}
-            keyboardType="number-pad"
-            maxLength={AMOUNT_MAX_DIGITS}
-            placeholder={t.example("5000")}
-            editable={!totals.hasCredit}
-            hint={totals.hasCredit ? t.fromItemsHint : undefined}
-          />
-        </Card>
+      <Card title={t.cardMonthlyPayments}>
+        <PaymentItemsEditor
+          rows={form.payments}
+          onChange={(payments) => setForm((prev) => ({ ...prev, payments }))}
+          amountMaxDigits={AMOUNT_MAX_DIGITS}
+        />
+      </Card>
 
-        <Card title={t.cardMonthlyPayments}>
-          <PaymentItemsEditor
-            rows={form.payments}
-            onChange={(payments) => setForm((prev) => ({ ...prev, payments }))}
-            amountMaxDigits={AMOUNT_MAX_DIGITS}
-          />
-        </Card>
+      <Card title={t.cardBalances}>
+        <Field label={t.totalDebt} value={form.totalDebt} onChangeText={update("totalDebt")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("100000")} />
+        <Field label={t.cashReserve} value={form.cashReserve} onChangeText={update("cashReserve")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("30000")} />
+        <Field label={t.investments} value={form.investmentAmount} onChangeText={update("investmentAmount")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("10000")} />
+      </Card>
 
-        <Card title={t.cardBalances}>
-          <Field label={t.totalDebt} value={form.totalDebt} onChangeText={update("totalDebt")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("100000")} />
-          <Field label={t.cashReserve} value={form.cashReserve} onChangeText={update("cashReserve")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("30000")} />
-          <Field label={t.investments} value={form.investmentAmount} onChangeText={update("investmentAmount")} keyboardType="number-pad" maxLength={AMOUNT_MAX_DIGITS} placeholder={t.example("10000")} />
-        </Card>
+      <Card title={t.cardAboutYou}>
+        <OptionGroup<number>
+          label={t.impatienceQuestion}
+          value={form.impatienceLevel}
+          onChange={(impatienceLevel) => setForm((prev) => ({ ...prev, impatienceLevel }))}
+          options={[1, 2, 3, 4, 5].map((level) => ({ value: level, label: String(level) }))}
+          hint={t.impatienceHints[form.impatienceLevel]}
+        />
+      </Card>
 
-        <Card title={t.cardAboutYou}>
-          <OptionGroup<number>
-            label={t.impatienceQuestion}
-            value={form.impatienceLevel}
-            onChange={(impatienceLevel) => setForm((prev) => ({ ...prev, impatienceLevel }))}
-            options={[1, 2, 3, 4, 5].map((level) => ({ value: level, label: String(level) }))}
-            hint={t.impatienceHints[form.impatienceLevel]}
-          />
-        </Card>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {loadFailed ? (
+        <PrimaryButton title={t.reloadProfile} variant="outline" onPress={() => setLoadAttempt((n) => n + 1)} />
+      ) : null}
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        {loadFailed ? (
-          <PrimaryButton title={t.reloadProfile} variant="outline" onPress={() => setLoadAttempt((n) => n + 1)} />
-        ) : null}
-
-        <PrimaryButton title={t.saveAndCalculate} onPress={handleSubmit} loading={submitting} />
-        <PrimaryButton title={t.signOut} variant="outline" onPress={onLogout} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <PrimaryButton title={t.saveAndCalculate} onPress={handleSubmit} loading={submitting} />
+      <PrimaryButton title={t.signOut} variant="outline" onPress={onLogout} />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   container: { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
   header: { marginBottom: spacing.lg },

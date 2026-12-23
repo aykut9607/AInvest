@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -118,7 +116,7 @@ export default function AssistantScreen(_props: Props) {
   const canSend = !blocked && normalizeQuestion(draft) !== null;
 
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <View style={styles.fill}>
       <ScrollView
         ref={scrollRef}
         style={styles.fill}
@@ -218,7 +216,7 @@ export default function AssistantScreen(_props: Props) {
           )}
         </Pressable>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

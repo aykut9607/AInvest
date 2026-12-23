@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -285,7 +283,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
   const unread = inbox?.unreadCount ?? 0;
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{t.notifications}</Text>
 
@@ -414,7 +412,7 @@ export default function NotificationsScreen({ session, onBack }: Props) {
 
         <PrimaryButton title={t.backToProfile} variant="outline" onPress={onBack} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

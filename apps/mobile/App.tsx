@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import TabBar, { type Tab } from "./src/components/TabBar";
@@ -166,57 +166,62 @@ export default function App() {
       <SafeAreaProvider>
         <SafeAreaView style={styles.root}>
           <StatusBar style="dark" />
-          {restoring ? (
-            <View style={styles.splash}>
-              <Text style={styles.splashBrand}>AInvest</Text>
-              <ActivityIndicator color={colors.primary} />
-            </View>
-          ) : !session ? (
-            <AuthScreen onAuthenticated={signIn} sessionExpired={sessionExpired} />
-          ) : isAdmin ? (
-            <AdminScreen onLogout={logout} />
-          ) : verifyPending ? (
-            <VerifyEmailScreen email={session.email} onDone={verificationDone} sendOnOpen={verifySendCode} />
-          ) : (
-            <>
-              <IqBar iq={headerIq} />
-              {session.emailVerified === false && !reminderDismissed ? (
-                <VerifyReminder
-                  onVerify={() => {
-                    setVerifySendCode(true);
-                    setVerifyPending(true);
-                  }}
-                  onDismiss={() => setReminderDismissed(true)}
-                />
-              ) : null}
-              <View style={styles.fill}>
-                {/* the profile stays mounted under the other tabs, so unsaved edits survive a visit to them */}
-                <View style={[styles.fill, tab !== "profile" && styles.hidden]}>
-                  <ProfileScreen
-                    session={session}
-                    inboxVersion={inboxVersion}
-                    onCalculated={showCalculated}
-                    onLogout={logout}
-                    onOpenNotifications={() => openTab("notifications")}
-                  />
-                </View>
-                {/* the assistant stays mounted too, so the conversation survives switching tabs */}
-                <View style={[styles.fill, tab !== "assistant" && styles.hidden]}>
-                  <AssistantScreen session={session} />
-                </View>
-                {tab === "panel" ? (
-                  <ResultScreen session={session} result={result} onEditProfile={() => openTab("profile")} />
-                ) : tab === "portfolio" ? (
-                  <PortfolioScreen session={session} />
-                ) : tab === "market" ? (
-                  <MarketScreen session={session} />
-                ) : tab === "notifications" ? (
-                  <NotificationsScreen session={session} onBack={() => openTab("profile")} />
-                ) : null}
+          {/* The app draws edge to edge, so Android does not resize the window for the keyboard. This view measures
+              itself against its parent only: it has to stay here, at the top of the screen, to get the overlap right;
+              inside a screen (below the IQ bar) the bottom of the content stays under the keyboard. */}
+          <KeyboardAvoidingView style={styles.fill} behavior="padding">
+            {restoring ? (
+              <View style={styles.splash}>
+                <Text style={styles.splashBrand}>AInvest</Text>
+                <ActivityIndicator color={colors.primary} />
               </View>
-              <TabBar active={tab} onChange={openTab} />
-            </>
-          )}
+            ) : !session ? (
+              <AuthScreen onAuthenticated={signIn} sessionExpired={sessionExpired} />
+            ) : isAdmin ? (
+              <AdminScreen onLogout={logout} />
+            ) : verifyPending ? (
+              <VerifyEmailScreen email={session.email} onDone={verificationDone} sendOnOpen={verifySendCode} />
+            ) : (
+              <>
+                <IqBar iq={headerIq} />
+                {session.emailVerified === false && !reminderDismissed ? (
+                  <VerifyReminder
+                    onVerify={() => {
+                      setVerifySendCode(true);
+                      setVerifyPending(true);
+                    }}
+                    onDismiss={() => setReminderDismissed(true)}
+                  />
+                ) : null}
+                <View style={styles.fill}>
+                  {/* the profile stays mounted under the other tabs, so unsaved edits survive a visit to them */}
+                  <View style={[styles.fill, tab !== "profile" && styles.hidden]}>
+                    <ProfileScreen
+                      session={session}
+                      inboxVersion={inboxVersion}
+                      onCalculated={showCalculated}
+                      onLogout={logout}
+                      onOpenNotifications={() => openTab("notifications")}
+                    />
+                  </View>
+                  {/* the assistant stays mounted too, so the conversation survives switching tabs */}
+                  <View style={[styles.fill, tab !== "assistant" && styles.hidden]}>
+                    <AssistantScreen session={session} />
+                  </View>
+                  {tab === "panel" ? (
+                    <ResultScreen session={session} result={result} onEditProfile={() => openTab("profile")} />
+                  ) : tab === "portfolio" ? (
+                    <PortfolioScreen session={session} />
+                  ) : tab === "market" ? (
+                    <MarketScreen session={session} />
+                  ) : tab === "notifications" ? (
+                    <NotificationsScreen session={session} onBack={() => openTab("profile")} />
+                  ) : null}
+                </View>
+                <TabBar active={tab} onChange={openTab} />
+              </>
+            )}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </SafeAreaProvider>
     </LanguageProvider>
