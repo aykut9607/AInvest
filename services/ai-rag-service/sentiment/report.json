@@ -1,0 +1,383 @@
+{
+ "train": {
+  "n": 8660,
+  "classes": {
+   "0": 4843,
+   "-1": 1520,
+   "1": 2297
+  },
+  "from": "2023-11-21",
+  "to": "2026-03-30"
+ },
+ "tests": {
+  "later": {
+   "n": 2166,
+   "from": "2026-03-30",
+   "to": "2026-12-06",
+   "methods": {
+    "model": {
+     "n": 2166,
+     "accuracy": 0.6159,
+     "macroF1": 0.6015,
+     "perClass": {
+      "1": {
+       "precision": 0.5008,
+       "recall": 0.5735,
+       "f1": 0.5347,
+       "count": 544
+      },
+      "-1": {
+       "precision": 0.5303,
+       "recall": 0.6094,
+       "f1": 0.5671,
+       "count": 617
+      },
+      "0": {
+       "precision": 0.7746,
+       "recall": 0.6428,
+       "f1": 0.7026,
+       "count": 1005
+      }
+     },
+     "confusion": {
+      "1": {
+       "1": 312,
+       "-1": 153,
+       "0": 79
+      },
+      "-1": {
+       "1": 132,
+       "-1": 376,
+       "0": 109
+      },
+      "0": {
+       "1": 179,
+       "-1": 180,
+       "0": 646
+      }
+     },
+     "directionalAccuracy": 0.5926
+    },
+    "wordList": {
+     "n": 2166,
+     "accuracy": 0.4455,
+     "macroF1": 0.3923,
+     "perClass": {
+      "1": {
+       "precision": 0.3446,
+       "recall": 0.2059,
+       "f1": 0.2578,
+       "count": 544
+      },
+      "-1": {
+       "precision": 0.4016,
+       "recall": 0.3339,
+       "f1": 0.3646,
+       "count": 617
+      },
+      "0": {
+       "precision": 0.4872,
+       "recall": 0.6438,
+       "f1": 0.5547,
+       "count": 1005
+      }
+     },
+     "confusion": {
+      "1": {
+       "1": 112,
+       "-1": 87,
+       "0": 345
+      },
+      "-1": {
+       "1": 75,
+       "-1": 206,
+       "0": 336
+      },
+      "0": {
+       "1": 138,
+       "-1": 220,
+       "0": 647
+      }
+     },
+     "directionalAccuracy": 0.2739
+    },
+    "majority": {
+     "n": 2166,
+     "accuracy": 0.464,
+     "macroF1": 0.2113,
+     "perClass": {
+      "1": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "count": 544
+      },
+      "-1": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "count": 617
+      },
+      "0": {
+       "precision": 0.464,
+       "recall": 1.0,
+       "f1": 0.6339,
+       "count": 1005
+      }
+     },
+     "confusion": {
+      "1": {
+       "1": 0,
+       "-1": 0,
+       "0": 544
+      },
+      "-1": {
+       "1": 0,
+       "-1": 0,
+       "0": 617
+      },
+      "0": {
+       "1": 0,
+       "-1": 0,
+       "0": 1005
+      }
+     },
+     "directionalAccuracy": 0.0
+    }
+   }
+  },
+  "otherChannel": {
+   "n": 2351,
+   "from": "2026-08-14",
+   "to": "2026-12-06",
+   "methods": {
+    "model": {
+     "n": 2351,
+     "accuracy": 0.5806,
+     "macroF1": 0.5685,
+     "perClass": {
+      "1": {
+       "precision": 0.5466,
+       "recall": 0.5113,
+       "f1": 0.5284,
+       "count": 665
+      },
+      "-1": {
+       "precision": 0.6234,
+       "recall": 0.487,
+       "f1": 0.5468,
+       "count": 690
+      },
+      "0": {
+       "precision": 0.579,
+       "recall": 0.6918,
+       "f1": 0.6304,
+       "count": 996
+      }
+     },
+     "confusion": {
+      "1": {
+       "1": 340,
+       "-1": 80,
+       "0": 245
+      },
+      "-1": {
+       "1": 98,
+       "-1": 336,
+       "0": 256
+      },
+      "0": {
+       "1": 184,
+       "-1": 123,
+       "0": 689
+      }
+     },
+     "directionalAccuracy": 0.4989
+    },
+    "wordList": {
+     "n": 2351,
+     "accuracy": 0.4755,
+     "macroF1": 0.4502,
+     "perClass": {
+      "1": {
+       "precision": 0.4921,
+       "recall": 0.2827,
+       "f1": 0.3591,
+       "count": 665
+      },
+      "-1": {
+       "precision": 0.472,
+       "recall": 0.4275,
+       "f1": 0.4487,
+       "count": 690
+      },
+      "0": {
+       "precision": 0.4725,
+       "recall": 0.6376,
+       "f1": 0.5427,
+       "count": 996
+      }
+     },
+     "confusion": {
+      "1": {
+       "1": 188,
+       "-1": 93,
+       "0": 384
+      },
+      "-1": {
+       "1": 70,
+       "-1": 295,
+       "0": 325
+      },
+      "0": {
+       "1": 124,
+       "-1": 237,
+       "0": 635
+      }
+     },
+     "directionalAccuracy": 0.3565
+    },
+    "majority": {
+     "n": 2351,
+     "accuracy": 0.4236,
+     "macroF1": 0.1984,
+     "perClass": {
+      "1": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "count": 665
+      },
+      "-1": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "count": 690
+      },
+      "0": {
+       "precision": 0.4236,
+       "recall": 1.0,
+       "f1": 0.5952,
+       "count": 996
+      }
+     },
+     "confusion": {
+      "1": {
+       "1": 0,
+       "-1": 0,
+       "0": 665
+      },
+      "-1": {
+       "1": 0,
+       "-1": 0,
+       "0": 690
+      },
+      "0": {
+       "1": 0,
+       "-1": 0,
+       "0": 996
+      }
+     },
+     "directionalAccuracy": 0.0
+    }
+   }
+  }
+ },
+ "backtest": {
+  "model": {
+   "days": 833,
+   "from": "2023-11-22",
+   "to": "2026-12-05",
+   "horizons": {
+    "3": {
+     "n": 831,
+     "correlation": -0.0117,
+     "p": 0.798,
+     "afterMostNegative": -0.0,
+     "afterMostPositive": 0.0012,
+     "allDays": 0.0005
+    },
+    "5": {
+     "n": 830,
+     "correlation": -0.0297,
+     "p": 0.672,
+     "afterMostNegative": 0.0024,
+     "afterMostPositive": 0.0006,
+     "allDays": 0.0028
+    },
+    "10": {
+     "n": 827,
+     "correlation": -0.0435,
+     "p": 0.56,
+     "afterMostNegative": 0.0061,
+     "afterMostPositive": 0.0024,
+     "allDays": 0.0036
+    }
+   }
+  },
+  "modelOutOfSample": {
+   "days": 190,
+   "from": "2026-03-30",
+   "to": "2026-12-05",
+   "horizons": {
+    "3": {
+     "n": 188,
+     "correlation": 0.1246,
+     "p": 0.356,
+     "afterMostNegative": -0.0043,
+     "afterMostPositive": 0.0122,
+     "allDays": -0.004
+    },
+    "5": {
+     "n": 187,
+     "correlation": 0.1235,
+     "p": 0.2275,
+     "afterMostNegative": -0.0043,
+     "afterMostPositive": 0.0163,
+     "allDays": -0.0045
+    },
+    "10": {
+     "n": 184,
+     "correlation": 0.1608,
+     "p": 0.3935,
+     "afterMostNegative": -0.0112,
+     "afterMostPositive": 0.0234,
+     "allDays": -0.0102
+    }
+   }
+  },
+  "handLabels": {
+   "days": 549,
+   "from": "2023-12-22",
+   "to": "2026-12-04",
+   "horizons": {
+    "3": {
+     "n": 548,
+     "correlation": -0.0814,
+     "p": 0.1245,
+     "afterMostNegative": 0.001,
+     "afterMostPositive": -0.0109,
+     "allDays": -0.0018
+    },
+    "5": {
+     "n": 547,
+     "correlation": -0.1247,
+     "p": 0.051,
+     "afterMostNegative": 0.0045,
+     "afterMostPositive": -0.0151,
+     "allDays": -0.0013
+    },
+    "10": {
+     "n": 547,
+     "correlation": -0.0953,
+     "p": 0.161,
+     "afterMostNegative": 0.0035,
+     "afterMostPositive": -0.0143,
+     "allDays": -0.0053
+    }
+   }
+  },
+  "messages": 19419
+ },
+ "builtAt": "2026-12-23"
+}
