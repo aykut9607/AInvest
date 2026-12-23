@@ -129,6 +129,8 @@ export interface NotificationAlert {
 // GET .../alerts (also writes new warnings to the inbox)
 export interface AlertsSummary {
   today: string;
+  // the day the profile (and its cash) was saved
+  cashAsOf: string;
   cashNow: number;
   monthlyIncome: number;
   incomeDay: number | null;

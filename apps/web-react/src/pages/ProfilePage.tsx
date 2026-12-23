@@ -92,9 +92,16 @@ const BALANCE_FIELDS: { key: AmountKey; label: string; hint: string }[] = [
   { key: "investmentAmount", label: "Yatırımlar", hint: "Altın, döviz, fon, hisse gibi yatırımların bugünkü değeri." },
 ];
 
-export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
+// savedCash: the cash was changed below the form (a spending taken off it); the field follows, so saving the form later
+// does not put the old amount back. A new object per change; the other, possibly unsaved, fields stay as typed.
+export function ProfileForm({ profile, savedCash = null }: { profile: FinancialProfile | null; savedCash?: { amount: number } | null }) {
   const navigate = useNavigate();
   const [values, setValues] = useState<FormValues>(() => formFromProfile(profile));
+  const [appliedCash, setAppliedCash] = useState(savedCash);
+  if (savedCash !== appliedCash) {
+    setAppliedCash(savedCash);
+    if (savedCash) setValues((previous) => ({ ...previous, cashReserve: wholeAmountDigits(savedCash.amount) }));
+  }
   const [payments, setPayments] = useState<PaymentRow[]>(() => rowsFromPayments(profile?.monthlyPayments));
   const [incomeDay, setIncomeDay] = useState<string>(() => (profile?.incomeDay ? String(profile.incomeDay) : ""));
   const totals = paymentTotals(payments);
@@ -265,6 +272,7 @@ export function ProfileForm({ profile }: { profile: FinancialProfile | null }) {
 
 export default function ProfilePage() {
   const profile = useAsync(useCallback((signal: AbortSignal) => getProfile({ signal }), []));
+  const [savedCash, setSavedCash] = useState<{ amount: number } | null>(null);
 
   return (
     <div className="page page-narrow">
@@ -278,13 +286,13 @@ export default function ProfilePage() {
         <ErrorBox title="Profil yüklenemedi" error={profile.error} onRetry={profile.reload} />
       ) : (
         <div className="stack-lg">
-          <ProfileForm profile={profile.data ?? null} />
+          <ProfileForm profile={profile.data ?? null} savedCash={savedCash} />
           {profile.data ? (
             <Card
               title="Ekstra harcama yaptın mı?"
               subtitle="Market, alışveriş, yol gibi planın dışındaki harcamalarını gir; nakdini ve yaklaşan ödemelerini hemen kontrol edelim."
             >
-              <SpendingQuickAdd />
+              <SpendingQuickAdd onCashUpdated={(amount) => setSavedCash({ amount })} />
             </Card>
           ) : null}
         </div>

@@ -1,7 +1,7 @@
 import type { ApiResult, DebtPayoff, FactorBreakdown, FinancialProfile, IqCalculation, ProfileInput, Segment } from "../types/api";
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { translateServerMessage } from "../lib/messages";
-import { errorFrom, type CallOptions } from "./http";
+import { ApiError, errorFrom, type CallOptions } from "./http";
 
 // Finance Profile through the gateway: /api/Profiles/{userId}/** is only reachable for the token's own user (403).
 
@@ -47,6 +47,33 @@ export async function saveProfile(input: ProfileInput, options: CallOptions = {}
     },
   });
   if (response.status !== 200 || !response.body?.success) throw errorFrom(response, "Profil kaydedilemedi.");
+}
+
+// Only the cash changes (after a spending the user says came out of the savings). PUT replaces the whole profile, so it is
+// read again right before and every other field goes back exactly as saved, riskPreference included.
+export async function updateCashReserve(cashReserve: number, options: CallOptions = {}): Promise<void> {
+  const profile = await getProfile(options);
+  if (!profile) throw new ApiError("Önce finansal profilini doldur.", 404);
+  const response = await authorizedRequest<ApiResult<null>>(profilePath(), {
+    ...options,
+    method: "PUT",
+    body: {
+      monthlyIncome: profile.monthlyIncome,
+      monthlyExpenses: profile.monthlyExpenses,
+      monthlyDebtPayment: profile.monthlyDebtPayment,
+      totalDebt: profile.totalDebt,
+      cashReserve,
+      investmentAmount: profile.investmentAmount,
+      impatienceLevel: profile.impatienceLevel,
+      ...(profile.riskPreference ? { riskPreference: profile.riskPreference } : {}),
+      ...(profile.billsOnTime ? { billsOnTime: profile.billsOnTime } : {}),
+      ...(profile.minimumPaymentMonths ? { minimumPaymentMonths: profile.minimumPaymentMonths } : {}),
+      ...(profile.latePayments ? { latePayments: profile.latePayments } : {}),
+      ...(profile.incomeDay ? { incomeDay: profile.incomeDay } : {}),
+      monthlyPayments: profile.monthlyPayments ?? [],
+    },
+  });
+  if (response.status !== 200 || !response.body?.success) throw errorFrom(response, "Nakit birikimin güncellenemedi.");
 }
 
 interface CalculateIqBody {

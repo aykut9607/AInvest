@@ -8,6 +8,16 @@ import { errorFrom, type CallOptions } from "./http";
 
 const iqPath = () => `/api/financial-iq/${encodeURIComponent(currentUserId())}`;
 
+// the header chip listens to this: a recalculation that does not change the page calls notifyIqChanged()
+const listeners = new Set<() => void>();
+export function onIqChanged(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+export function notifyIqChanged() {
+  for (const listener of listeners) listener();
+}
+
 // null when nothing has been calculated yet (404)
 export async function getLatestIq(options: CallOptions = {}): Promise<IqResult | null> {
   const response = await authorizedRequest<ApiResult<IqResult>>(`${iqPath()}/latest`, options);
