@@ -1,8 +1,10 @@
 import type { AuthSession } from "../types/api";
 
 // The signed-in user's tokens, kept outside React: the API layer needs them on every call and swaps them in place
-// when the access token is refreshed. Persisted in sessionStorage, so a reload keeps the user signed in and
-// closing the tab signs them out (the refresh token lives 7 days at Identity, the tab usually much less).
+// when the access token is refreshed. In a browser tab they are persisted in sessionStorage, so a reload keeps the
+// user signed in and closing the tab signs them out (the refresh token lives 7 days at Identity, the tab usually
+// much less). Installed to the home screen (standalone PWA) they go to localStorage instead: an app the phone closes
+// in the background must not ask for the password on every launch, the same as the mobile app's secure store.
 
 const STORAGE_KEY = "ainvest.session";
 
@@ -10,10 +12,23 @@ let current: AuthSession | null = null;
 const changeListeners = new Set<() => void>();
 const expiredListeners = new Set<() => void>();
 
-// sessionStorage can be missing (tests, some embedded browsers) or throw (blocked storage): never let that break
+// true when the page runs as an installed app: Android/desktop report display-mode standalone, iOS Safari sets
+// navigator.standalone for a home-screen web app
+export function isInstalledApp(): boolean {
+  try {
+    const standalone = typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches;
+    const iosStandalone = (globalThis.navigator as Navigator & { standalone?: boolean } | undefined)?.standalone === true;
+    return standalone || iosStandalone;
+  } catch {
+    return false;
+  }
+}
+
+// storage can be missing (tests, some embedded browsers) or throw (blocked storage): never let that break
 // signing in, the session then simply does not survive a reload
 function storage(): Storage | null {
   try {
+    if (isInstalledApp()) return typeof localStorage === "undefined" ? null : localStorage;
     return typeof sessionStorage === "undefined" ? null : sessionStorage;
   } catch {
     return null;

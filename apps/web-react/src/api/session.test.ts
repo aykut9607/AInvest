@@ -36,6 +36,27 @@ describe("session persistence", () => {
     expect(getSession()).toEqual(SESSION);
   });
 
+  it("uses localStorage when installed to the home screen, so the app stays signed in after the phone closes it", () => {
+    vi.stubGlobal("localStorage", new MemoryStorage());
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(display-mode: standalone)" }));
+    setSession(SESSION);
+    expect(JSON.parse(localStorage.getItem(KEY) ?? "null")).toEqual(SESSION);
+    expect(sessionStorage.getItem(KEY)).toBeNull();
+
+    setSession(null);
+    expect(localStorage.getItem(KEY)).toBeNull();
+    localStorage.setItem(KEY, JSON.stringify(SESSION));
+    expect(restoreSession()).toEqual(SESSION);
+  });
+
+  it("uses localStorage for an iOS home-screen web app (navigator.standalone)", () => {
+    vi.stubGlobal("localStorage", new MemoryStorage());
+    vi.stubGlobal("navigator", { standalone: true });
+    setSession(SESSION);
+    expect(JSON.parse(localStorage.getItem(KEY) ?? "null")).toEqual(SESSION);
+    expect(sessionStorage.getItem(KEY)).toBeNull();
+  });
+
   it("clears the stored session on sign-out", () => {
     setSession(SESSION);
     clearSession();

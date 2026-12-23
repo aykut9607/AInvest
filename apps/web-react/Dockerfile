@@ -27,6 +27,13 @@ server {
     location /assets/ {
         add_header Cache-Control "public, max-age=31536000, immutable";
     }
+    # PWA files: nginx's mime.types has no .webmanifest, and the service worker must be re-checked on every launch
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+    }
+    location = /sw.js {
+        add_header Cache-Control "no-cache";
+    }
 }
 EOF
 COPY --from=build /src/dist /usr/share/nginx/html

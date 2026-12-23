@@ -9,3 +9,13 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
+
+// the service worker makes the app installable and opens it offline from the home screen (public/sw.js);
+// production builds only, so the dev server's hot reload is never served from a cache
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // not installable then, the site itself keeps working
+    });
+  });
+}

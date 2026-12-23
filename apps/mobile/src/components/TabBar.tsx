@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { useLanguage } from "../i18n";
 import { colors, spacing } from "../theme";
 
@@ -14,6 +15,19 @@ interface Props {
 // bottom tab bar; six screens are few enough that a navigation library would only add weight
 export default function TabBar({ active, onChange }: Props) {
   const { t } = useLanguage();
+  const [keyboardOpen, setKeyboardOpen] = useState(() => Keyboard.isVisible());
+
+  // hidden while typing: above the keyboard it would only take room from the text field
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  if (keyboardOpen) return null;
   return (
     <View style={styles.bar} accessibilityRole="tablist">
       {TABS.map((tab) => {

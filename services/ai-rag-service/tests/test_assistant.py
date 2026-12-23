@@ -2,7 +2,7 @@ import pytest
 
 from rag.retriever import search
 from services.assistant import ask, keyword_intents
-from tests.conftest import BALANCED_PROFILE, FakeModel, FakeUserData
+from tests.conftest import BALANCED_PROFILE, CASH_OUT_FORECAST, GROWING_FORECAST, FakeModel, FakeUserData
 
 
 def router(question, data, model):
@@ -34,6 +34,15 @@ def test_keyword_intents(question, intent):
 def test_a_question_about_the_own_gold_allocation_is_not_a_price_question():
     assert keyword_intents("Önerilen portföyde altına ne kadar ayrıldı?") == ["PORTFOLIO"]
     assert "MARKET_PRICE" in keyword_intents("Altın ne kadar oldu?")
+
+
+@pytest.mark.parametrize("question", [
+    "Bu ay nakit sıkıntısı yaşar mıyım?",
+    "Param ay sonuna yetecek mi?",
+    "Önümüzdeki aylarda eksiye düşer miyim?",
+])
+def test_cash_questions_read_the_forecast(question):
+    assert "CASH_FORECAST" in keyword_intents(question)
 
 
 def test_faq_retrieval_finds_the_right_entry():
@@ -181,3 +190,63 @@ def test_tools_mode_endless_tool_calls_stop(balanced_user):
     response = tools("Uyarılarım neler?", balanced_user, model)
     assert response.fallback_reason == "EMPTY_OUTPUT" and len(model.message_calls) == 3
     assert BALANCED_PROFILE["userId"] == "u-mid"
+
+
+# --- cash forecast ----------------------------------------------------------------------------------------------------
+def _forecast_user(forecast=None, down=False):
+    return FakeUserData(profile=BALANCED_PROFILE, cash_forecast=forecast, forecast_down=down)
+
+
+def test_a_cash_question_reads_the_forecast_even_when_the_router_picks_only_income():
+    # gemma3 picked INCOME_EXPENSE alone and then guessed a shortage from "expenses are 60% of income"
+    model = FakeModel("Plana göre nakit yetiyor, bakiye hiç eksiye düşmüyor.", intents=["INCOME_EXPENSE"])
+    response = router("Bu ay nakit sıkıntısı yaşar mıyım?", _forecast_user(GROWING_FORECAST), model)
+    assert response.intents[0] == "CASH_FORECAST" and "INCOME_EXPENSE" in response.intents
+    system, user = model.calls[0]
+    assert "Plana göre 14 Mart 2027 tarihine kadar nakit yetiyor, bakiye hiç eksiye düşmüyor" in user
+    assert "Plana göre ay sonu bakiyeleri: 31 Aralık 2026: 66.581 TL" in user
+    assert "yalnızca \"Nakit tahmini\" ve \"Plana göre\" satırlarına dayanarak" in system
+
+
+def test_a_forecast_running_out_of_cash_names_the_day():
+    response = router("Bu ay nakit sıkıntısı yaşar mıyım?", _forecast_user(CASH_OUT_FORECAST), None)
+    assert response.fallback_reason == "LLM_UNAVAILABLE"
+    assert "Plana göre 30 Ocak 2027 günü nakit bitiyor, bakiye eksiye düşüyor" in response.answer
+    # 14 December: the January shortfall is not "this month"
+    assert "Bu ay (31 Aralık 2026 tarihine kadar) plana göre nakit yetiyor; ilk sıkıntı 30 Ocak 2027 günü" \
+        in response.answer
+
+
+def test_a_shortfall_within_the_current_month_is_this_month():
+    forecast = {**CASH_OUT_FORECAST, "plan": {**CASH_OUT_FORECAST["plan"], "firstShortfall": {
+        **CASH_OUT_FORECAST["plan"]["firstShortfall"], "date": "2026-12-28"}}}
+    response = router("Bu ay param yetecek mi?", _forecast_user(forecast), None)
+    assert "Bu ay (31 Aralık 2026 tarihine kadar) plana göre nakit yetmiyor" in response.answer
+
+
+def test_a_payment_shortfall_and_overspending_are_both_said():
+    forecast = {**GROWING_FORECAST, "pace": {
+        **GROWING_FORECAST["pace"], "monthlyVariableSpending": 32000, "lowestBalance": -1500,
+        "lowestBalanceDate": "2027-02-01",
+        "firstShortfall": {"date": "2027-02-01", "kind": "PAYMENT", "label": "Kira", "category": "RENT",
+                           "amount": 15000, "balanceBefore": 13500, "missing": 1500}}}
+    response = router("Param yetecek mi?", _forecast_user(forecast), None)
+    assert "Plana göre 14 Mart 2027 tarihine kadar nakit yetiyor" in response.answer
+    assert "bu hız ayda 32.000 TL, plan ayda 20.000 TL" in response.answer
+    assert "Bu hızla devam edersen 1 Şubat 2027 günü Kira ödemesi (15.000 TL) için 1.500 TL eksik kalıyor" \
+        in response.answer
+
+
+def test_a_forecast_that_cannot_be_read_is_missing_not_guessed():
+    model = FakeModel("Gelirin giderinden fazla.", intents=["CASH_FORECAST", "INCOME_EXPENSE"])
+    response = router("Bu ay nakit sıkıntısı yaşar mıyım?", _forecast_user(down=True), model)
+    _, user = model.calls[0]
+    assert "Bilgi yok: Nakit tahminine şu an ulaşılamıyor" in user
+    assert "Nakit tahmini:" not in user
+
+
+def test_tools_mode_can_read_the_forecast():
+    model = FakeModel(script=[_call("get_cash_forecast"),
+                              {"content": "Plana göre nakit yetiyor, bakiye hiç eksiye düşmüyor."}])
+    response = tools("Bu ay nakit sıkıntısı yaşar mıyım?", _forecast_user(GROWING_FORECAST), model)
+    assert "CASH_FORECAST" in response.intents and not response.fallback_used

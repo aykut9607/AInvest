@@ -35,6 +35,7 @@ from schemas.portfolio import PortfolioProposal
 from services import facts
 from services.alerts import alerts_for
 from services.checked import generate_checked, rejection
+from services.forecast import forecast_lines
 from services.portfolio import proposal_lines
 from services.prompts import ASSISTANT_TOOLS_PROMPT, assistant_prompt, data_block, iq_lines
 from services.trend import trend_lines
@@ -48,6 +49,8 @@ INTENTS: dict[str, str] = {
     "DEBT": "borç, taksit, kredi, net borç",
     "INVESTMENT": "kullanıcının sahip olduğu yatırım tutarı",
     "CASH_RESERVE": "nakit, birikim, acil durum fonu",
+    "CASH_FORECAST": "nakit tahmini: bu ay veya önümüzdeki aylarda paranın yetip yetmeyeceği, nakit sıkıntısı, "
+                     "ödemelerin karşılanıp karşılanamayacağı, ay sonu bakiyesi",
     "SAVINGS": "tasarruf, aylık artan para, tasarruf oranı",
     "IQ_SCORE": "Finansal IQ skoru, segmenti, skorun nedeni",
     "IQ_TREND": "Finansal IQ skorunun geçmişi ve değişimi",
@@ -63,6 +66,13 @@ INTENTS: dict[str, str] = {
 UNSUPPORTED = {"MARKET_PRICE", "OTHER"}
 _PROFILE_INTENTS = {"PROFILE_SUMMARY", "INCOME_EXPENSE", "DEBT", "INVESTMENT", "CASH_RESERVE", "SAVINGS"}
 
+# questions whether the cash lasts ("bu ay nakit sıkıntısı yaşar mıyım", "param yeter mi", "kirayı ödeyebilir miyim")
+_CASH_FORECAST_PATTERN = (r"sıkıntı|sıkış|zor\s*duruma|\byet(er|ecek|ecek\s*mi|mez|meyecek|miyor|ip)\b|yetiş"
+                          r"|ay\s*sonunu|eksiye|açık\s+ver(ir|ecek)|ödeyebil|nakit\s+tahmin|bakiye")
+# intents the router model may not leave out when the keywords see them: answering these without their data made
+# the model guess (a cash shortage "likely" for a user whose balance grows every month)
+_REQUIRED_WHEN_SEEN = {"CASH_FORECAST": re.compile(_CASH_FORECAST_PATTERN)}
+
 # keyword fallback of the router (and the deterministic answer of both modes); order = priority
 _KEYWORDS: list[tuple[str, re.Pattern]] = [(intent, re.compile(pattern)) for intent, pattern in [
     # the dollar and euro rates come from the Market Data Service; "dolar ne kadar ayrıldı" is the own allocation
@@ -73,6 +83,8 @@ _KEYWORDS: list[tuple[str, re.Pattern]] = [(intent, re.compile(pattern)) for int
                      r"|(altın|gram|gümüş)\w*\s+(kaç|ne kadar|ne oldu)(?!\s+(ayrıl|yatır|koy|pay|para))"),
     ("PORTFOLIO", r"portföy|dağılım|sepet|nereye yatır|ne(ye)?\s+yatırım\s+yap|yatırım\s+öneri|ne\s+almalı"),
     ("DEBT", r"borç|borc|taksit|kredi"),
+    # before INCOME_EXPENSE / CASH_RESERVE: "will my cash last" is answered by the forecast, not by the ratios
+    ("CASH_FORECAST", _CASH_FORECAST_PATTERN),
     ("INVESTMENT", r"yatırımı[mn]|yatırımlarım|yatırım\w*\s+(ne kadar|kaç|tutar)"),
     ("INCOME_EXPENSE", r"gelir|maaş|gider|harca|kazan"),
     ("CASH_RESERVE", r"nakit|acil|rezerv|birikim|\bparam\b"),
@@ -107,6 +119,8 @@ TOOLS: list[dict] = [
         ("get_financial_iq", "Kullanıcının son Finansal IQ skoru, segmenti, faktörlerinin durumu ve uyarıları.", {}),
         ("get_iq_history", "Kullanıcının Finansal IQ skorunun geçmişi ve zaman içindeki değişimi.", {}),
         ("get_warnings", "Kullanıcının finansal durumuna göre hesaplanan uyarılar.", {}),
+        ("get_cash_forecast", "Kullanıcının gün gün nakit tahmini: bu ay ve önümüzdeki aylarda paranın yetip "
+                              "yetmeyeceği, ödemelerin karşılanıp karşılanamayacağı, ay sonu bakiyeleri.", {}),
         ("get_portfolio_proposal", "Kullanıcının portföy önerisi: yatırılabilir pay, varlık dağılımı ve gerekçeler.", {}),
         ("get_fx_rate", "Güncel döviz kuru: 1 dolar veya 1 euro kaç TL.",
          {"currency": {"type": "string", "enum": ["USD", "EUR"], "description": "USD (dolar) veya EUR (euro)"}}),
@@ -117,7 +131,7 @@ TOOLS: list[dict] = [
     ]
 ]
 _TOOL_INTENT = {"get_financial_profile": "PROFILE_SUMMARY", "get_financial_iq": "IQ_SCORE",
-                "get_iq_history": "IQ_TREND", "get_warnings": "WARNINGS",
+                "get_iq_history": "IQ_TREND", "get_warnings": "WARNINGS", "get_cash_forecast": "CASH_FORECAST",
                 "get_portfolio_proposal": "PORTFOLIO", "search_faq": "FAQ", "get_fx_rate": "FX_RATE"}
 
 MARKET_REPLY = ("Kripto, hisse ve altın fiyatlarına henüz erişimim yok; dolar ve euro kurunu sorabilirsin. Bunun "
@@ -130,6 +144,7 @@ BLOCKED_REPLY = ("Bu isteği yerine getiremem. Sana kendi finansal verilerin, Fi
 UNAVAILABLE_REPLY = "Verilerine şu an ulaşamıyorum; lütfen biraz sonra tekrar dene."
 _MARKET_NOTE = "Not: kripto, hisse ve altın fiyatlarına henüz erişim yok"
 FX_UNAVAILABLE = "Şu an kura ulaşamıyorum"
+FORECAST_UNAVAILABLE = "Nakit tahminine şu an ulaşılamıyor"
 FX_UNAVAILABLE_REPLY = "Şu an kura ulaşamıyorum; lütfen biraz sonra tekrar dene."
 # currencies the Market Data Service tracks against the lira (market-data.snapshots.pairs)
 _CURRENCIES = {"USD": ("dolar", re.compile(r"dolar|\busd\b")), "EUR": ("euro", re.compile(r"euro|avro|\beur\b"))}
@@ -140,6 +155,11 @@ def keyword_intents(question: str) -> list[str]:
     lowered = tr_lower(question)
     found = [intent for intent, pattern in _KEYWORDS if pattern.search(lowered)]
     return found[:3] or _faq_or_other(question)
+
+
+def _required_intents(question: str) -> list[str]:
+    lowered = tr_lower(question)
+    return [intent for intent, pattern in _REQUIRED_WHEN_SEEN.items() if pattern.search(lowered)]
 
 
 def _faq_or_other(question: str) -> list[str]:
@@ -156,6 +176,9 @@ def router_intents(question: str, llm: JsonChatModel | None) -> list[str]:
             picked = llm.chat_json(_ROUTER_PROMPT, f"<soru>\n{question}\n</soru>", _ROUTER_SCHEMA).get("intents")
             if isinstance(picked, list):
                 valid = list(dict.fromkeys(i for i in picked if i in INTENTS))[:3]
+                required = _required_intents(question)
+                if required:
+                    return list(dict.fromkeys(required + [i for i in valid if i != "OTHER"]))[:3]
                 if valid == ["OTHER"]:
                     return _faq_or_other(question)
                 if valid:
@@ -221,6 +244,9 @@ def gather(intent: str, data: UserData, question: str) -> Gathered:
         lines = [f"Uyarı: {a.message}" for a in alerts] + _notification_lines(data)
         return Gathered(lines=lines or ["Şu an bir uyarı yok"])
 
+    if intent == "CASH_FORECAST":
+        return _cash_forecast(data)
+
     if intent == "FX_RATE":
         return _fx(data, question)
 
@@ -260,6 +286,26 @@ def _notification_lines(data: UserData) -> list[str]:
     alerts = sorted((a for a in summary.get("alerts") or [] if isinstance(a, dict)),
                     key=lambda a: order.get(str(a.get("severity")), 3))
     return [f"Uyarı: {a.get('message')}" for a in alerts[:6] if a.get("message")]
+
+
+def _cash_forecast(data: UserData) -> Gathered:
+    """The forecast's lines; a service that is down only leaves them out (said as missing), the rest still answers.
+    No lines at all means the model is told the forecast is missing and must not guess (prompt rule)."""
+    read = getattr(data, "cash_forecast", None)
+    if read is None:
+        return Gathered(missing=[FORECAST_UNAVAILABLE])
+    try:
+        forecast = read()
+    except GatewayUnavailable as error:
+        log.warning("cash forecast unavailable: %s", error)
+        return Gathered(missing=[FORECAST_UNAVAILABLE])
+    if not forecast:
+        return Gathered(missing=["Kullanıcı henüz finansal profilini doldurmamış"])
+    try:
+        return Gathered(lines=forecast_lines(forecast))
+    except (KeyError, TypeError, ValueError):
+        log.warning("cash forecast has an unexpected shape")
+        return Gathered(missing=[FORECAST_UNAVAILABLE])
 
 
 def currencies_in(question: str) -> list[str]:

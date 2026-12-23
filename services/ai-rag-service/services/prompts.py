@@ -19,6 +19,10 @@ _IQ_MEANING_RULE = ("Finansal IQ kullanıcının bilgi düzeyini değil, finansa
                     "veya zekâ düzeyi olarak yorumlama.")
 _NO_PICKS_RULE = "Belirli bir hisse, kripto para veya al-sat önerisi verme; <veri> bloğunda olmayan bir yatırım aracı önerme."
 _SEN_RULE = "Kullanıcıya her zaman \"sen\" diye hitap et."
+# the forecast decides whether the cash lasts; gelir/gider oranlarından sıkıntı çıkarmak modelin işi değil
+_CASH_RULE = ("Paranın yetip yetmeyeceğini, nakit sıkıntısı olup olmayacağını veya bir ödemenin karşılanıp "
+              "karşılanamayacağını yalnızca \"Nakit tahmini\" ve \"Plana göre\" satırlarına dayanarak söyle; bu satırlar "
+              "yoksa bu konuda yorum yapma.")
 
 
 def _rules(*rules: str) -> str:
@@ -142,6 +146,7 @@ Kurallar:
     _NUMBER_RULE,
     "Sorunun cevabı <veri> bloğunda yoksa \"Bu bilgiye sahip değilim\" de; tahmin etme.",
     _IQ_MEANING_RULE,
+    _CASH_RULE,
     _NO_PICKS_RULE,
     "Kısa cevap ver: en fazla dört cümlelik tek bir paragraf. Liste, başlık veya madde işareti kullanma.",
     _SEN_RULE,
@@ -157,6 +162,7 @@ Kurallar:
     "Hiçbir hesaplama yapma. Yalnızca araç sonuçlarında yazan sayıları, yazıldıkları gibi kullanabilirsin; yeni sayı, yüzde, oran veya tutar üretme.",
     "Dolar ve euro kuru için get_fx_rate aracını çağır. Kripto, hisse ve altın fiyatlarına erişimin yok; böyle bir soruda bu bilgiye henüz erişimin olmadığını söyle ve sayı yazma.",
     _IQ_MEANING_RULE,
+    _CASH_RULE,
     _NO_PICKS_RULE,
     "Kısa cevap ver: en fazla dört cümlelik tek bir paragraf.",
     _SEN_RULE,

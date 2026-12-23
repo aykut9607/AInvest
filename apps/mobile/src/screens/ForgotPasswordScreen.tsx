@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import Field from "../components/Field";
 import PrimaryButton from "../components/PrimaryButton";
 import { forgotPassword, resetPassword } from "../api/identityApi";
@@ -66,39 +66,36 @@ export default function ForgotPasswordScreen({ onBack }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.heading}>{a.forgotTitle}</Text>
-        {step === "email" ? (
-          <>
-            <Text style={styles.text}>{a.forgotIntro}</Text>
-            <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <PrimaryButton title={a.sendCode} onPress={sendCode} loading={loading} />
-          </>
-        ) : null}
-        {step === "code" ? (
-          <>
-            <Text style={styles.text}>{a.codeSent(email.trim())}</Text>
-            <Field label={a.code} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
-            <Field label={a.newPassword} value={password} onChangeText={setPassword} secureTextEntry />
-            <Field label={a.newPasswordAgain} value={confirm} onChangeText={setConfirm} secureTextEntry />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <PrimaryButton title={a.changePassword} onPress={changePassword} loading={loading} />
-            <PrimaryButton title={a.sendNewCode} variant="outline" onPress={() => setStep("email")} />
-          </>
-        ) : null}
-        {step === "done" ? (
-          <Text style={styles.success}>{a.passwordChanged}</Text>
-        ) : null}
-        <PrimaryButton title={a.backToSignIn} variant="outline" onPress={onBack} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Text style={styles.heading}>{a.forgotTitle}</Text>
+      {step === "email" ? (
+        <>
+          <Text style={styles.text}>{a.forgotIntro}</Text>
+          <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <PrimaryButton title={a.sendCode} onPress={sendCode} loading={loading} />
+        </>
+      ) : null}
+      {step === "code" ? (
+        <>
+          <Text style={styles.text}>{a.codeSent(email.trim())}</Text>
+          <Field label={a.code} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
+          <Field label={a.newPassword} value={password} onChangeText={setPassword} secureTextEntry />
+          <Field label={a.newPasswordAgain} value={confirm} onChangeText={setConfirm} secureTextEntry />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <PrimaryButton title={a.changePassword} onPress={changePassword} loading={loading} />
+          <PrimaryButton title={a.sendNewCode} variant="outline" onPress={() => setStep("email")} />
+        </>
+      ) : null}
+      {step === "done" ? (
+        <Text style={styles.success}>{a.passwordChanged}</Text>
+      ) : null}
+      <PrimaryButton title={a.backToSignIn} variant="outline" onPress={onBack} />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   container: { flexGrow: 1, justifyContent: "center", padding: spacing.xl },
   heading: { fontSize: 22, fontWeight: "700", color: colors.text, marginBottom: spacing.lg },
   text: { color: colors.muted, marginBottom: spacing.md, lineHeight: 20 },
