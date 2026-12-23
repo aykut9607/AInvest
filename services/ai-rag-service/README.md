@@ -49,3 +49,31 @@ orders or promises, also without numbers) and the number check; otherwise the de
 
 Tests: `.\venv\Scripts\python.exe -m pytest` (fake model, fake gateway, fake Kafka, fake embedder and vector store;
 no Ollama, no broker, no database).
+
+## News sentiment (research, not used by any endpoint)
+
+Question: does the mood of the market news say anything about BTC's next days? `sentiment/model.py` is a Naive Bayes over
+words and word pairs (positive / negative / unclear), trained on 10,826 hand-labelled Turkish market messages (Nov 2023 -
+Dec 2026). The oldest 80 % trains it, the newest 20 % tests it; a second channel it never saw is another test. Numbers:
+`sentiment/report.json`.
+
+| Test | Messages | Model | Word list | Always the most common class |
+|---|---|---|---|---|
+| Later messages, same channel | 2,166 | 61.6 % | 44.6 % | 46.4 % |
+| Other channel | 2,351 | 58.1 % | 47.6 % | 42.4 % |
+
+When a good or bad message gets a side at all, the side is right in 71 % (same channel) and 79 % (other channel).
+
+Backtest: the daily index (positive - negative) / (positive + negative), averaged over 3 days, against BTC's next 3, 5 and
+10 days. p comes from the same series shifted in 7-day blocks.
+
+| Labels | Days | 3 days | 5 days | 10 days |
+|---|---|---|---|---|
+| Model, only messages after its training period | 190 | +0.12 (p 0.36) | +0.12 (p 0.23) | +0.16 (p 0.39) |
+| Hand labels | 549 | -0.08 (p 0.12) | -0.12 (p 0.05) | -0.10 (p 0.16) |
+
+No reliable relation: no p is below 0.05, and the two rows even have opposite signs. So the news mood is not a signal in the
+4.4 engine and is not shown as a forecast. Limits: one main source, and the hand labels over-sample
+the weeks around market tops and bottoms.
+
+Run again (the news texts are not in git): `python -m sentiment.research all --data <folder with the news files>`.

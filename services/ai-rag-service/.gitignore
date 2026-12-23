@@ -1,0 +1,2 @@
+# trained from the git-ignored news texts, rebuilt by sentiment/research.py
+sentiment/model.json
