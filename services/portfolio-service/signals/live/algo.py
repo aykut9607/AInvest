@@ -11,10 +11,6 @@ r"""4.4 algorithm of 5 Dec 2026 for the live engine and its replay (signals/repo
   M2   golden + 0.786 on 4h legs >= 8.7 %: two halves filled at 0.64 and 0.786 (no fill in the candle that confirmed the leg), stop the
        planned average +/- 2.5 %, all at 0.382 of the leg, out at the setup's end (14 days); no VWAP take-profit (improvement 1, plan B);
        each half is its own position (slot per leg and half), sized on the average's risk
-  EW   Elliott Wave impulse completion on 4h (Aykut, 23 Dec 2026; `elliott`): 5 % zigzag, E-01..E-04 checked, counter-trend entry at close
-       of wave 5 bar, stop = wave 5 extreme + 2 % room, far plan, 100-candle hold (~17 days; 300 caused overlapping DD); N-25 / N-54
-       skipped (reversal candles differ from breakout ones); divergence gate skipped (the impulse IS the confirmation);
-       3-year backtest: 19 trades, 73.7 % win, +13.9R (combined motor+EW: $5,725 IQ 50, DD 7.5 %)
 Sizing: plan.ALGO_RISK (1.52 %) x the setup's WEIGHT (step 24, 5 Dec 2026 night) of the account per trade, M1 / M2 with our 15m RSI / CVD
 divergence at the wick (M1) / on the candle before the fill (M2, step 50) x2, at most 3 % per trade (1.25 % flat until 5 Dec evening, then 1.85 % flat). Every function reads only candles closed by the decision.
 Research rules in the engine (Aykut, 7 Dec 2026): N-25 on every setup, no trade when the signal candle's wick on the trade's side is at
@@ -32,8 +28,10 @@ import pandas as pd
 
 from signals.data.derivatives import load as load_deriv
 from signals.divergence.measure import LONG, SHORT
-from signals.live import elliott, plan as planning
+from signals.live import plan as planning
 from signals.live import v1
+
+from signals.live import elliott as ew
 
 KIND = v1.KIND
 V1_ROOM = v1.ROOM_PERCENT * 1.25          # step 4
@@ -43,8 +41,6 @@ M1_LOCK = 0.15                            # % beyond the entry when M1's stop mo
 # divided by all trades' mean, clipped to 0.5-1.5. With plan.ALGO_RISK 1.52 the largest drawdown is today's (~11 %) and the account
 # ends higher (last 3 years 7,682 $ vs 6,124 $, last year 2,092 $ vs 1,963 $; signals/reports/adim24-agirlik.md).
 WEIGHT = {"v1": 1.5, "H": 1.5, "HL": 1.5, "M2 golden": 0.81, "M1 Pazartesi": 0.5, "EW": 1.0}
-EW_MAX_STOP = 10.0
-EW_HOLD_CANDLES = 100           # ~17 days on 4h; 300 (50 days) caused overlapping DD spikes
 TEXTS = {
     "HL": (["RSI + CVD uyumsuzluğu (1h, dipte)", "Funding ≤ 0", "OI fiyatla birlikte düştü"],
            {"Uyumsuzluk": {"points": 60.0, "frame": "1h", "rule": "Uyumsuzluk|RSI + CVD|1h dipte", "also": []},
@@ -53,8 +49,6 @@ TEXTS = {
                      {"Pazartesi": {"points": 100.0, "frame": "15m", "rule": "Kaynak|M1 Pazartesi aralığı|sapma", "also": []}}),
     "M2 golden": (["4h bacak ≥ %8,7", "Golden (0,618–0,66) ve 0,786 iki kademe"],
                   {"Golden": {"points": 100.0, "frame": "4h", "rule": "Kaynak|M2 golden + 0,786|iki kademe", "also": []}}),
-    "EW": (["Elliott 5 dalga itkisi tamamlandı (4h)", "Karşı yön girişi"],
-           {"Elliott": {"points": 100.0, "frame": "4h", "rule": "Elliott|5 dalga itkisi|4h tamamlanma", "also": []}}),
 }
 
 
@@ -128,12 +122,12 @@ def _sized(G: pd.DataFrame, times, setup: str, short) -> tuple[np.ndarray, np.nd
     return drop, np.where(small, filters.BODY_BOOST, 1.0)
 
 
-def _risked(p: planning.Plan, size: float = 1.0, hold: int = HOLD_CANDLES) -> planning.Plan | None:
-    """A plan with the algorithm's sizing and a time limit (default 300 candles of the trigger frame; EW uses 100)."""
+def _risked(p: planning.Plan, size: float = 1.0) -> planning.Plan | None:
+    """A v1 / H / HL plan with the algorithm's sizing and the research's time limit (closed at the close of the 300th candle)."""
     if p is None:
         return None
     span = pd.Timedelta(p.trigger_frame.replace("m", "min")).total_seconds()
-    steps = list(p.steps) + [{"zone": "TIME_LIMIT", "price": 0.0, "units": 0.0, "moves_stop": False, "at": p.time + hold * span}]
+    steps = list(p.steps) + [{"zone": "TIME_LIMIT", "price": 0.0, "units": 0.0, "moves_stop": False, "at": p.time + HOLD_CANDLES * span}]
     return planning.Plan(**(p.as_dict() | {"steps": steps, "evidence": p.evidence | {"risk_percent": p.stop_percent, "size": size}}))
 
 
@@ -239,37 +233,13 @@ def build(F: dict, bars5: pd.DataFrame, funding: pd.Series, oi: pd.Series, ls: p
                 out.append(_plan("M2 golden", side, close.timestamp(), px, r.stopPx, steps, "15m",
                                  {"slot": f"M2 golden {r.legStart} {half}", "risk_percent": risk_ref, "size": WEIGHT["M2 golden"] * 0.5 * (2.0 if r.div else 1.0) * r.body, "share": 0.5,
                                   "setup": int(r.legStart), "div": bool(r.div)}))
-    # --- EW (Elliott Wave impulse completion on 4h): counter-trend entry after a completed 5-wave move
-    q4h = pd.Timedelta("4h")
-    first4h = 0 if since is None else max(0, int(H4.index.searchsorted(since - q4h)) - 1)
-    for sig in elliott.signals(H4, first4h):
-        w5 = sig["wave5_idx"]
-        entry = float(H4["close"].iloc[w5])
-        extreme = sig["wave5_extreme"]
-        side = SHORT if sig["direction"] == 1 else LONG
-        if side == SHORT:
-            stop = extreme * (1 + elliott.ROOM_PCT / 100)
-        else:
-            stop = extreme * (1 - elliott.ROOM_PCT / 100)
-        stop_pct = 100 * abs(entry - stop) / entry
-        if stop_pct < elliott.MIN_STOP_PCT or stop_pct > EW_MAX_STOP:
-            continue
-        risk = abs(entry - stop)
-        sign = 1 if side == LONG else -1
-        prices = [round(entry + sign * k * risk, 2) for k, _ in v1.FAR]
-        steps = []
-        for n, ((k, units), price) in enumerate(zip(v1.FAR, prices)):
-            stop_to = None if n == len(v1.FAR) - 1 else (entry if n == 0 else prices[n - 1])
-            steps.append({"zone": f"TP_{k:g}R", "price": price, "units": units, "moves_stop": False, "stop_to": stop_to})
-        when = (H4.index[w5] + q4h).timestamp()
-        if after(H4.index[w5] + q4h):
-            out.append(_risked(_plan("EW", side, when, entry, stop, steps, "4h",
-                                     {"slot": "EW", "risk_percent": stop_pct, "size": WEIGHT["EW"]}), WEIGHT["EW"], hold=EW_HOLD_CANDLES))
     # --- step 51: the divergence gate (v1 / M2 / M1); events from a day before the window of the oldest plan that can still be returned
     from signals.live.div_gate import WINDOW, Gate
     gate = Gate({**F, "45m": F["45m"] if "45m" in F else frame(bars5, "45m")},
                 0.0 if since is None else since.timestamp() - WINDOW - 86400)
     out = [p for p in out if gate.passes(p.evidence["rule"], p.time, LONG if p.direction == "LONG" else SHORT, p.evidence.get("div", False))]
+    # EW has its own RSI divergence filter, so it bypasses the gate
+    out += ew.signals(F["1h"], D, since)
     return sorted(out, key=lambda p: p.time)
 
 
