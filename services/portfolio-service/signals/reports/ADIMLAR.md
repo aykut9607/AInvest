@@ -1141,5 +1141,22 @@ Testler 776.
   5.612 / 12.575 $. Yalnız 2 işlem etkileniyor, fark önemsiz; onaylanan hali değiştirilmedi.
 - `year*.json` ve `year3*.json` EW ile yeniden üretildi (24 Ara). Canlıya Ahmet'in dağıtımıyla girer.
 
+## Adım 53 (24 Ara 2026, Aykut kararı): Elliott kurulumu (EW) MOTORDAN ÇIKARILDI
+- **Neden:** Adım 52'den sonra yapılan sağlamlık sınavını geçemedi. Sonuç, seçilen ayara ve mumun başladığı dakikaya bağlı. EW tek başına, son 3 yıl:
+
+| Değişen tek şey | İşlem | Kazanma | R |
+|---|---|---|---|
+| Hiçbiri (Adım 52 ayarı) | 27 | %55,6 | +13,8 |
+| 1h mumları 15 dk kayık | 24 | %33,3 | −6,4 |
+| 1h mumları 30 dk kayık | 28 | %39,3 | −2,5 |
+| 1h mumları 45 dk kayık | 31 | %38,7 | −1,2 |
+| zigzag 1,5 yerine 1,75 | 20 | %35,0 | −4,1 |
+| ETH, aynı ayar | 17 | %35,3 | −4,4 |
+
+- Kayma ve zigzag satırlarını iki taraf ayrı ayrı ölçtü, aynı çıktı; ETH bir kez ölçüldü. Rastgele girişle +13,8R ve üstü %3–5 çıkıyor.
+- EW 89'daki canlı motora hiç girmedi. `algo.py`, `services/market.py`, `tests/test_market.py` ve `year*.json` Adım 51'deki haline (`c591c77`) döndü; EW'nin kodu ve testi silindi, geçmişte `d3eaf7f`'te duruyor.
+- **Geçerli prova yine EW'siz motor** (27 Kas 2026'ya kadar, yalnız komisyon): 3 yıl 216 işlem, %66,7, +131,2R, IQ 50 / 100 4.945 / 10.495 $; son 1 yıl 65 işlem, %66,2, +45,2R, 1.889 / 2.543 $.
+- Sonraki her yeni kurulum motora girmeden önce bu sınavdan geçer: komşu ayarlar, kaydırılmış mumlar, rastgele giriş, ETH.
+
 ## Sıradaki iş (16 Ara 2026, Aykut kararı)
 Teslimden (26 Ara) önce motora değişiklik yok. Teslimden sonra ilk iş: M1 için R basamakları (%30 1,5R · %30 3R · %20 5R · %20 8R; fiyat hedefleri 0,69/2,78/3,09R yerine) tam sınavdan geçer: son 3 yıl VE son 1 yıl, toplam R ve kazanma oranı ayrı ayrı artmalı, BTC yıl yıl rapor, ETH yalnız sınav. Ön bulgu: M1 +6,0R → +14,9R (R sistemi denetimi). Risksiz ikinci yuva ve H30m katmanı beklemede (kazanma oranı %66'nın altında).
