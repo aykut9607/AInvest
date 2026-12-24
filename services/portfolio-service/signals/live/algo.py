@@ -31,8 +31,6 @@ from signals.divergence.measure import LONG, SHORT
 from signals.live import plan as planning
 from signals.live import v1
 
-from signals.live import elliott as ew
-
 KIND = v1.KIND
 V1_ROOM = v1.ROOM_PERCENT * 1.25          # step 4
 HL_ROOM = 1.547
@@ -40,7 +38,7 @@ M1_LOCK = 0.15                            # % beyond the entry when M1's stop mo
 # step 24 (Aykut, 5 Dec 2026 night): risk by setup, from each setup's R per trade in the DISCOVERY years only (the first 2 of the last 3)
 # divided by all trades' mean, clipped to 0.5-1.5. With plan.ALGO_RISK 1.52 the largest drawdown is today's (~11 %) and the account
 # ends higher (last 3 years 7,682 $ vs 6,124 $, last year 2,092 $ vs 1,963 $; signals/reports/adim24-agirlik.md).
-WEIGHT = {"v1": 1.5, "H": 1.5, "HL": 1.5, "M2 golden": 0.81, "M1 Pazartesi": 0.5, "EW": 1.0}
+WEIGHT = {"v1": 1.5, "H": 1.5, "HL": 1.5, "M2 golden": 0.81, "M1 Pazartesi": 0.5}
 TEXTS = {
     "HL": (["RSI + CVD uyumsuzluğu (1h, dipte)", "Funding ≤ 0", "OI fiyatla birlikte düştü"],
            {"Uyumsuzluk": {"points": 60.0, "frame": "1h", "rule": "Uyumsuzluk|RSI + CVD|1h dipte", "also": []},
@@ -238,8 +236,6 @@ def build(F: dict, bars5: pd.DataFrame, funding: pd.Series, oi: pd.Series, ls: p
     gate = Gate({**F, "45m": F["45m"] if "45m" in F else frame(bars5, "45m")},
                 0.0 if since is None else since.timestamp() - WINDOW - 86400)
     out = [p for p in out if gate.passes(p.evidence["rule"], p.time, LONG if p.direction == "LONG" else SHORT, p.evidence.get("div", False))]
-    # EW has its own RSI divergence filter, so it bypasses the gate
-    out += ew.signals(F["1h"], D, since)
     return sorted(out, key=lambda p: p.time)
 
 

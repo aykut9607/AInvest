@@ -24,7 +24,6 @@ SETUPS = {          # the setups of the algorithm (signals/live/algo.py), for th
     "HL": "1h long · dipte RSI + CVD uyumsuzluğu, funding ≤ 0, OI fiyatla birlikte düştü",
     "M2 golden": "4h bacak ≥ %8,7 · golden ve 0,786'da iki kademe limit emir",
     "M1 Pazartesi": "Pazartesi aralığı ≥ %3 · aralık dışına sapma ve geri dönüş (Salı–Perşembe)",
-    "EW": "1h Elliott impulse · dalga 4 onayı + 15m RSI uyumsuzluğu → dalga 5 beklentisi",
 }
 
 
