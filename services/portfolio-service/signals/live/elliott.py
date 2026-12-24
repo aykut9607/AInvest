@@ -108,6 +108,7 @@ def signals(H1: pd.DataFrame, D: pd.DataFrame, since: pd.Timestamp | None = None
             continue
 
         sp = 100 * risk / px
+        # the stop follows 1.5R behind the target taken, so 3.5R after 5R; the far plan's 3R was measured worse by 0.2R (ADIMLAR.md, step 52)
         targets = [(1.5, 30), (3.0, 30), (5.0, 20), (8.0, 20)]
         steps = [{"zone": f"TP_{m}R", "price": round(px + side * m * risk, 2), "units": float(u),
                   "moves_stop": False, "stop_to": round(px if m == 1.5 else px + side * (m - 1.5) * risk, 2)}
@@ -120,7 +121,7 @@ def signals(H1: pd.DataFrame, D: pd.DataFrame, since: pd.Timestamp | None = None
             round(px, 2), round(stop, 2), round(sp, 3), planning.leverage_of(sp, KIND), steps,
             {"redrawn": False, "note": "EW"}, "1h",
             ["Elliott impulse 1h (wave 4\u21925)", "RSI uyumsuzlu\u011fu (15m)"],
-            {"Elliott": {"points": 60.0, "frame": "1h", "rule": "EW", "also": []},
+            {"Elliott": {"points": 60.0, "frame": "1h", "rule": "Elliott|5 dalga|4. dalga onayı", "also": []},
              "RSI": {"points": 40.0, "frame": "15m", "rule": "RSI|uyumsuzluk|15m", "also": []}},
             {}, {"proven": False, "rule": "EW", "risk_percent": sp, "size": 1.0, "slot": slot}))
 
