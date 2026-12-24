@@ -1120,5 +1120,26 @@ Testler 776.
 - Canlı geçiş süresi 3,4 sn (kural 0,3 sn). Canlı dönem (7–15 Ara) kontrolü: H 9 Ara ve H 11 Ara aynen; 10 Ara iki M2 LONG kendi uyumsuzluğuyla geçer; 15 Ara 04:15 M1 LONG (kendi uyumsuzluğu yok, 96 saatte dip olayı yok) kuralla açılmazdı.
 - Sırada kalanlar (girmedi): M1'e R basamakları, risksiz H yuva 2, H30m katmanı.
 
+## Adım 52 (23 Ara 2026, Aykut kararı): Elliott kurulumu (EW) MOTORA GİRDİ, kazanma oranı ölçütüne istisna
+- Kod: `signals/live/elliott.py`; `algo.build` uyumsuzluk kapısından sonra ekler (kendi 15m RSI uyumsuzluğu var, kapıdan geçmez). 1h'te onaylanan
+  4. dalgadan sonra 5. dalga yönüne giriş, stop 4. dalganın %0,5 ötesi, 100 saat süre.
+- Prova (motorun kendi kodu, 27 Kas 2026'ya kadar, yalnız komisyon; düşüş kapanan işlemlerden):
+
+| | EW'siz | EW ile |
+|---|---|---|
+| 3 yıl işlem / kazanma / R | 216 / %66,7 / +131,2 | 243 / **%65,4** / +145,0 |
+| 3 yıl kasa IQ 50 / 100 | 4.945 / 10.495 $ | 5.612 / 12.575 $ |
+| 3 yıl düşüş IQ 50 / 100 | %8,3 / %12,4 | %7,5 / %11,0 |
+| son 1 yıl işlem / kazanma / R | 65 / %66,2 / +45,2 | 73 / **%65,8** / +52,8 |
+| son 1 yıl kasa IQ 50 / 100 | 1.889 / 2.543 $ | 2.032 / 2.831 $ |
+
+- **İstisna:** kabul ölçütü iki dönemde hem R'nin hem kazanma oranının artmasını ister. EW'de R ve kasa artıyor, kazanma oranı 3 yılda 1,3, son 1
+  yılda 0,4 puan düşüyor; ölçüt geçilmedi. EW tek başına 27 işlem, %55,6, +13,8R (az işlem). Aykut kasa ve R artışı için yine de aldı.
+- **Düzeltilen iki hata:** ilk sürüm 5. dalganın ucunu geleceğe bakarak biliyordu (sonuçları geçersiz, `eb7376d`); ikinci sürüm giriş saatine mumun
+  açılışını yazdığı için canlı motor her sinyali kaçırılmış sayardı (`1e7fdc5`). `tests/test_elliott_entry.py` ikisini de yakalar.
+- **5R'den sonra stop 3,5R'de (v1 / H / HL'de 3R): bilerek bırakıldı.** 3R ile 3 yılda EW +13,6R, motor 5.602 / 12.542 $; 3,5R ile +13,8R,
+  5.612 / 12.575 $. Yalnız 2 işlem etkileniyor, fark önemsiz; onaylanan hali değiştirilmedi.
+- `year*.json` ve `year3*.json` EW ile yeniden üretildi (24 Ara). Canlıya Ahmet'in dağıtımıyla girer.
+
 ## Sıradaki iş (16 Ara 2026, Aykut kararı)
 Teslimden (26 Ara) önce motora değişiklik yok. Teslimden sonra ilk iş: M1 için R basamakları (%30 1,5R · %30 3R · %20 5R · %20 8R; fiyat hedefleri 0,69/2,78/3,09R yerine) tam sınavdan geçer: son 3 yıl VE son 1 yıl, toplam R ve kazanma oranı ayrı ayrı artmalı, BTC yıl yıl rapor, ETH yalnız sınav. Ön bulgu: M1 +6,0R → +14,9R (R sistemi denetimi). Risksiz ikinci yuva ve H30m katmanı beklemede (kazanma oranı %66'nın altında).
