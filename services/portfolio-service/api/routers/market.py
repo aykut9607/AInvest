@@ -24,7 +24,7 @@ Caller = Annotated[str, Depends(current_user_id)]
 def trade_out(db, t: VirtualTrade, full: bool = False) -> dict:
     """One ledger row; the long lists (every confirmation, every event) only in the detail."""
     events = market.events_of(db, t.id)
-    out = {"asset": NAMES.get(t.asset, t.asset), **market.record(t, events)}
+    out = trade_story.neutral({"asset": NAMES.get(t.asset, t.asset), **market.record(t, events)})
     if full:
         return out | {"events": [{"at": market.utc(e.at).isoformat(), "atTsi": market.tsi(e.at), "kind": e.kind, "name": trade_story.zone(e.kind), "price": e.price, "units": e.units, "unitsLeft": e.units_left,
                                   "pnlUsd": round(e.pnl_usd, 2), "balanceAfter": round(e.balance_after, 2)} for e in events]}
@@ -38,7 +38,8 @@ def view(caller: Caller, db: Db):
     for asset in market.ASSETS:
         scan = db.get(MarketScan, asset)
         opened = [trade_out(db, t) for t in market.open_trades(db, asset)]
-        items.append({"asset": NAMES.get(asset, asset), "status": "CONFIRMED" if opened else "NO_VIEW", "scan": scan.payload if scan else None,
+        found = scan.payload | {"triggers": [trade_story.neutral(t) for t in scan.payload.get("triggers", [])]} if scan else None
+        items.append({"asset": NAMES.get(asset, asset), "status": "CONFIRMED" if opened else "NO_VIEW", "scan": found,
                       "scannedAt": market.utc(scan.scanned_at).isoformat() if scan else None, "openTrades": opened})
     a = market.account_out(db)
     return Envelope[dict].ok({"items": items, "iqScore": a["iqScore"], "maxRiskPercent": a["maxRiskPercent"], "maxRiskUsd": a["maxRiskUsd"],
@@ -94,7 +95,7 @@ def rehearsal(caller: Caller, years: int = 1):
     d = backtest.load(years)
     if d is None:
         raise HTTPException(status_code=404, detail="No stored backtest yet.")
-    rows = [backtest.record(r, n, d["names"], NAMES, years) for n, r in enumerate(d["trades"])]
+    rows = [trade_story.neutral(backtest.record(r, n, d["names"], NAMES, years)) for n, r in enumerate(d["trades"])]
     done = sorted((r for r in d["trades"] if r["status"] == "CLOSED"), key=lambda r: r["fills"][-1]["time"])
     named = lambda part: {NAMES.get(k, k): v for k, v in d[part].items()}
     return Envelope[dict].ok({"from": d["from"], "to": {NAMES.get(k, k): v for k, v in d["to"].items()}, "real": named("real"), "control": named("shuffled"),
@@ -110,7 +111,7 @@ def rehearsed_trade(trade_id: str, caller: Caller):
     if d is None or found[1] >= len(d["trades"]):
         raise HTTPException(status_code=404, detail="No such rehearsed trade.")
     years, number = found
-    out = backtest.record(d["trades"][number], number, d["names"], NAMES, years)
+    out = trade_story.neutral(backtest.record(d["trades"][number], number, d["names"], NAMES, years))
     story = {"facts": trade_story.facts(out), "trader": trade_story.trader(out), "standard": trade_story.standard(out)}
     return Envelope[dict].ok(out | {"events": [], "analysis": story, "disclaimer": DISCLAIMER}, "Trade loaded.")
 

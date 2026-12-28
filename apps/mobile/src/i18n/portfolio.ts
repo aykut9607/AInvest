@@ -203,7 +203,8 @@ const tr = {
   oneTime: "Tek seferlik",
   percent: (value: number) => `%${decimal(value, ",")}`,
   stepShareTitle: "Yatırılabilir pay",
-  stepShare: (iq: number, share: string) => `Finansal IQ'n ${iq}; pay IQ − 30 kuralıyla belirlenir (en az %0, en çok %70) → ${share}.`,
+  stepShare: (iq: number, share: string, reserveFirst: boolean) =>
+    `Finansal IQ'n ${iq}; pay IQ − 30 kuralıyla belirlenir (en az %0, en çok %70)${reserveFirst ? ", ama acil durum fonun tamamlanana kadar 0'dır" : ""} → ${share}.`,
   stepSurplusTitle: "Aylık artı",
   stepSurplus: (income: string, expenses: string, debt: string, surplus: string, share: string, monthly: string) =>
     `Gelir ${income} − gider ${expenses} − taksit ${debt} = ${surplus}. Pay (${share}) uygulanınca → her ay ${monthly}.`,
@@ -272,7 +273,7 @@ const tr = {
   coachTitle: "Koçun açıklaması",
   coachExplain: "Koç açıklasın",
   explainAgain: "Yeniden açıkla",
-  explaining: "Koç açıklıyor… yerel model 30–60 sn sürebilir.",
+  explaining: "Koç açıklıyor… yerel model 5–20 saniye sürebilir.",
   explainFailed: "Açıklama alınamadı",
   explainedService: "Portföy servisindeki önerin açıklandı",
   explainStaleText: "Öneri, son Finansal IQ'ndan önceki bir skorla hesaplandığı için açıklanmadı; aşağıda nedeni yazıyor.",
@@ -406,7 +407,8 @@ const en: PortfolioStrings = {
   oneTime: "One-time",
   percent: (value: number) => `${decimal(value, ".")}%`,
   stepShareTitle: "Investable share",
-  stepShare: (iq: number, share: string) => `Your Financial IQ is ${iq}; the share follows the IQ − 30 rule (min 0%, max 70%) → ${share}.`,
+  stepShare: (iq: number, share: string, reserveFirst: boolean) =>
+    `Your Financial IQ is ${iq}; the share follows the IQ − 30 rule (min 0%, max 70%)${reserveFirst ? ", but stays 0 until your emergency fund is complete" : ""} → ${share}.`,
   stepSurplusTitle: "Monthly surplus",
   stepSurplus: (income: string, expenses: string, debt: string, surplus: string, share: string, monthly: string) =>
     `Income ${income} − expenses ${expenses} − installments ${debt} = ${surplus}. Applying the share (${share}) → ${monthly} per month.`,
@@ -473,7 +475,7 @@ const en: PortfolioStrings = {
   coachTitle: "Coach's explanation",
   coachExplain: "Coach, explain this",
   explainAgain: "Explain again",
-  explaining: "The Coach is explaining… the local model can take 30–60 s.",
+  explaining: "The Coach is explaining… the local model can take 5–20 seconds.",
   explainFailed: "No explanation could be loaded",
   explainedService: "Your proposal at the Portfolio service was explained",
   explainStaleText: "The proposal was computed from a score older than your latest Financial IQ, so it was not explained; the reason is below.",

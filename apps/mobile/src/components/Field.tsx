@@ -43,6 +43,8 @@ export default function Field({
         autoCapitalize={autoCapitalize}
         maxLength={maxLength}
         autoCorrect={false}
+        // without this Android offers the saved AInvest password on the money fields
+        importantForAutofill={secureTextEntry || keyboardType === "email-address" ? "auto" : "no"}
       />
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>

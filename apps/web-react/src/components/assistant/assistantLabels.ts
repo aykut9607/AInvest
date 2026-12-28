@@ -8,12 +8,14 @@ export const INTENT_LABELS: Record<string, string> = {
   DEBT: "Borç",
   INVESTMENT: "Yatırım",
   CASH_RESERVE: "Nakit rezervi",
+  CASH_FORECAST: "Nakit tahmini",
   SAVINGS: "Tasarruf",
   IQ_SCORE: "Finansal IQ",
   IQ_TREND: "Skor geçmişi",
   WARNINGS: "Uyarılar",
   PORTFOLIO: "Portföy",
   FAQ: "Sık sorulan",
+  FX_RATE: "Döviz kuru",
   MARKET_PRICE: "Piyasa fiyatı",
   OTHER: "Konu dışı",
 };
@@ -66,7 +68,7 @@ export function answerNote(response: AskResponse): AnswerNote | null {
   if (response.intents.includes("MARKET_PRICE")) {
     return {
       tone: "info",
-      text: "Asistan piyasa fiyatlarını (kripto, hisse, döviz, altın) henüz göremiyor. Kural tabanlı piyasa planları için Piyasa (4.4) sayfasına bak.",
+      text: "Asistan piyasa fiyatlarını (kripto, hisse, altın) henüz göremiyor. Kural tabanlı piyasa planları için Piyasa (4.4) sayfasına bak.",
     };
   }
   return null;

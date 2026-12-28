@@ -22,7 +22,7 @@ const tr = {
   clear: "Konuşmayı temizle",
   you: "Sen",
   assistant: "Asistan",
-  thinking: "Asistan düşünüyor… Yerel model bir cevap için 20–60 saniye düşünebilir.",
+  thinking: "Asistan düşünüyor… Yerel model bir cevap için 5–20 saniye düşünebilir.",
   templateBadge: "Şablon cevap",
   retry: "Tekrar sor",
   rateLimited: (seconds: number | null) =>
@@ -37,6 +37,7 @@ const tr = {
     DEBT: "Borç",
     INVESTMENT: "Yatırım",
     CASH_RESERVE: "Nakit rezervi",
+    CASH_FORECAST: "Nakit tahmini",
     SAVINGS: "Tasarruf",
     IQ_SCORE: "Finansal IQ",
     IQ_TREND: "Skor geçmişi",
@@ -69,7 +70,7 @@ const en: typeof tr = {
   clear: "Clear conversation",
   you: "You",
   assistant: "Assistant",
-  thinking: "The assistant is thinking… The local model can take 20–60 seconds to answer.",
+  thinking: "The assistant is thinking… The local model can take 5–20 seconds to answer.",
   templateBadge: "Template answer",
   retry: "Ask again",
   rateLimited: (seconds: number | null) =>
@@ -84,6 +85,7 @@ const en: typeof tr = {
     DEBT: "Debt",
     INVESTMENT: "Investments",
     CASH_RESERVE: "Cash reserve",
+    CASH_FORECAST: "Cash forecast",
     SAVINGS: "Savings",
     IQ_SCORE: "Financial IQ",
     IQ_TREND: "Score history",

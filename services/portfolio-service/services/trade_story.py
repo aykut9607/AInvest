@@ -15,13 +15,22 @@ PLAIN = {
     "Price action": "mum ve grafik şekilleri dönüşü destekledi",
     "Funding": "kaldıraçlı işlemlerde bir yön aşırı kalabalıklaştı",
 }
+# what the screens may say about the algorithm's own rules: start of the stored tag -> (category, name). The stored tags name the setups and
+# their thresholds; those stay in the database.
+NEUTRAL = {
+    "Kaynak|M1": ("Haftalık seviye", "Haftalık seviyeden dönüş"),
+    "Kaynak|M2": ("Fibonacci", "Fibonacci geri çekilmesi"),
+    "Uyumsuzluk|": ("Uyumsuzluk", "RSI ve CVD uyumsuzluğu"),
+    "Price action|S/R flip": ("Destek / direnç", "Destek / direnç dönüşü"),
+    "Piyasa|": ("Piyasa", "Piyasa koşulu"),
+}
 KIND = {"SCALP": "scalp", "SCALP_SWING": "scalp (swing ihtimalli)", "SWING": "swing"}
 
 
 def zone(kind: str) -> str:
     if kind.startswith("HALF"):
         return "yarı kâr" + (f" ({kind[8:].replace('_', ' ')})" if kind.startswith("HALF_AT_") else " (+%50)")
-    return {"STOP": "stop", "ENTRY_STOP": "girişteki stop", "PROFIT_STOP": "kârdaki stop", "MARKET_SELL": "market sell"}.get(kind, kind.replace("_", " "))
+    return {"STOP": "stop", "ENTRY_STOP": "girişteki stop", "PROFIT_STOP": "kârdaki stop", "MARKET_SELL": "market sell", "TIME_EXIT": "süre doldu"}.get(kind, kind.replace("_", " "))
 
 
 def num(v: float, digits: int = 2) -> str:
@@ -34,7 +43,24 @@ def signed(v: float, digits: int = 2) -> str:
 
 def rule(tag: str) -> str:
     category, name, variant = (tag.split("|") + ["", ""])[:3]
+    if not variant and name.startswith(category):          # "Fibonacci|Fibonacci geri çekilmesi|"
+        return name
     return f"{category}: {name}" + (f" ({variant})" if variant else "")
+
+
+def neutral_tag(tag: str) -> str:
+    return next((f"{category}|{name}|" for start, (category, name) in NEUTRAL.items() if tag.startswith(start)), tag)
+
+
+def neutral(r: dict) -> dict:
+    """The same trade (or scanned trigger) without the setups' names and thresholds, for everything that leaves the service."""
+    categories = {}
+    for name, c in (r.get("categories") or {}).items():
+        tag = neutral_tag(c["rule"])
+        categories[name if tag == c["rule"] else tag.split("|")[0]] = c | {"rule": tag}
+    # the algorithm's triggers are free text with thresholds; tags ("category|name|variant") come from the older scoring
+    trigger = [neutral_tag(t) for t in r.get("trigger") or [] if "|" in t] or [c["rule"] for c in categories.values()]
+    return r | {"categories": categories, "trigger": trigger}
 
 
 def facts(r: dict) -> dict:

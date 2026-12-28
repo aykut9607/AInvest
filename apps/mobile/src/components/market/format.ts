@@ -45,6 +45,8 @@ export function makeFormat(lang: Lang, m: MarketStrings) {
     pValue: (p: number | null) =>
       p === null ? m.dash : p < 0.001 ? `< ${num(0.001, 3)}` : num(p, p < 0.01 ? 3 : 2),
     zone,
+    // the short name of a profit target in a trade row: TP_1.5R -> "1,5R"
+    target: (kind: string) => (kind.startsWith("TP_") ? codeNumber(kind.slice(3)) : zone(kind)),
     // "Category|rule|variant" -> "rule (variant)"; the research's source codes (M1, M2, ...) are dropped
     rule: (tag: string): string => {
       const [, raw = "", variant = ""] = tag.split("|");

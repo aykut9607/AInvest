@@ -355,6 +355,25 @@ def test_the_detail_has_every_event_confirmation_and_both_stories(web, db):
     assert web.get("/api/portfolio/market/trades/none", headers=ME).status_code == 404
 
 
+def test_the_screens_get_neutral_rule_names_while_the_ledger_keeps_the_tags(web, db):
+    from services import trade_story
+    from signals.live import algo, v1
+    hidden = ("M1", "M2", "Pazartesi", "olden", "0,786", "0,618", "Funding", "funding", "≤", "≥", "bacak", "SFP", "Kaynak")
+    for trigger, categories in list(algo.TEXTS.values()) + list(v1.TEXTS.values()):
+        p = planning.Plan(**(plan().as_dict() | {"trigger": trigger, "categories": categories, "confirmations": {}}))
+        t = market.open_trade(db, p)
+        d = web.get(f"/api/portfolio/market/trades/{t.id}", headers=ME).json()["data"]
+        market.save_scan(db, "BTCUSDT", T0, {"triggers": [{"direction": "SHORT", "trigger": trigger, "categories": categories}]})
+        scanned = web.get("/api/portfolio/market/view", headers=ME).json()["data"]["items"][0]["scan"]["triggers"][0]
+        market.follow(db, "BTCUSDT", [candle(0, 105, 100)])          # stopped
+        done = market.performance([t])
+        for shown in (str(d["trigger"]), str(d["categories"]), str(d["analysis"]), str(scanned), str(done["byRule"]), str(done["byCategory"])):
+            assert not [word for word in hidden if word in shown], shown
+        assert t.plan["trigger"] == list(trigger) and t.plan["categories"] == categories
+    assert trade_story.rule(trade_story.neutral_tag("Kaynak|M2 golden + 0,786|iki kademe")) == "Fibonacci geri çekilmesi"
+    assert trade_story.zone("TIME_EXIT") == "süre doldu"
+
+
 def test_trades_account_and_performance_need_the_gateway(web, db):
     market.open_trade(db, plan())
     items = web.get("/api/portfolio/market/trades?asset=BTC&status=OPEN", headers=ME).json()["data"]["items"]

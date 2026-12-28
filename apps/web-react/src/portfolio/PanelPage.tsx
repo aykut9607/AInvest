@@ -149,7 +149,7 @@ function IqCoach({ api, iq }: { api: PortfolioApi; iq: IqResult }) {
         <Button onClick={ask} busy={busy}>
           {busy ? "Açıklanıyor…" : answer ? "Yeniden açıkla" : "Skorumu açıkla"}
         </Button>
-        {busy && <span>Koç düşünüyor, yerel model 30–60 saniye sürebilir.</span>}
+        {busy && <span>Koç düşünüyor, yerel model 5–20 saniye sürebilir.</span>}
       </div>
       {failed !== null && <p className="pf-note">Koç şu an cevap veremiyor. {problem(failed)}</p>}
       {answer && (

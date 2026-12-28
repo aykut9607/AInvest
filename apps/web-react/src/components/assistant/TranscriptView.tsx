@@ -111,7 +111,7 @@ export default function TranscriptView({ entries, pending, onRetry }: Transcript
           <li className="chat-row chat-row-assistant">
             <div className="chat-bubble chat-bubble-assistant chat-bubble-pending">
               <span className="spinner-circle" aria-hidden="true" />
-              <span>Asistan düşünüyor… 30–60 sn sürebilir.</span>
+              <span>Asistan düşünüyor… 5–20 saniye sürebilir.</span>
             </div>
           </li>
         ) : null}

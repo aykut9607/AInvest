@@ -56,8 +56,11 @@ function refreshTokens(): Promise<boolean> {
         const renewed = await refresh(session.refreshToken);
         setSession({ ...renewed, email: renewed.email || session.email });
         return true;
-      } catch {
-        return false;
+      } catch (err) {
+        // only a refused token ends the session; a network error, a timeout, a 429 or a 5xx says nothing about the
+        // token, so it is passed on to the screen and the user stays signed in
+        if (err instanceof ApiError && err.status !== undefined && [400, 401, 403].includes(err.status)) return false;
+        throw err;
       } finally {
         refreshInFlight = null;
       }

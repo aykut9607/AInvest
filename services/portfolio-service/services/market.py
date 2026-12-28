@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from db.models import MarketScan, VirtualAccount, VirtualMissedTrade, VirtualTrade, VirtualTradeEvent
+from services import trade_story
 from signals.data.candles import Candle
 from signals.live import plan as planning
 from signals.live.manage import FEE_SIDE, Position
@@ -293,7 +294,8 @@ def performance(trades: list[VirtualTrade]) -> dict:
             "maxDrawdownR": round(worst, 2) if n else None, "longestLosingStreak": longest if n else None, "longestWinningStreak": longest_best if n else None,
             "averageHours": mean([(utc(t.closed_at) - utc(t.opened_at)).total_seconds() / 3600 for t in done]),
             "byKind": _groups(done, lambda t: [t.kind]), "byDirection": _groups(done, lambda t: [t.direction]), "byExit": _groups(done, lambda t: [t.exit_reason]),
-            "byCategory": _groups(done, lambda t: list(t.plan["categories"])), "byRule": _groups(done, lambda t: sorted({c["rule"] for c in t.plan["categories"].values()}))}
+            "byCategory": _groups(done, lambda t: list(trade_story.neutral(t.plan)["categories"])),
+            "byRule": _groups(done, lambda t: sorted({c["rule"] for c in trade_story.neutral(t.plan)["categories"].values()}))}
 
 
 def _groups(trades: list[VirtualTrade], keys) -> dict[str, dict]:
