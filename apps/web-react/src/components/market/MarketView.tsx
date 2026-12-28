@@ -15,7 +15,7 @@ import Card from "../Card";
 import EmptyState from "../EmptyState";
 import { BalanceChart } from "./charts";
 import { Stat } from "./parts";
-import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, signed, signedUsd, usd, zone } from "./text";
+import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, signed, signedUsd, targetName, usd, zone } from "./text";
 
 // The 4.4 screens (the live engine of signals/live/algo.py on Binance BTCUSDT perp). Presentational only: the page loads the data.
 
@@ -222,6 +222,7 @@ export function TradeTable({
             <th>Yön</th>
             <th className="num">Giriş</th>
             <th className="num">Stop (ilk → şimdi)</th>
+            <th>Kâr hedefleri</th>
             <th className="num">Teminat</th>
             <th className="num">Pozisyon</th>
             <th className="num">Kaldıraç</th>
@@ -237,6 +238,7 @@ export function TradeTable({
         <tbody>
           {trades.map((t) => {
             const result = t.pnlUsd + t.openPnlUsd;
+            const targets = t.steps.filter((s) => s.price > 0 && s.units > 0);
             return (
               <tr
                 key={t.id}
@@ -255,6 +257,16 @@ export function TradeTable({
                 <td className="num">
                   {price(t.stop)}
                   {t.status !== "CLOSED" && t.stopNow !== t.stop ? ` → ${price(t.stopNow)}` : ""}
+                </td>
+                <td>
+                  {targets.length
+                    ? targets.map((s) => (
+                        <span key={s.zone} className="market-target">
+                          {price(s.price)} · {targetName(s.zone)} · {percent(s.units)}
+                          {t.takeProfits.some((f) => f.zone === s.zone) ? " ✓" : ""}
+                        </span>
+                      ))
+                    : "–"}
                 </td>
                 <td className="num">{usd(t.marginUsd)}</td>
                 <td className="num">{usd(t.notionalUsd)}</td>

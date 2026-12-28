@@ -125,8 +125,8 @@ export function sortAlerts(alerts: readonly Alert[]): Alert[] {
     .map(({ alert }) => alert);
 }
 
-// shown while the local model writes an explanation (it may take up to a minute)
-export const MODEL_WAIT_LABEL = "Model düşünüyor, bu 30–60 saniye sürebilir";
+// shown while the local model writes an explanation (about 5–20 seconds on the live server)
+export const MODEL_WAIT_LABEL = "Model düşünüyor, bu 5–20 saniye sürebilir";
 
 // the countdown text for a 429 on /ai/* (10 requests a minute per user)
 export function aiRateLimitMessage(seconds: number): string {

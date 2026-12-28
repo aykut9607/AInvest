@@ -59,6 +59,9 @@ export function zone(kind: string): string {
   return kind.replace("TREND_", "Trend ").replace(".", ",");
 }
 
+// the short name of a profit target in the trades table: TP_1.5R -> "1,5R"
+export const targetName = (kind: string) => (kind.startsWith("TP_") ? kind.slice(3).replace(".", ",") : zone(kind));
+
 // "Category|rule|variant" -> "rule (variant)"; the research's source codes (M1, M2, ...) are left out:
 // "Kaynak|M1 Pazartesi aralığı|sapma" -> "Pazartesi aralığı (sapma)"
 export function rule(tag: string): string {

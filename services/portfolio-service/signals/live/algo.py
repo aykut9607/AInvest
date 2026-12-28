@@ -85,6 +85,7 @@ def _extend(s: pd.Series, get, path: str, field: str, now_ms: int | None = None)
     import time
     now_ms = now_ms or int(time.time() * 1000)
     start = int(s.index[-1].timestamp() * 1000) + 1
+    start = max(start, now_ms - 29 * 86_400_000)          # Binance refuses a startTime older than 30 days here (code -1130)
     while start <= now_ms:
         end = start + WINDOW_MS - 1
         got = get(f"https://fapi.binance.com/futures/data/{path}?symbol=BTCUSDT&period=5m&limit=500&startTime={start}&endTime={end}") or []

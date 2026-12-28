@@ -68,7 +68,7 @@ describe("TranscriptView", () => {
 
   it("shows the waiting bubble", () => {
     const html = renderInRouter(<TranscriptView entries={conversation.slice(0, 1)} pending />);
-    expect(html).toContain("Asistan düşünüyor… 30–60 sn sürebilir.");
+    expect(html).toContain("Asistan düşünüyor… 5–20 saniye sürebilir.");
     expect(html).toContain('aria-busy="true"');
   });
 });
@@ -94,7 +94,7 @@ describe("AssistantPage", () => {
 
   it("explains what the assistant can see and offers the suggested questions", () => {
     const html = renderPage();
-    expect(html).toContain("Piyasa fiyatlarını (kripto, hisse, döviz, altın) henüz göremez.");
+    expect(html).toContain("ayrıca güncel döviz kurlarını okur. Kripto, hisse ve altın fiyatlarını henüz göremez.");
     expect(html).toContain("Finansal IQ skorum kaç?");
     expect(html).toContain("Gelişmiş: araç çağırma modu (tools)");
     // no disclaimer line in the web UI (product decision, 25 Nov)

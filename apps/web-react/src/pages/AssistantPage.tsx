@@ -180,11 +180,11 @@ export default function AssistantPage() {
         <div className="stack-sm">
           <p>
           Asistan, ağ geçidi üzerinden oturumunla yalnızca senin profilini, Finansal IQ sonucunu, skor geçmişini, uyarılarını
-          ve portföy önerini okur. Piyasa fiyatlarını (kripto, hisse, döviz, altın) henüz göremez.
+          ve portföy önerini, ayrıca güncel döviz kurlarını okur. Kripto, hisse ve altın fiyatlarını henüz göremez.
           </p>
           <p>
           Sayıları kod hesaplar, model yalnızca cümleye çevirir. Her soru ayrı cevaplanır; asistan önceki mesajları
-          hatırlamaz. Yerel model bir cevap için 30–60 saniye düşünebilir.
+          hatırlamaz. Yerel model bir cevap için 5–20 saniye düşünebilir.
           </p>
         </div>
       </Notice>

@@ -208,6 +208,7 @@ export function TradeRows({
     <View>
       {trades.map((t) => {
         const result = t.pnlUsd + t.openPnlUsd;
+        const targets = t.steps.filter((s) => s.units > 0 && s.price > 0);
         const stopMoved = t.status !== "CLOSED" && t.stopNow !== t.stop;
         const status =
           t.status === "CLOSED" ? f.zone(t.exitReason ?? "") : t.status === "PARTIAL" ? m.partial(f.percent(t.unitsLeft)) : m.open;
@@ -235,6 +236,17 @@ export function TradeRows({
               {stopMoved ? ` → ${f.price(t.stopNow)}` : ""} · {t.leverage}x
               {t.sizing?.riskUsd !== undefined ? ` · ${m.oneR} ${f.usd(t.sizing.riskUsd)}` : ""}
             </Text>
+            {targets.length ? (
+              <Text style={ui.muted}>
+                {m.targetsTitle}:{" "}
+                {targets
+                  .map((s) => {
+                    const hit = t.takeProfits.some((x) => x.zone === s.zone);
+                    return `${f.target(s.zone)} ${f.price(s.price)} (${f.percent(s.units)})${hit ? " ✓" : ""}`;
+                  })
+                  .join(" · ")}
+              </Text>
+            ) : null}
             <Text style={ui.muted}>
               {m.margin} {f.usd(t.marginUsd)} · {m.position} {f.usd(t.notionalUsd)}
               {t.balanceAfter !== null ? ` · ${m.balanceAfter} ${f.usd(t.balanceAfter)}` : ""}

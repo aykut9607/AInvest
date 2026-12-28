@@ -13,6 +13,7 @@ export default function InvestableSteps({ iqScore, investable }: InvestableSteps
   const { basis, sharePercent, monthlyAmount, oneTimeAmount } = investable;
   const share = formatPercent(sharePercent);
   const reasons = investable.reasons ?? [];
+  const reserveFirst = reasons.includes("RESERVE_FIRST");
 
   return (
     <div className="stack">
@@ -35,7 +36,8 @@ export default function InvestableSteps({ iqScore, investable }: InvestableSteps
         <ol className="investable-steps text-sm">
           <li>
             <span className="investable-step-title">Yatırılabilir pay</span>
-            Finansal IQ'n {iqScore}; pay IQ − 30 kuralıyla belirlenir (en az %0, en çok %70) → <strong>{share}</strong>.
+            Finansal IQ'n {iqScore}; pay IQ − 30 kuralıyla belirlenir (en az %0, en çok %70)
+            {reserveFirst ? ", ama acil durum fonun tamamlanana kadar 0'dır" : ""} → <strong>{share}</strong>.
           </li>
           <li>
             <span className="investable-step-title">Aylık artı</span>

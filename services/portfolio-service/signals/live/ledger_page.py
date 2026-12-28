@@ -28,7 +28,7 @@ OUT = Path(__file__).resolve().parents[1] / "reports" / "canli-defter.html"
 ASSET = "BTCUSDT"
 STOPS = ("STOP", "ENTRY_STOP", "PROFIT_STOP")
 ENDS = {"TIME_LIMIT": "süre sınırı (300 mum)", "LIFE_END": "işlemin ömrü bitti", "WEEK_END": "hafta bitti", "FILL_CANDLE_STOP": "dolum mumunda stop"}
-EXIT = {"STOP": "STOP oldu", "ENTRY_STOP": "girişte stop (başabaş)", "PROFIT_STOP": "kârda stop", "TIME_LIMIT": "süre doldu, kapandı",
+EXIT = {"STOP": "STOP oldu", "ENTRY_STOP": "girişte stop (başabaş)", "PROFIT_STOP": "kârda stop", "TIME_LIMIT": "süre doldu, kapandı", "TIME_EXIT": "süre doldu, kapandı",
         "LIFE_END": "ömrü bitti, kapandı", "WEEK_END": "hafta bitti, kapandı"}
 # the setups' internal names (v1, H, HL, M1, M2) and their timeframes stay in the database; the page shows only the direction (Aykut, 12 Dec 2026)
 

@@ -42,7 +42,7 @@ export default function ExplainPortfolio() {
         </Button>
         {loading ? (
           <span className="text-sm text-muted" role="status">
-            Koç açıklıyor… yerel model 30–60 sn sürebilir.
+            Koç açıklıyor… yerel model 5–20 saniye sürebilir.
           </span>
         ) : null}
       </div>

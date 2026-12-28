@@ -1,7 +1,7 @@
 import { renderToString as renderRaw } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { MarketBacktest, MarketOverview, MarketTradeDetail } from "../../types/market";
-import { AccountStats, BacktestView, Overview, StatsView } from "./MarketView";
+import { AccountStats, BacktestView, Overview, StatsView, TradeTable } from "./MarketView";
 import { TradeBody } from "./TradeDrawer";
 
 // server render without the <!-- --> markers React puts between adjacent text nodes
@@ -24,20 +24,34 @@ const trade: MarketTradeDetail = {
 };
 
 describe("4.4 market view", () => {
-  it("names the rules without the research's source codes (M1, M2)", () => {
+  it("names the rules with the neutral names the service sends", () => {
     const group = { n: 2, won: 1, lost: 1, averageR: 0.4 };
     const html = renderToString(
       <StatsView
         p={{
           n: 2, won: 1, lost: 1, winRate: 0.5, averageR: 0.4, profitFactor: 1.8, longestLosingStreak: 1, byKind: {}, byExit: {},
-          byRule: { "Kaynak|M1 Pazartesi aralığı|sapma": group, "Kaynak|M2 golden + 0,786|iki kademe": group },
+          byRule: { "Haftalık seviye|Haftalık seviyeden dönüş|": group, "Fibonacci|Fibonacci geri çekilmesi|": group },
         }}
       />
     );
-    expect(html).toContain("Pazartesi aralığı (sapma)");
-    expect(html).toContain("golden + 0,786 (iki kademe)");
-    expect(html).not.toContain("M1");
-    expect(html).not.toContain("M2");
+    expect(html).toContain("<td>Haftalık seviyeden dönüş</td>");
+    expect(html).toContain("<td>Fibonacci geri çekilmesi</td>");
+  });
+
+  it("lists where each trade takes profit, with a tick on the targets already taken", () => {
+    const open: MarketTradeDetail = {
+      ...trade, id: "t2", status: "PARTIAL", closedAtTsi: null, stopped: null, exitReason: null,
+      steps: [{ zone: "TP_1.5R", price: 61000, units: 30 }, { zone: "TP_3R", price: 60000, units: 70 }, { zone: "TIME_LIMIT", price: 0, units: 0 }],
+      takeProfits: [{ zone: "TP_1.5R", price: 61000, units: 30, atTsi: "20.11.2026 01:00", pnlUsd: 6.8 }],
+    };
+    const html = renderToString(<TradeTable trades={[open]} onOpen={() => {}} />);
+    expect(html).toMatch(/Stop \(ilk → şimdi\)<\/th><th>Kâr hedefleri<\/th>/);
+    expect(html).toContain("61.000,00 · 1,5R · %30 ✓</span>");
+    expect(html).toContain("60.000,00 · 3R · %70</span>");
+    expect(html).not.toContain("Süre sınırı");
+    const none = renderToString(<TradeTable trades={[{ ...open, steps: [] }]} onOpen={() => {}} />);
+    expect(none).toContain("<td>–</td>");
+    expect(none).not.toContain("market-target");
   });
 
   it("shows the empty state, not an error, when the engine has no trades yet", () => {

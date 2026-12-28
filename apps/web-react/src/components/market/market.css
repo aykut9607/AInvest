@@ -37,6 +37,8 @@
 .market-limits dt { color: var(--color-text-secondary); }
 .market-limits dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: var(--weight-semibold); }
 
+.market-target { display: block; font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 .market-tall { max-height: 520px; overflow: auto; }
 .market-clickable tbody tr { cursor: pointer; }
 .market-clickable tbody tr:hover, .market-clickable tbody tr:focus-visible { background: var(--color-surface-muted); outline: none; }

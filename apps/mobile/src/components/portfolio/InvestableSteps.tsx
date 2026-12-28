@@ -21,7 +21,7 @@ export default function InvestableSteps({ t, p, iqScore, investable }: Props) {
 
   const steps = basis
     ? [
-        { title: p.stepShareTitle, text: p.stepShare(iqScore, share) },
+        { title: p.stepShareTitle, text: p.stepShare(iqScore, share, reasons.includes("RESERVE_FIRST")) },
         {
           title: p.stepSurplusTitle,
           text: p.stepSurplus(
