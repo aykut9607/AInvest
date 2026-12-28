@@ -110,6 +110,6 @@ and assert how many calls actually reached the dependency.
 ## Roadmap
 
 - Event-driven flow with Kafka (outbox, saga, idempotent consumers) between Finance Profile, Financial IQ and AI
-- AI/RAG: vector search (pgvector + HNSW) behind the FAQ retriever, sentiment pipeline, Kafka events
+- AI/RAG: vector search (pgvector + HNSW) behind the FAQ retriever, Kafka events
 - Market Data snapshots in Couchbase, notifications
 - Dockerfiles, CI, and observability (OpenTelemetry, Grafana)
