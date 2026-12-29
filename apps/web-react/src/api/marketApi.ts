@@ -15,6 +15,7 @@ import type {
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
 import { tx } from "../lib/i18n";
+import { inEnglish } from "../lib/serviceText";
 
 // 4.4 (AInvest önerisi) from the Portfolio Service's market module, through the gateway.
 // GET /api/portfolio/market/** needs a valid token only (the same view for every user); the per-user sizing is
@@ -75,7 +76,7 @@ export async function getMarketPlan(options: CallOptions = {}): Promise<MarketPl
 export async function getNewsResearch(options: CallOptions = {}): Promise<NewsResearch | null> {
   const data = await getData<NewsResearch>(`${MARKET}/research/news`, tx("Araştırma yüklenemedi."), options);
   return data
-    ? { ...data, method: data.method ?? [], assets: data.assets ?? [], limits: data.limits ?? [], longTerm: data.longTerm ?? null }
+    ? inEnglish({ ...data, method: data.method ?? [], assets: data.assets ?? [], limits: data.limits ?? [], longTerm: data.longTerm ?? null })
     : null;
 }
 
@@ -84,5 +85,5 @@ export async function getNewsResearch(options: CallOptions = {}): Promise<NewsRe
 export async function getTrAssetReturns(years: number, assets: string[], options: CallOptions = {}): Promise<TrAssetReturns | null> {
   const query = new URLSearchParams({ years: String(years) });
   if (assets.length) query.set("assets", assets.join(","));
-  return getData<TrAssetReturns>(`${MARKET}/tr-assets?${query}`, tx("Varlık getirileri yüklenemedi."), options);
+  return inEnglish(await getData<TrAssetReturns>(`${MARKET}/tr-assets?${query}`, tx("Varlık getirileri yüklenemedi."), options));
 }

@@ -5,6 +5,7 @@ import type { PortfolioOptions } from "../types/portfolioService";
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
 import { tx } from "../lib/i18n";
+import { inEnglish } from "../lib/serviceText";
 
 // The allocation is computed by the Portfolio Service (deterministic, CLAUDE.md 8.4); the frontend only shows it.
 // VITE_PORTFOLIO_SOURCE=service (default) calls the gateway; =mock returns the draft schema's example.
@@ -34,7 +35,7 @@ export async function getPortfolioProposal(options: CallOptions = {}): Promise<P
   // the Portfolio Service uses the same { data, success, message } envelope as the .NET services
   const proposal = body && "proposalId" in body ? body : (body as ApiResult<PortfolioProposal> | null)?.data;
   if (response.status !== 200 || !proposal) throw errorFrom(response, tx("Portföy önerisi yüklenemedi."));
-  return { proposal, source: "service" };
+  return { proposal: inEnglish(proposal), source: "service" };
 }
 
 // What the user may choose (risk ceiling, investable amounts and their basis, options, institution sources).
@@ -47,7 +48,7 @@ export async function getPortfolioOptions(options: CallOptions = {}): Promise<Po
   );
   const data = response.body?.data;
   if (response.status !== 200 || !data) throw errorFrom(response, tx("Portföy seçenekleri yüklenemedi."));
-  return data;
+  return inEnglish(data);
 }
 
 // The choice saved at the Portfolio Service (GET preferences); null in mock mode and when nothing is saved yet (404).
@@ -86,5 +87,5 @@ export async function computePortfolioProposal(choice: PortfolioChoice, options:
   const created = await authorizedRequest<ApiResult<PortfolioProposal>>(`${base}/proposal`, { ...options, method: "POST", body: {} });
   const proposal = created.body?.data;
   if (created.status !== 200 || !proposal) throw errorFrom(created, tx("Öneri hesaplanamadı."));
-  return proposal;
+  return inEnglish(proposal);
 }

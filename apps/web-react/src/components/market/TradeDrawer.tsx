@@ -10,6 +10,7 @@ import { PlanLine } from "./charts";
 import { ScoreBars, Stat, Tabs } from "./parts";
 import { FRAMES, assetName, percent, plain, price, rule, signed, signedUsd, usd, zone } from "./text";
 import { tx } from "../../lib/i18n";
+import { tradeStory } from "../../lib/serviceText";
 
 // one virtual (or backtest) trade: plan, fills, why it was opened, the two analyses and every confirmation
 export default function TradeDrawer({ id, source, onClose }: { id: string; source: TradeSource; onClose: () => void }) {
@@ -52,7 +53,7 @@ export default function TradeDrawer({ id, source, onClose }: { id: string; sourc
 
 export function TradeBody({ t }: { t: MarketTradeDetail }) {
   const [voice, setVoice] = useState<"standard" | "trader">("standard");
-  const analysis = t.analysis?.[voice];
+  const analysis = tradeStory(t, voice);
   const confirmations = t.confirmations ?? {};
   const frames = FRAMES.filter((f) => confirmations[f]?.length);
   return (
@@ -173,7 +174,7 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
                 <span>
                   {confirmations[f].map((c) => (
                     <Badge key={c}>
-                      {c.split("|")[0]}: {rule(c)}
+                      {tx(c.split("|")[0])}: {rule(c)}
                     </Badge>
                   ))}
                 </span>
