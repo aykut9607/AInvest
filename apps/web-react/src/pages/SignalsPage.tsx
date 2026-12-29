@@ -6,12 +6,13 @@ import PageHeader from "../components/PageHeader";
 import Spinner from "../components/Spinner";
 import { AccountStats, BacktestView, Overview, StatsView, TradeTable, type MarketTab } from "../components/market/MarketView";
 import TradeDrawer from "../components/market/TradeDrawer";
-import { NewsResearchCard, RESEARCH_TITLE } from "../components/market/NewsResearch";
+import { NewsResearchCard } from "../components/market/NewsResearch";
 import Card from "../components/Card";
 import { Tabs } from "../components/market/parts";
-import { TEXT } from "../components/market/text";
+import { RESEARCH_TITLE, TEXT } from "../components/market/text";
 import { useAsync } from "../lib/useAsync";
 import "../components/market/market.css";
+import { tx } from "../lib/i18n";
 
 // 4.4 "AInvest önerisi": the Portfolio Service's rule-based engine and its virtual trades (no order is ever sent).
 export default function SignalsPage() {
@@ -25,8 +26,8 @@ export default function SignalsPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Piyasa (4.4)"
-        documentTitle="Piyasa"
+        title={tx("Piyasa (4.4)")}
+        documentTitle={tx("Piyasa")}
         description={TEXT.description}
         actions={
           <Button size="sm" onClick={overview.reload} loading={overview.loading && data !== undefined}>
@@ -42,13 +43,13 @@ export default function SignalsPage() {
         <div className="stack-lg">
           <AccountStats account={data.account} />
           <Tabs<MarketTab>
-            label="4.4 bölümleri"
+            label={tx("4.4 bölümleri")}
             tabs={[
-              { id: "overview", label: "Genel bakış" },
-              { id: "trades", label: "İşlemler", count: data.trades.length },
-              { id: "stats", label: "İstatistik" },
-              { id: "backtest", label: "Geçen yılın testi" },
-              { id: "backtest3", label: "Son 3 yılın testi" },
+              { id: "overview", label: tx("Genel bakış") },
+              { id: "trades", label: tx("İşlemler"), count: data.trades.length },
+              { id: "stats", label: tx("İstatistik") },
+              { id: "backtest", label: tx("Geçen yılın testi") },
+              { id: "backtest3", label: tx("Son 3 yılın testi") },
               { id: "research", label: RESEARCH_TITLE },
             ]}
             value={tab}
@@ -58,7 +59,7 @@ export default function SignalsPage() {
             <Overview data={data} plan={plan.data ?? null} onOpen={(id) => setOpen({ id, source: "live" })} />
           ) : null}
           {tab === "trades" ? (
-            <Card title="Sanal işlem defteri" subtitle="Her işlem güncel kasadan açılır. Satıra tıkla: plan, kâr bölgeleri, onaylar ve yorum.">
+            <Card title={tx("Sanal işlem defteri")} subtitle={tx("Her işlem güncel kasadan açılır. Satıra tıkla: plan, kâr bölgeleri, onaylar ve yorum.")}>
               <TradeTable trades={data.trades} onOpen={(id) => setOpen({ id, source: "live" })} />
             </Card>
           ) : null}
@@ -77,13 +78,13 @@ export default function SignalsPage() {
 
 function BacktestTab({ years, onOpen }: { years: 1 | 3; onOpen: (id: string) => void }) {
   const backtest = useAsync(useCallback((signal: AbortSignal) => getMarketBacktest({ signal }, years), [years]));
-  if (backtest.loading && backtest.data === undefined) return <Spinner layout="block" label="Geçmiş test yükleniyor…" />;
-  if (backtest.error) return <ErrorBox title="Geçmiş test yüklenemedi" error={backtest.error} onRetry={backtest.reload} />;
+  if (backtest.loading && backtest.data === undefined) return <Spinner layout="block" label={tx("Geçmiş test yükleniyor…")} />;
+  if (backtest.error) return <ErrorBox title={tx("Geçmiş test yüklenemedi")} error={backtest.error} onRetry={backtest.reload} />;
   return (
     <BacktestView
       backtest={backtest.data ?? null}
       onOpen={onOpen}
-      title={years === 3 ? "Son 3 yılın testi" : "Geçen yılın testi"}
+      title={years === 3 ? tx("Son 3 yılın testi") : tx("Geçen yılın testi")}
     />
   );
 }

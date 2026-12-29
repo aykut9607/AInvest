@@ -3,6 +3,7 @@ import { APPLIED_RULE_LABELS, factorRows, ruleSetsScore, type FactorRow } from "
 import type { AppliedRule, FactorBreakdown } from "../../types/api";
 import Card from "../Card";
 import { FACTOR_TONE_LABELS, factorRatio, factorTone } from "./dashboardData";
+import { tx } from "../../lib/i18n";
 
 // a v2 rule (100 or 0) wrote the factor points; a v3 label leaves them as computed, and an unknown rule is treated as v2
 function overridingRule(rule: string | null | undefined): boolean {
@@ -18,7 +19,7 @@ function FactorBar({ row }: { row: FactorRow }) {
       <li className="factor" data-testid="factor-bar">
         <div className="factor-head">
           <span className="factor-label">{row.label}</span>
-          <span className="factor-points">{`${points} puan`}</span>
+          <span className="factor-points">{tx("{0} puan", points)}</span>
         </div>
       </li>
     );
@@ -40,7 +41,7 @@ function FactorBar({ row }: { row: FactorRow }) {
         aria-valuemin={0}
         aria-valuemax={row.max}
         aria-valuenow={row.points}
-        aria-valuetext={`${points} / ${max} puan, ${FACTOR_TONE_LABELS[tone]}`}
+        aria-valuetext={tx("{0} / {1} puan, {2}", points, max, FACTOR_TONE_LABELS[tone])}
       >
         <div className="factor-fill" style={{ width: `${factorRatio(row.points, row.max) * 100}%` }} />
       </div>
@@ -53,15 +54,15 @@ export default function FactorBreakdownCard({ breakdown, score }: { breakdown: F
   const rows = factorRows(breakdown);
   return (
     <Card
-      title="Skor dökümü"
+      title={tx("Skor dökümü")}
       subtitle={
         overridingRule(breakdown?.appliedRule)
-          ? "Skoru özel kural belirledi; puanlar kurala göre yazıldı."
-          : "Her faktörün aldığı puan; toplamları skoru verir."
+          ? tx("Skoru özel kural belirledi; puanlar kurala göre yazıldı.")
+          : tx("Her faktörün aldığı puan; toplamları skoru verir.")
       }
     >
       {rows.length === 0 ? (
-        <p className="text-secondary">Bu sonuç için faktör dökümü yok.</p>
+        <p className="text-secondary">{tx("Bu sonuç için faktör dökümü yok.")}</p>
       ) : (
         <div className="stack">
           <ul className="factor-list">
@@ -70,12 +71,12 @@ export default function FactorBreakdownCard({ breakdown, score }: { breakdown: F
             ))}
           </ul>
           <p className="factor-total text-sm text-secondary">
-            Toplam skor: <strong>{score}</strong> / 100
+            {tx("Toplam skor:")} <strong>{score}</strong> / 100
           </p>
           <p className="factor-legend text-xs text-muted">
-            <span className="factor-legend-item" data-tone="good">güçlü (%70 ve üstü)</span>
-            <span className="factor-legend-item" data-tone="warning">orta (%40–69)</span>
-            <span className="factor-legend-item" data-tone="critical">zayıf (%40 altı)</span>
+            <span className="factor-legend-item" data-tone="good">{tx("güçlü (%70 ve üstü)")}</span>
+            <span className="factor-legend-item" data-tone="warning">{tx("orta (%40–69)")}</span>
+            <span className="factor-legend-item" data-tone="critical">{tx("zayıf (%40 altı)")}</span>
           </p>
         </div>
       )}

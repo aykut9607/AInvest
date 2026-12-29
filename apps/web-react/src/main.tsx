@@ -3,6 +3,10 @@ import { createRoot } from "react-dom/client";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import App from "./App.tsx";
+import { lang } from "./lib/i18n";
+
+// screen readers, hyphenation and CSS upper-casing (i / İ) follow it
+document.documentElement.lang = lang;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

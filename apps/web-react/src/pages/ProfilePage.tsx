@@ -28,13 +28,14 @@ import { paymentTotals, paymentsFromRows, rowsFromPayments, type PaymentRow } fr
 import { ROUTES, type DashboardLocationState } from "../lib/routes";
 import { useAsync } from "../lib/useAsync";
 import type { BillsOnTime, FinancialProfile, LatePayments, MinimumPaymentMonths, ProfileInput } from "../types/api";
+import { tx } from "../lib/i18n";
 
 type HabitKey = "billsOnTime" | "minimumPaymentMonths" | "latePayments";
 type AmountKey = Exclude<keyof ProfileInput, "impatienceLevel" | HabitKey | "incomeDay" | "monthlyPayments">;
 
 // "" = not answered (sent as nothing, stored as null)
 const UNANSWERED = "";
-const UNANSWERED_LABEL = "Boş bırak";
+const UNANSWERED_LABEL = tx("Boş bırak");
 
 // amounts as digit strings while typing, converted on submit; empty fields count as 0
 interface FormValues extends Record<AmountKey, string> {
@@ -81,15 +82,15 @@ function formFromProfile(profile: FinancialProfile | null): FormValues {
 const toAmount = (digits: string) => (digits ? Number(digits) : 0);
 
 const MONTHLY_FIELDS: { key: AmountKey; label: string; hint: string }[] = [
-  { key: "monthlyIncome", label: "Aylık gelir", hint: "Maaş ve diğer düzenli gelirlerin toplamı (net)." },
-  { key: "monthlyExpenses", label: "Aylık gider", hint: "Kira, faturalar, mutfak gibi düzenli harcamalar (taksitler hariç)." },
-  { key: "monthlyDebtPayment", label: "Aylık taksit", hint: "Kredi ve kart taksitlerinin aylık toplamı." },
+  { key: "monthlyIncome", label: tx("Aylık gelir"), hint: tx("Maaş ve diğer düzenli gelirlerin toplamı (net).") },
+  { key: "monthlyExpenses", label: tx("Aylık gider"), hint: tx("Kira, faturalar, mutfak gibi düzenli harcamalar (taksitler hariç).") },
+  { key: "monthlyDebtPayment", label: tx("Aylık taksit"), hint: tx("Kredi ve kart taksitlerinin aylık toplamı.") },
 ];
 
 const BALANCE_FIELDS: { key: AmountKey; label: string; hint: string }[] = [
-  { key: "totalDebt", label: "Toplam borç", hint: "Kalan kredi ve kart borçlarının toplamı." },
-  { key: "cashReserve", label: "Nakit birikim", hint: "Hemen kullanılabilir nakit ve vadesiz/vadeli mevduat." },
-  { key: "investmentAmount", label: "Yatırımlar", hint: "Altın, döviz, fon, hisse gibi yatırımların bugünkü değeri." },
+  { key: "totalDebt", label: tx("Toplam borç"), hint: tx("Kalan kredi ve kart borçlarının toplamı.") },
+  { key: "cashReserve", label: tx("Nakit birikim"), hint: tx("Hemen kullanılabilir nakit ve vadesiz/vadeli mevduat.") },
+  { key: "investmentAmount", label: tx("Yatırımlar"), hint: tx("Altın, döviz, fon, hisse gibi yatırımların bugünkü değeri.") },
 ];
 
 // savedCash: the cash was changed below the form (a spending taken off it); the field follows, so saving the form later
@@ -118,7 +119,7 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!(toAmount(values.monthlyIncome) > 0)) {
-      setIncomeError("Aylık gelir sıfırdan büyük olmalı.");
+      setIncomeError(tx("Aylık gelir sıfırdan büyük olmalı."));
       return;
     }
 
@@ -144,7 +145,7 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
     try {
       await saveProfile(input);
     } catch (err) {
-      setErrorTitle("Profil kaydedilemedi");
+      setErrorTitle(tx("Profil kaydedilemedi"));
       setError(err);
       setSubmitting(false);
       return;
@@ -154,7 +155,7 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
       const state: DashboardLocationState = { calculation };
       navigate(ROUTES.dashboard, { state });
     } catch (err) {
-      setErrorTitle("Profil kaydedildi, ancak skor hesaplanamadı");
+      setErrorTitle(tx("Profil kaydedildi, ancak skor hesaplanamadı"));
       setError(err);
       setSubmitting(false);
     }
@@ -171,7 +172,7 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
       key={field.key}
       name={field.key}
       label={field.label}
-      hint={derived[field.key] !== undefined ? "Aşağıdaki ödeme kalemlerinden hesaplanıyor." : field.hint}
+      hint={derived[field.key] !== undefined ? tx("Aşağıdaki ödeme kalemlerinden hesaplanıyor.") : field.hint}
       value={derived[field.key] !== undefined ? String(derived[field.key]) : values[field.key]}
       disabled={derived[field.key] !== undefined}
       onChange={setAmount(field.key)}
@@ -181,21 +182,21 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
   );
 
   return (
-    <form className="stack-lg" onSubmit={handleSubmit} noValidate aria-label="Finansal profil formu">
+    <form className="stack-lg" onSubmit={handleSubmit} noValidate aria-label={tx("Finansal profil formu")}>
       {!profile ? (
-        <Notice title="Henüz kayıtlı profilin yok">
-          Bilgilerini gir ve Finansal IQ skorunu hesapla. Tutarları TL olarak, kuruşsuz yaz; boş bıraktığın alanlar 0 sayılır.
+        <Notice title={tx("Henüz kayıtlı profilin yok")}>
+          {tx("Bilgilerini gir ve Finansal IQ skorunu hesapla. Tutarları TL olarak, kuruşsuz yaz; boş bıraktığın alanlar 0 sayılır.")}
         </Notice>
       ) : null}
 
-      <Card title="Aylık durum" subtitle="Her ay düzenli olarak giren ve çıkan para">
+      <Card title={tx("Aylık durum")} subtitle={tx("Her ay düzenli olarak giren ve çıkan para")}>
         <div className="form-grid">
           {MONTHLY_FIELDS.map(renderAmount)}
           <DaySelect
             name="incomeDay"
-            label="Maaş günü"
-            emptyLabel="Belli bir günü yok"
-            hint="Maaşın ayın hangi günü yatıyor? Nakit tahmini ve ödeme uyarıları buna göre yapılır."
+            label={tx("Maaş günü")}
+            emptyLabel={tx("Belli bir günü yok")}
+            hint={tx("Maaşın ayın hangi günü yatıyor? Nakit tahmini ve ödeme uyarıları buna göre yapılır.")}
             value={incomeDay}
             onChange={setIncomeDay}
           />
@@ -203,20 +204,20 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
       </Card>
 
       <Card
-        title="Aylık ödemeler"
-        subtitle="Kira, ev, araba, fatura, kredi ve diğer düzenli ödemelerini ayrı ayrı gir. Ödeme gününü seçersen o günden önce seni uyarırız."
+        title={tx("Aylık ödemeler")}
+        subtitle={tx("Kira, ev, araba, fatura, kredi ve diğer düzenli ödemelerini ayrı ayrı gir. Ödeme gününü seçersen o günden önce seni uyarırız.")}
       >
         <MonthlyPaymentsEditor rows={payments} onChange={setPayments} />
       </Card>
 
-      <Card title="Varlıklar ve borçlar" subtitle="Bugünkü toplam tutarlar">
+      <Card title={tx("Varlıklar ve borçlar")} subtitle={tx("Bugünkü toplam tutarlar")}>
         <div className="form-grid">{BALANCE_FIELDS.map(renderAmount)}</div>
       </Card>
 
-      <Card title="Yatırım sabrın">
+      <Card title={tx("Yatırım sabrın")}>
         <SegmentedControl<number>
           name="impatienceLevel"
-          legend="Yatırımının getirisini görmek için ne kadar bekleyebilirsin? (1 sabırlı – 5 çok sabırsız)"
+          legend={tx("Yatırımının getirisini görmek için ne kadar bekleyebilirsin? (1 sabırlı – 5 çok sabırsız)")}
           value={values.impatienceLevel}
           onChange={(impatienceLevel) => setValues((previous) => ({ ...previous, impatienceLevel }))}
           options={IMPATIENCE_LEVELS.map((level) => ({
@@ -227,7 +228,7 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
         />
       </Card>
 
-      <Card title="Ödeme alışkanlıkları (isteğe bağlı)" subtitle="Bu cevaplar şimdilik skoru değiştirmez; ileride skora eklenecek.">
+      <Card title={tx("Ödeme alışkanlıkları (isteğe bağlı)")} subtitle={tx("Bu cevaplar şimdilik skoru değiştirmez; ileride skora eklenecek.")}>
         <div className="stack">
           <SegmentedControl<BillsOnTime | typeof UNANSWERED>
             name="billsOnTime"
@@ -259,11 +260,11 @@ export function ProfileForm({ profile, savedCash = null }: { profile: FinancialP
       <ErrorBox error={error} title={errorTitle} onRateLimitDone={() => setError(null)} />
 
       <div className="form-actions">
-        <Button type="submit" variant="primary" loading={submitting} loadingLabel="Hesaplanıyor…">
-          Kaydet ve hesapla
+        <Button type="submit" variant="primary" loading={submitting} loadingLabel={tx("Hesaplanıyor…")}>
+          {tx("Kaydet ve hesapla")}
         </Button>
         <p className="text-sm text-muted">
-          Profilin kaydedilir, ardından Finansal IQ skorun yeniden hesaplanır.
+          {tx("Profilin kaydedilir, ardından Finansal IQ skorun yeniden hesaplanır.")}
         </p>
       </div>
     </form>
@@ -277,20 +278,20 @@ export default function ProfilePage() {
   return (
     <div className="page page-narrow">
       <PageHeader
-        title="Finansal profil"
-        description="Gelir, gider, borç ve birikim bilgilerin Finansal IQ skorunun temelidir. Bilgilerini güncel tut."
+        title={tx("Finansal profil")}
+        description={tx("Gelir, gider, borç ve birikim bilgilerin Finansal IQ skorunun temelidir. Bilgilerini güncel tut.")}
       />
       {profile.loading && profile.data === undefined ? (
-        <Spinner layout="block" label="Profil yükleniyor…" />
+        <Spinner layout="block" label={tx("Profil yükleniyor…")} />
       ) : profile.error ? (
-        <ErrorBox title="Profil yüklenemedi" error={profile.error} onRetry={profile.reload} />
+        <ErrorBox title={tx("Profil yüklenemedi")} error={profile.error} onRetry={profile.reload} />
       ) : (
         <div className="stack-lg">
           <ProfileForm profile={profile.data ?? null} savedCash={savedCash} />
           {profile.data ? (
             <Card
-              title="Ekstra harcama yaptın mı?"
-              subtitle="Market, alışveriş, yol gibi planın dışındaki harcamalarını gir; nakdini ve yaklaşan ödemelerini hemen kontrol edelim."
+              title={tx("Ekstra harcama yaptın mı?")}
+              subtitle={tx("Market, alışveriş, yol gibi planın dışındaki harcamalarını gir; nakdini ve yaklaşan ödemelerini hemen kontrol edelim.")}
             >
               <SpendingQuickAdd onCashUpdated={(amount) => setSavedCash({ amount })} />
             </Card>

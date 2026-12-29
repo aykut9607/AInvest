@@ -2,6 +2,7 @@ import type { ApiResult, DebtPayoff, FactorBreakdown, FinancialProfile, IqCalcul
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { translateServerMessage } from "../lib/messages";
 import { ApiError, errorFrom, type CallOptions } from "./http";
+import { tx } from "../lib/i18n";
 
 // Finance Profile through the gateway: /api/Profiles/{userId}/** is only reachable for the token's own user (403).
 
@@ -11,7 +12,7 @@ const profilePath = () => `/api/Profiles/${encodeURIComponent(currentUserId())}`
 export async function getProfile(options: CallOptions = {}): Promise<FinancialProfile | null> {
   const response = await authorizedRequest<ApiResult<FinancialProfile>>(profilePath(), options);
   if (response.status === 404) return null;
-  if (response.status !== 200 || !response.body?.data) throw errorFrom(response, "Profil yüklenemedi.");
+  if (response.status !== 200 || !response.body?.data) throw errorFrom(response, tx("Profil yüklenemedi."));
   const data = response.body.data;
   // a server without the payment habit fields leaves them out: unanswered
   return {
@@ -46,14 +47,14 @@ export async function saveProfile(input: ProfileInput, options: CallOptions = {}
       ...(input.monthlyPayments ? { monthlyPayments: input.monthlyPayments } : {}),
     },
   });
-  if (response.status !== 200 || !response.body?.success) throw errorFrom(response, "Profil kaydedilemedi.");
+  if (response.status !== 200 || !response.body?.success) throw errorFrom(response, tx("Profil kaydedilemedi."));
 }
 
 // Only the cash changes (after a spending the user says came out of the savings). PUT replaces the whole profile, so it is
 // read again right before and every other field goes back exactly as saved, riskPreference included.
 export async function updateCashReserve(cashReserve: number, options: CallOptions = {}): Promise<void> {
   const profile = await getProfile(options);
-  if (!profile) throw new ApiError("Önce finansal profilini doldur.", 404);
+  if (!profile) throw new ApiError(tx("Önce finansal profilini doldur."), 404);
   const response = await authorizedRequest<ApiResult<null>>(profilePath(), {
     ...options,
     method: "PUT",
@@ -73,7 +74,7 @@ export async function updateCashReserve(cashReserve: number, options: CallOption
       monthlyPayments: profile.monthlyPayments ?? [],
     },
   });
-  if (response.status !== 200 || !response.body?.success) throw errorFrom(response, "Nakit birikimin güncellenemedi.");
+  if (response.status !== 200 || !response.body?.success) throw errorFrom(response, tx("Nakit birikimin güncellenemedi."));
 }
 
 interface CalculateIqBody {
@@ -90,7 +91,7 @@ export async function calculateIq(options: CallOptions = {}): Promise<IqCalculat
     method: "POST",
   });
   const data = response.body?.data;
-  if (response.status !== 200 || !data) throw errorFrom(response, "Finansal IQ hesaplanamadı.");
+  if (response.status !== 200 || !data) throw errorFrom(response, tx("Finansal IQ hesaplanamadı."));
   return { score: data.score, segment: data.segment, factorBreakdown: parseFactorBreakdown(data.factorBreakdown) };
 }
 
@@ -110,7 +111,7 @@ export async function getDebtPayoff(
   const query = `?monthlyInterestRate=${encodeURIComponent(String(monthlyInterestRate))}`;
   const response = await authorizedRequest<ApiResult<DebtPayoff>>(`${profilePath()}/debt-payoff${query}`, options);
   if (response.status === 404) return null;
-  if (response.status !== 200 || !response.body?.data) throw errorFrom(response, "Borç ödeme planı hesaplanamadı.");
+  if (response.status !== 200 || !response.body?.data) throw errorFrom(response, tx("Borç ödeme planı hesaplanamadı."));
   return { payoff: response.body.data, message: translateServerMessage(response.body.message ?? "") };
 }
 

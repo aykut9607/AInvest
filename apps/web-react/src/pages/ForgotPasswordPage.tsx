@@ -8,6 +8,7 @@ import Field from "../components/Field";
 import Notice from "../components/Notice";
 import { ROUTES } from "../lib/routes";
 import { PASSWORD_MAX, PASSWORD_MIN, validateEmail, validateNewPassword } from "../lib/validation";
+import { tx } from "../lib/i18n";
 
 type Step = "email" | "code" | "done";
 
@@ -49,8 +50,8 @@ export default function ForgotPasswordPage() {
   const changePassword = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const invalid = !/^\d{6}$/.test(code.trim())
-      ? "Kod 6 haneli olmalı."
-      : (validateNewPassword(password) ?? (confirm === password ? null : "Şifreler aynı değil."));
+      ? tx("Kod 6 haneli olmalı.")
+      : (validateNewPassword(password) ?? (confirm === password ? null : tx("Şifreler aynı değil.")));
     setFieldError(invalid);
     if (invalid) return;
     void run(async () => {
@@ -61,43 +62,42 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Şifremi unuttum"
+      title={tx("Şifremi unuttum")}
       footer={
         <>
-          Şifreni hatırladın mı? <Link to={ROUTES.login}>Giriş yap</Link>
+          {tx("Şifreni hatırladın mı?")} <Link to={ROUTES.login}>{tx("Giriş yap")}</Link>
         </>
       }
     >
       {step === "email" ? (
-        <form className="form" onSubmit={sendCode} noValidate aria-label="Şifre sıfırlama kodu iste">
-          <p className="muted">Hesabının e-posta adresini yaz; 6 haneli bir kod gönderelim.</p>
+        <form className="form" onSubmit={sendCode} noValidate aria-label={tx("Şifre sıfırlama kodu iste")}>
+          <p className="muted">{tx("Hesabının e-posta adresini yaz; 6 haneli bir kod gönderelim.")}</p>
           <Field
-            label="E-posta"
+            label={tx("E-posta")}
             type="email"
             name="email"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={fieldError}
-            placeholder="ornek@eposta.com"
+            placeholder={tx("ornek@eposta.com")}
             required
             autoFocus
           />
           <ErrorBox error={error} onRateLimitDone={() => setError(null)} />
-          <Button type="submit" variant="primary" block loading={submitting} loadingLabel="Gönderiliyor…">
-            Kod gönder
+          <Button type="submit" variant="primary" block loading={submitting} loadingLabel={tx("Gönderiliyor…")}>
+            {tx("Kod gönder")}
           </Button>
         </form>
       ) : null}
 
       {step === "code" ? (
-        <form className="form" onSubmit={changePassword} noValidate aria-label="Yeni şifre belirle">
+        <form className="form" onSubmit={changePassword} noValidate aria-label={tx("Yeni şifre belirle")}>
           <Notice tone="info">
-            Bu adrese ait bir hesap varsa {email.trim()} adresine kod gönderdik. Kod 15 dakika geçerli; gelen kutunu ve
-            spam klasörünü kontrol et.
+            {tx("Bu adrese ait bir hesap varsa")} {email.trim()} {tx("adresine kod gönderdik. Kod 15 dakika geçerli; gelen kutunu ve spam klasörünü kontrol et.")}
           </Notice>
           <Field
-            label="Kod"
+            label={tx("Kod")}
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -108,18 +108,18 @@ export default function ForgotPasswordPage() {
             autoFocus
           />
           <Field
-            label="Yeni şifre"
+            label={tx("Yeni şifre")}
             type="password"
             name="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            hint={`${PASSWORD_MIN}–${PASSWORD_MAX} karakter`}
+            hint={tx("{0}–{1} karakter", PASSWORD_MIN, PASSWORD_MAX)}
             maxLength={PASSWORD_MAX}
             required
           />
           <Field
-            label="Yeni şifre (tekrar)"
+            label={tx("Yeni şifre (tekrar)")}
             type="password"
             name="confirmPassword"
             autoComplete="new-password"
@@ -130,18 +130,18 @@ export default function ForgotPasswordPage() {
             required
           />
           <ErrorBox error={error} onRateLimitDone={() => setError(null)} />
-          <Button type="submit" variant="primary" block loading={submitting} loadingLabel="Değiştiriliyor…">
-            Şifreyi değiştir
+          <Button type="submit" variant="primary" block loading={submitting} loadingLabel={tx("Değiştiriliyor…")}>
+            {tx("Şifreyi değiştir")}
           </Button>
           <Button type="button" variant="ghost" block disabled={submitting} onClick={() => setStep("email")}>
-            Kodu tekrar gönder
+            {tx("Kodu tekrar gönder")}
           </Button>
         </form>
       ) : null}
 
       {step === "done" ? (
-        <Notice tone="good" title="Şifren değişti">
-          Açık oturumların kapatıldı. <Link to={ROUTES.login}>Yeni şifrenle giriş yap</Link>.
+        <Notice tone="good" title={tx("Şifren değişti")}>
+          {tx("Açık oturumların kapatıldı.")} <Link to={ROUTES.login}>{tx("Yeni şifrenle giriş yap")}</Link>.
         </Notice>
       ) : null}
     </AuthLayout>

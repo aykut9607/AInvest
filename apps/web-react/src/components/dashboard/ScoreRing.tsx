@@ -1,5 +1,6 @@
 import { SEGMENT_LABELS } from "../../lib/labels";
 import type { Segment } from "../../types/api";
+import { tx } from "../../lib/i18n";
 
 const SIZE = 168;
 const STROKE = 12;
@@ -17,7 +18,7 @@ export default function ScoreRing({ score, segment }: { score: number; segment: 
       className="score-ring"
       data-segment={segment}
       role="img"
-      aria-label={`Finansal IQ skoru ${score} / 100, segment ${SEGMENT_LABELS[segment] ?? segment}`}
+      aria-label={tx("Finansal IQ skoru {0} / 100, segment {1}", score, SEGMENT_LABELS[segment] ?? segment)}
     >
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true" focusable="false">
         <circle className="score-ring-track" cx={centre} cy={centre} r={RADIUS} strokeWidth={STROKE} fill="none" />

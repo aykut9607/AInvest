@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { areaPath, linePath, nearestIndex, scaleLinear, type Domain } from "./chartMath";
 import { useElementWidth } from "./hooks";
+import { tx } from "../../lib/i18n";
 
 export interface ChartPoint {
   x: number;
@@ -154,7 +155,7 @@ export default function LineChart({
         className="chart-plot"
         tabIndex={0}
         role="group"
-        aria-label={`${label} Noktalar arasında ok tuşlarıyla gezinebilirsin.`}
+        aria-label={tx("{0} Noktalar arasında ok tuşlarıyla gezinebilirsin.", label)}
         onPointerMove={handlePointer}
         onPointerDown={handlePointer}
         onPointerLeave={handlePointerLeave}

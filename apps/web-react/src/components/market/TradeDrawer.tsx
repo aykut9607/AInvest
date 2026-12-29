@@ -9,6 +9,7 @@ import Spinner from "../Spinner";
 import { PlanLine } from "./charts";
 import { ScoreBars, Stat, Tabs } from "./parts";
 import { FRAMES, assetName, percent, plain, price, rule, signed, signedUsd, usd, zone } from "./text";
+import { tx } from "../../lib/i18n";
 
 // one virtual (or backtest) trade: plan, fills, why it was opened, the two analyses and every confirmation
 export default function TradeDrawer({ id, source, onClose }: { id: string; source: TradeSource; onClose: () => void }) {
@@ -29,20 +30,20 @@ export default function TradeDrawer({ id, source, onClose }: { id: string; sourc
         className="market-drawer"
         role="dialog"
         aria-modal="true"
-        aria-label="İşlem ayrıntısı"
+        aria-label={tx("İşlem ayrıntısı")}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="cluster-between">
           <h2 className="market-drawer-title">
-            {t ? `${assetName(t.asset)} ${t.direction}` : "İşlem"}
+            {t ? `${assetName(t.asset)} ${t.direction}` : tx("İşlem")}
           </h2>
-          <button type="button" className="market-close" onClick={onClose} aria-label="Kapat" autoFocus>
+          <button type="button" className="market-close" onClick={onClose} aria-label={tx("Kapat")} autoFocus>
             ×
           </button>
         </div>
-        {trade.loading && !t ? <Spinner layout="block" label="İşlem yükleniyor…" /> : null}
-        <ErrorBox title="İşlem yüklenemedi" error={trade.error} onRetry={trade.reload} />
-        {!trade.loading && !trade.error && t === null ? <EmptyState title="İşlem bulunamadı" /> : null}
+        {trade.loading && !t ? <Spinner layout="block" label={tx("İşlem yükleniyor…")} /> : null}
+        <ErrorBox title={tx("İşlem yüklenemedi")} error={trade.error} onRetry={trade.reload} />
+        {!trade.loading && !trade.error && t === null ? <EmptyState title={tx("İşlem bulunamadı")} /> : null}
         {t ? <TradeBody t={t} /> : null}
       </aside>
     </div>
@@ -57,45 +58,45 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
   return (
     <div className="stack">
       <p className="text-secondary text-sm">
-        Açılış {t.openedAtTsi} (TSİ){t.closedAtTsi ? ` · kapanış ${t.closedAtTsi}` : " · sürüyor"} · {plain(t.durationHours)} saat
+        {tx("Açılış")} {t.openedAtTsi} {tx("(TSİ)")}{t.closedAtTsi ? tx(" · kapanış {0}", t.closedAtTsi) : tx(" · sürüyor")} · {plain(t.durationHours)} {tx("saat")}
       </p>
       <div className="market-stats">
         <Stat
-          label="Sonuç"
+          label={tx("Sonuç")}
           value={signedUsd(t.pnlUsd)}
           tone={t.pnlUsd > 0 ? "good" : t.pnlUsd < 0 ? "bad" : undefined}
-          hint={t.resultR !== null ? `${signed(t.resultR)} R · teminata göre ${percent(t.roiPercent ?? 0)}` : "gerçekleşen kısım"}
+          hint={t.resultR !== null ? tx("{0} R · teminata göre {1}", signed(t.resultR), percent(t.roiPercent ?? 0)) : tx("gerçekleşen kısım")}
         />
-        <Stat label="En yüksek kazanç" value={percent(t.maxProfit.roiPercent)} hint={`fiyatta ${percent(t.maxProfit.percent, 2)}`} />
-        <Stat label="Kaldıraç · teminat" value={`${t.leverage}x`} hint={`${usd(t.marginUsd)} teminat, ${usd(t.notionalUsd)} pozisyon`} />
+        <Stat label={tx("En yüksek kazanç")} value={percent(t.maxProfit.roiPercent)} hint={tx("fiyatta {0}", percent(t.maxProfit.percent, 2))} />
+        <Stat label={tx("Kaldıraç · teminat")} value={`${t.leverage}x`} hint={tx("{0} teminat, {1} pozisyon", usd(t.marginUsd), usd(t.notionalUsd))} />
         <Stat
-          label="1R (stopta kayıp)"
+          label={tx("1R (stopta kayıp)")}
           value={t.sizing?.riskUsd !== undefined ? usd(t.sizing.riskUsd) : "–"}
-          hint={t.sizing?.maxRiskUsd !== undefined ? `IQ ${t.sizing.iq} tavanı ${usd(t.sizing.maxRiskUsd)}` : undefined}
+          hint={t.sizing?.maxRiskUsd !== undefined ? tx("IQ {0} tavanı {1}", t.sizing.iq, usd(t.sizing.maxRiskUsd)) : undefined}
         />
-        <Stat label="Kasa" value={t.balanceAfter !== null ? usd(t.balanceAfter) : "–"} hint={`önce ${usd(t.balanceBefore)}`} />
+        <Stat label={tx("Kasa")} value={t.balanceAfter !== null ? usd(t.balanceAfter) : "–"} hint={tx("önce {0}", usd(t.balanceBefore))} />
       </div>
 
-      <h3 className="market-h3">Plan ve gerçekleşen</h3>
+      <h3 className="market-h3">{tx("Plan ve gerçekleşen")}</h3>
       <PlanLine trade={t} />
       <p className="text-secondary text-sm">
-        Giriş {price(t.entry)} · stop {price(t.stop)} ({percent(t.stopPercent, 2)})
-        {t.status !== "CLOSED" && t.stopNow !== t.stop ? ` · stop şimdi ${price(t.stopNow)}` : ""} · dolu noktalar gerçekleşti
+        {tx("Giriş")} {price(t.entry)} {tx("· stop")} {price(t.stop)} ({percent(t.stopPercent, 2)})
+        {t.status !== "CLOSED" && t.stopNow !== t.stop ? tx(" · stop şimdi {0}", price(t.stopNow)) : ""} {tx("· dolu noktalar gerçekleşti")}
       </p>
       <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
-              <th>Olay</th>
-              <th className="num">Fiyat</th>
-              <th className="num">Birim</th>
-              <th>Zaman (TSİ)</th>
-              <th className="num">Sonuç</th>
+              <th>{tx("Olay")}</th>
+              <th className="num">{tx("Fiyat")}</th>
+              <th className="num">{tx("Birim")}</th>
+              <th>{tx("Zaman (TSİ)")}</th>
+              <th className="num">{tx("Sonuç")}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Açılış</td>
+              <td>{tx("Açılış")}</td>
               <td className="num">{price(t.entry)}</td>
               <td className="num">100</td>
               <td>{t.openedAtTsi}</td>
@@ -114,15 +115,15 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
         </table>
       </div>
 
-      <h3 className="market-h3">Kâr hedefleri</h3>
+      <h3 className="market-h3">{tx("Kâr hedefleri")}</h3>
       <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
-              <th>Hedef</th>
-              <th className="num">Fiyat</th>
-              <th className="num">Kapanan pay</th>
-              <th>Durum</th>
+              <th>{tx("Hedef")}</th>
+              <th className="num">{tx("Fiyat")}</th>
+              <th className="num">{tx("Kapanan pay")}</th>
+              <th>{tx("Durum")}</th>
             </tr>
           </thead>
           <tbody>
@@ -135,7 +136,7 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
                     <td>{zone(s.zone)}</td>
                     <td className="num">{price(s.price)}</td>
                     <td className="num">{percent(s.units)}</td>
-                    <td className={hit ? "market-text-good" : ""}>{hit ? `alındı · ${hit.atTsi}` : t.status === "CLOSED" ? "ulaşılmadı" : "bekliyor"}</td>
+                    <td className={hit ? "market-text-good" : ""}>{hit ? tx("alındı · {0}", hit.atTsi) : t.status === "CLOSED" ? tx("ulaşılmadı") : tx("bekliyor")}</td>
                   </tr>
                 );
               })}
@@ -143,28 +144,28 @@ export function TradeBody({ t }: { t: MarketTradeDetail }) {
         </table>
       </div>
 
-      <h3 className="market-h3">Neden açıldı</h3>
+      <h3 className="market-h3">{tx("Neden açıldı")}</h3>
       <ScoreBars categories={t.categories} total={t.score} />
 
       {t.analysis ? (
         <>
-          <h3 className="market-h3">Yorum</h3>
+          <h3 className="market-h3">{tx("Yorum")}</h3>
           <Tabs
-            label="Yorum türü"
+            label={tx("Yorum türü")}
             tabs={[
-              { id: "standard", label: "Standart analiz" },
-              { id: "trader", label: "Trader analizi" },
+              { id: "standard", label: tx("Standart analiz") },
+              { id: "trader", label: tx("Trader analizi") },
             ]}
             value={voice}
             onChange={setVoice}
           />
-          <p className="market-answer">{analysis || "Bu işlem için yorum yok."}</p>
+          <p className="market-answer">{analysis || tx("Bu işlem için yorum yok.")}</p>
         </>
       ) : null}
 
       {frames.length ? (
         <>
-          <h3 className="market-h3">Bulunan bütün onaylar</h3>
+          <h3 className="market-h3">{tx("Bulunan bütün onaylar")}</h3>
           <div className="market-confirm">
             {frames.map((f) => (
               <div key={f}>

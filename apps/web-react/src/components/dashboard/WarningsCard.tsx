@@ -11,6 +11,7 @@ import SeverityBadge from "../SeverityBadge";
 import Spinner from "../Spinner";
 import { aiRateLimitMessage, sortAlerts } from "./dashboardData";
 import { useRateLimitGate } from "./hooks";
+import { tx } from "../../lib/i18n";
 
 function CalmState() {
   return (
@@ -20,8 +21,8 @@ function CalmState() {
         <path d="M8 12.5l2.5 2.5L16 9.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div>
-        <p className="dash-calm-title">Önemli bir uyarı yok</p>
-        <p className="text-sm text-secondary">Profilinde şu an dikkat gerektiren bir durum görünmüyor.</p>
+        <p className="dash-calm-title">{tx("Önemli bir uyarı yok")}</p>
+        <p className="text-sm text-secondary">{tx("Profilinde şu an dikkat gerektiren bir durum görünmüyor.")}</p>
       </div>
     </div>
   );
@@ -70,13 +71,13 @@ export default function WarningsCard({ breakdown }: { breakdown: FactorBreakdown
       </div>
     );
   } else if (warnings.loading) {
-    body = <Spinner label="Uyarılar yükleniyor…" />;
+    body = <Spinner label={tx("Uyarılar yükleniyor…")} />;
   } else {
     body = (
       <div className="stack">
         <ErrorBox
           error={warnings.error}
-          title="Ayrıntılı uyarılar alınamadı"
+          title={tx("Ayrıntılı uyarılar alınamadı")}
           onRetry={rateLimited ? undefined : warnings.reload}
           rateLimitMessage={aiRateLimitMessage}
           onRateLimitDone={gate.onDone}
@@ -84,18 +85,18 @@ export default function WarningsCard({ breakdown }: { breakdown: FactorBreakdown
         {rateLimited && !gate.blocked ? (
           <div>
             <Button size="sm" onClick={warnings.reload}>
-              Tekrar dene
+              {tx("Tekrar dene")}
             </Button>
           </div>
         ) : null}
-        <p className="text-sm text-secondary">Skor dökümündeki temel uyarı listesi:</p>
+        <p className="text-sm text-secondary">{tx("Skor dökümündeki temel uyarı listesi:")}</p>
         <BasicWarnings warnings={breakdown?.warnings ?? []} />
       </div>
     );
   }
 
   return (
-    <Card title="Uyarılar" subtitle="Profiline göre dikkat etmen gerekenler, önem sırasıyla.">
+    <Card title={tx("Uyarılar")} subtitle={tx("Profiline göre dikkat etmen gerekenler, önem sırasıyla.")}>
       {body}
     </Card>
   );

@@ -14,6 +14,7 @@ import Spinner from "../Spinner";
 import { MODEL_WAIT_LABEL, aiRateLimitMessage, trendRows } from "./dashboardData";
 import { useOnDemand, useRateLimitGate } from "./hooks";
 import TrendChart from "./TrendChart";
+import { tx } from "../../lib/i18n";
 
 // the history call asks for this many calculations (the service allows 1-100)
 const HISTORY_TAKE = 12;
@@ -22,19 +23,19 @@ export function TrendTable({ points }: { points: IqTrendPoint[] }) {
   return (
     <div className="table-wrap">
       <table className="table dash-table" data-testid="trend-table">
-        <caption className="visually-hidden">Skor geçmişi, eskiden yeniye</caption>
+        <caption className="visually-hidden">{tx("Skor geçmişi, eskiden yeniye")}</caption>
         <thead>
           <tr>
-            <th scope="col">Tarih</th>
+            <th scope="col">{tx("Tarih")}</th>
             <th scope="col" className="num">
-              Skor
+              {tx("Skor")}
             </th>
-            <th scope="col">Segment</th>
+            <th scope="col">{tx("Segment")}</th>
             <th scope="col" className="num">
-              Değişim
+              {tx("Değişim")}
             </th>
             <th scope="col" className="num">
-              3'lü ort.
+              {tx("3'lü ort.")}
             </th>
           </tr>
         </thead>
@@ -59,16 +60,16 @@ export function TrendView({ points, showTable }: { points: IqTrendPoint[]; showT
   if (points.length < 2) {
     return (
       <div className="stack-sm">
-        <p>Trend için en az iki hesaplama gerekiyor.</p>
+        <p>{tx("Trend için en az iki hesaplama gerekiyor.")}</p>
         <p className="text-sm text-secondary">
           {points.length === 1
-            ? `Şu an bir hesaplaman var (skor ${points[0].score}). `
-            : "Henüz kayıtlı bir hesaplaman yok. "}
-          Profilini güncelleyip skorunu yeniden hesapladığında gelişimin burada çizilir.
+            ? tx("Şu an bir hesaplaman var (skor {0}). ", points[0].score)
+            : tx("Henüz kayıtlı bir hesaplaman yok. ")}
+          {tx("Profilini güncelleyip skorunu yeniden hesapladığında gelişimin burada çizilir.")}
         </p>
         <div>
           <Link className="btn btn-secondary btn-sm" to={ROUTES.profile}>
-            Profili güncelle
+            {tx("Profili güncelle")}
           </Link>
         </div>
       </div>
@@ -89,9 +90,9 @@ export default function TrendCard({ className }: { className?: string }) {
 
   let body;
   if (history.data === undefined && history.loading) {
-    body = <Spinner label="Skor geçmişi yükleniyor…" />;
+    body = <Spinner label={tx("Skor geçmişi yükleniyor…")} />;
   } else if (history.data === undefined && history.error) {
-    body = <ErrorBox title="Skor geçmişi yüklenemedi" error={history.error} onRetry={history.reload} />;
+    body = <ErrorBox title={tx("Skor geçmişi yüklenemedi")} error={history.error} onRetry={history.reload} />;
   } else {
     body = (
       <div className="stack">
@@ -99,20 +100,20 @@ export default function TrendCard({ className }: { className?: string }) {
         {hasTrend ? (
           <div className="stack trend-explain">
             <div className="cluster">
-              <Button onClick={explain.start} loading={explain.loading} loadingLabel="Açıklanıyor…" disabled={gate.blocked}>
-                {explain.data ? "Trendi yeniden açıkla" : "Trendi açıkla"}
+              <Button onClick={explain.start} loading={explain.loading} loadingLabel={tx("Açıklanıyor…")} disabled={gate.blocked}>
+                {explain.data ? tx("Trendi yeniden açıkla") : tx("Trendi açıkla")}
               </Button>
               {explain.loading ? <Spinner size="sm" label={MODEL_WAIT_LABEL} /> : null}
             </div>
             <ErrorBox
               error={explain.error}
-              title="Trend açıklaması alınamadı"
+              title={tx("Trend açıklaması alınamadı")}
               rateLimitMessage={aiRateLimitMessage}
               onRateLimitDone={gate.onDone}
             />
             {explain.data ? (
               <div className={explain.loading ? "is-refreshing" : undefined}>
-                <AiAnswer title="Koç: skor geçmişin" text={explain.data.explanation} meta={explain.data} collapsible />
+                <AiAnswer title={tx("Koç: skor geçmişin")} text={explain.data.explanation} meta={explain.data} collapsible />
               </div>
             ) : null}
           </div>
@@ -123,13 +124,13 @@ export default function TrendCard({ className }: { className?: string }) {
 
   return (
     <Card
-      title="Skor geçmişi"
-      subtitle={`Son ${HISTORY_TAKE} hesaplamaya kadar, eskiden yeniye.`}
+      title={tx("Skor geçmişi")}
+      subtitle={tx("Son {0} hesaplamaya kadar, eskiden yeniye.", HISTORY_TAKE)}
       className={className}
       actions={
         hasTrend ? (
           <Button size="sm" className="dash-toggle" aria-pressed={showTable} onClick={() => setShowTable((value) => !value)}>
-            Tablo
+            {tx("Tablo")}
           </Button>
         ) : null
       }

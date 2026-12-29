@@ -16,8 +16,9 @@ import type { PaymentHabits } from "../../types/api";
 import Card from "../Card";
 import ErrorBox from "../ErrorBox";
 import Spinner from "../Spinner";
+import { tx } from "../../lib/i18n";
 
-const NOT_ANSWERED = "Cevaplanmadı";
+const NOT_ANSWERED = tx("Cevaplanmadı");
 
 // The user's own answers, shown as given. Nothing is scored here: payment habits are not part of the IQ score yet.
 export function PaymentHabitsView({ habits }: { habits: PaymentHabits | null }) {
@@ -30,10 +31,10 @@ export function PaymentHabitsView({ habits }: { habits: PaymentHabits | null }) 
   if (rows.every((row) => row.answer === null)) {
     return (
       <div className="stack" data-testid="payment-habits-empty">
-        <p className="text-sm text-secondary">Ödeme alışkanlıklarınla ilgili soruları henüz cevaplamadın.</p>
+        <p className="text-sm text-secondary">{tx("Ödeme alışkanlıklarınla ilgili soruları henüz cevaplamadın.")}</p>
         <div>
           <Link className="btn btn-secondary btn-sm" to={ROUTES.profile}>
-            Profilde cevapla
+            {tx("Profilde cevapla")}
           </Link>
         </div>
       </div>
@@ -60,13 +61,13 @@ export default function PaymentHabitsCard({ className }: { className?: string })
   if (profile.data !== undefined) {
     body = <PaymentHabitsView habits={profile.data} />;
   } else if (profile.loading) {
-    body = <Spinner label="Ödeme alışkanlıkları yükleniyor…" />;
+    body = <Spinner label={tx("Ödeme alışkanlıkları yükleniyor…")} />;
   } else {
-    body = <ErrorBox title="Ödeme alışkanlıkların yüklenemedi" error={profile.error} onRetry={profile.reload} />;
+    body = <ErrorBox title={tx("Ödeme alışkanlıkların yüklenemedi")} error={profile.error} onRetry={profile.reload} />;
   }
 
   return (
-    <Card title="Ödeme disiplini" subtitle="Cevapların skoru henüz etkilemiyor." className={className}>
+    <Card title={tx("Ödeme disiplini")} subtitle={tx("Cevapların skoru henüz etkilemiyor.")} className={className}>
       {body}
     </Card>
   );

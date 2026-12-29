@@ -23,6 +23,7 @@ import { browserStorage, userKey } from "../components/signals/safeStorage";
 import { errorMessage } from "../lib/errors";
 import type { AssistantMode } from "../types/api";
 import "../components/assistant/assistant.css";
+import { tx } from "../lib/i18n";
 
 function Conversation({ storageKey, restored }: { storageKey: string; restored: StoredTranscript }) {
   const [state, dispatch] = useReducer(transcriptReducer, { entries: restored.entries, pendingId: null });
@@ -73,7 +74,7 @@ function Conversation({ storageKey, restored }: { storageKey: string; restored: 
         setRateLimit(err);
         return;
       }
-      dispatch({ type: "fail", id, message: errorMessage(err, "Asistan cevap veremedi."), at: new Date().toISOString() });
+      dispatch({ type: "fail", id, message: errorMessage(err, tx("Asistan cevap veremedi.")), at: new Date().toISOString() });
     } finally {
       if (controller.current === current) inFlight.current = false;
     }
@@ -91,11 +92,11 @@ function Conversation({ storageKey, restored }: { storageKey: string; restored: 
   return (
     <Card
       className="assistant-card"
-      title="Konuşma"
+      title={tx("Konuşma")}
       actions={
         state.entries.length > 0 ? (
           <Button variant="ghost" size="sm" onClick={clear}>
-            Konuşmayı temizle
+            {tx("Konuşmayı temizle")}
           </Button>
         ) : null
       }
@@ -103,8 +104,8 @@ function Conversation({ storageKey, restored }: { storageKey: string; restored: 
       <div className="stack">
         {empty ? (
           <div className="assistant-empty">
-            <p className="assistant-empty-title">Merhaba! Finansal durumunla ilgili bir soru sor.</p>
-            <p className="text-sm text-secondary">Aşağıdaki örneklerden birine dokunabilir ya da kendi sorunu yazabilirsin.</p>
+            <p className="assistant-empty-title">{tx("Merhaba! Finansal durumunla ilgili bir soru sor.")}</p>
+            <p className="text-sm text-secondary">{tx("Aşağıdaki örneklerden birine dokunabilir ya da kendi sorunu yazabilirsin.")}</p>
           </div>
         ) : (
           <TranscriptView entries={state.entries} pending={pending} onRetry={(question) => void ask(question)} />
@@ -112,13 +113,13 @@ function Conversation({ storageKey, restored }: { storageKey: string; restored: 
 
         <div className="suggestions">
           <p className="field-label" id={suggestionsId}>
-            Örnek sorular
+            {tx("Örnek sorular")}
           </p>
           <ul className={`suggestion-list${empty ? "" : " is-compact"}`} aria-labelledby={suggestionsId}>
             {SUGGESTED_QUESTIONS.map((question) => (
               <li key={question}>
                 <button type="button" className="suggestion-chip" disabled={blocked} onClick={() => void ask(question)}>
-                  {question}
+                  {tx(question)}
                 </button>
               </li>
             ))}
@@ -129,7 +130,7 @@ function Conversation({ storageKey, restored }: { storageKey: string; restored: 
           <RateLimitNotice
             key={rateLimit.retryAt}
             seconds={rateLimit.retryAfterSeconds}
-            message={(s) => `Dakikada en fazla 10 soru sorulabilir. ${s} saniye sonra tekrar gönderebilirsin; sorun kutuda duruyor.`}
+            message={(s) => tx("Dakikada en fazla 10 soru sorulabilir. {0} saniye sonra tekrar gönderebilirsin; sorun kutuda duruyor.", s)}
             onDone={() => setRateLimit(null)}
           />
         ) : null}
@@ -152,12 +153,12 @@ function Conversation({ storageKey, restored }: { storageKey: string; restored: 
               disabled={pending}
               onChange={(event) => setMode(event.target.checked ? "tools" : "router")}
             />
-            <span>Gelişmiş: araç çağırma modu (tools)</span>
+            <span>{tx("Gelişmiş: araç çağırma modu (tools)")}</span>
           </label>
           <p className="field-hint">
             {mode === "tools"
-              ? "Model hangi veriyi okuyacağına kendisi karar verir. Ollama'da llama3.1:8b modeli gerekir; yoksa cevap kodun hazırladığı şablona düşer."
-              : "Varsayılan mod (router): hangi verinin okunacağını kod seçer, model yalnızca cümleye çevirir."}
+              ? tx("Model hangi veriyi okuyacağına kendisi karar verir. Ollama'da llama3.1:8b modeli gerekir; yoksa cevap kodun hazırladığı şablona düşer.")
+              : tx("Varsayılan mod (router): hangi verinin okunacağını kod seçer, model yalnızca cümleye çevirir.")}
           </p>
         </div>
       </div>
@@ -175,16 +176,14 @@ export default function AssistantPage() {
 
   return (
     <div className="page page-narrow">
-      <PageHeader title="Asistan" description="Finansal durumunla ilgili sorularını kendi verilerinle cevaplayan asistan." />
-      <Notice title="Asistan neyi görür?">
+      <PageHeader title={tx("Asistan")} description={tx("Finansal durumunla ilgili sorularını kendi verilerinle cevaplayan asistan.")} />
+      <Notice title={tx("Asistan neyi görür?")}>
         <div className="stack-sm">
           <p>
-          Asistan, ağ geçidi üzerinden oturumunla yalnızca senin profilini, Finansal IQ sonucunu, skor geçmişini, uyarılarını
-          ve portföy önerini, ayrıca güncel döviz kurlarını okur. Kripto, hisse ve altın fiyatlarını henüz göremez.
+          {tx("Asistan, ağ geçidi üzerinden oturumunla yalnızca senin profilini, Finansal IQ sonucunu, skor geçmişini, uyarılarını ve portföy önerini, ayrıca güncel döviz kurlarını okur. Kripto, hisse ve altın fiyatlarını henüz göremez.")}
           </p>
           <p>
-          Sayıları kod hesaplar, model yalnızca cümleye çevirir. Her soru ayrı cevaplanır; asistan önceki mesajları
-          hatırlamaz. Yerel model bir cevap için 5–20 saniye düşünebilir.
+          {tx("Sayıları kod hesaplar, model yalnızca cümleye çevirir. Her soru ayrı cevaplanır; asistan önceki mesajları hatırlamaz. Yerel model bir cevap için 5–20 saniye düşünebilir.")}
           </p>
         </div>
       </Notice>

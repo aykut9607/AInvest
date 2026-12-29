@@ -4,6 +4,7 @@ import type { ApiResult, PortfolioProposal } from "../types/api";
 import type { PortfolioOptions } from "../types/portfolioService";
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
+import { tx } from "../lib/i18n";
 
 // The allocation is computed by the Portfolio Service (deterministic, CLAUDE.md 8.4); the frontend only shows it.
 // VITE_PORTFOLIO_SOURCE=service (default) calls the gateway; =mock returns the draft schema's example.
@@ -32,7 +33,7 @@ export async function getPortfolioProposal(options: CallOptions = {}): Promise<P
   const body = response.body;
   // the Portfolio Service uses the same { data, success, message } envelope as the .NET services
   const proposal = body && "proposalId" in body ? body : (body as ApiResult<PortfolioProposal> | null)?.data;
-  if (response.status !== 200 || !proposal) throw errorFrom(response, "Portföy önerisi yüklenemedi.");
+  if (response.status !== 200 || !proposal) throw errorFrom(response, tx("Portföy önerisi yüklenemedi."));
   return { proposal, source: "service" };
 }
 
@@ -45,7 +46,7 @@ export async function getPortfolioOptions(options: CallOptions = {}): Promise<Po
     options
   );
   const data = response.body?.data;
-  if (response.status !== 200 || !data) throw errorFrom(response, "Portföy seçenekleri yüklenemedi.");
+  if (response.status !== 200 || !data) throw errorFrom(response, tx("Portföy seçenekleri yüklenemedi."));
   return data;
 }
 
@@ -55,7 +56,7 @@ export async function getSavedPreferences(options: CallOptions = {}): Promise<un
   if (PORTFOLIO_SOURCE === "mock") return null;
   const response = await authorizedRequest<ApiResult<unknown>>(`/api/portfolio/${encodeURIComponent(currentUserId())}/preferences`, options);
   if (response.status === 404) return null;
-  if (response.status !== 200) throw errorFrom(response, "Kayıtlı portföy seçimin yüklenemedi.");
+  if (response.status !== 200) throw errorFrom(response, tx("Kayıtlı portföy seçimin yüklenemedi."));
   return response.body?.data ?? null;
 }
 
@@ -81,9 +82,9 @@ export function choiceBody(choice: PortfolioChoice): PortfolioProposal["preferen
 export async function computePortfolioProposal(choice: PortfolioChoice, options: CallOptions = {}): Promise<PortfolioProposal> {
   const base = `/api/portfolio/${encodeURIComponent(currentUserId())}`;
   const saved = await authorizedRequest<ApiResult<unknown>>(`${base}/preferences`, { ...options, method: "PUT", body: choiceBody(choice) });
-  if (saved.status !== 200) throw errorFrom(saved, "Seçimin kaydedilemedi.");
+  if (saved.status !== 200) throw errorFrom(saved, tx("Seçimin kaydedilemedi."));
   const created = await authorizedRequest<ApiResult<PortfolioProposal>>(`${base}/proposal`, { ...options, method: "POST", body: {} });
   const proposal = created.body?.data;
-  if (created.status !== 200 || !proposal) throw errorFrom(created, "Öneri hesaplanamadı.");
+  if (created.status !== 200 || !proposal) throw errorFrom(created, tx("Öneri hesaplanamadı."));
   return proposal;
 }

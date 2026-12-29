@@ -6,6 +6,7 @@ import type { PortfolioOption } from "../../types/api";
 import type { InstitutionStyleInfo } from "../../types/portfolioService";
 import { AINVEST_UNAVAILABLE_NOTE, UNAVAILABLE_OPTION_NOTE, formatPeriod, safeUrl } from "./serviceText";
 import { FOCUS_ASSETS, INSTITUTION_STYLES, OPTIONS, STANDARD_BASKET, toggleAsset, type PortfolioPreferences } from "./preferences";
+import { tx } from "../../lib/i18n";
 
 export interface OptionPickerProps {
   preferences: PortfolioPreferences;
@@ -51,7 +52,7 @@ function StyleSource({ info }: { info: InstitutionStyleInfo }) {
   const period = formatPeriod(info.source.period);
   return (
     <span className="option-style-source">
-      Kaynak:{" "}
+      {tx("Kaynak:")}{" "}
       {url ? (
         <a href={url} target="_blank" rel="noreferrer">
           {info.source.name}
@@ -72,7 +73,7 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
   return (
     <div className="stack">
       <fieldset className="option-picker">
-        <legend className="field-label">Portföy türü</legend>
+        <legend className="field-label">{tx("Portföy türü")}</legend>
         <div className="option-grid">
           {OPTIONS.map((info) => {
             const locked = unavailable.includes(info.value);
@@ -99,14 +100,14 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
       </fieldset>
       {unavailable.includes("AINVEST") ? (
         <p className="text-sm text-secondary">
-          {AINVEST_UNAVAILABLE_NOTE} <Link to={ROUTES.signals}>Piyasa (4.4)</Link> sayfasında.
+          {AINVEST_UNAVAILABLE_NOTE} <Link to={ROUTES.signals}>{tx("Piyasa (4.4)")}</Link> {tx("sayfasında.")}
         </p>
       ) : null}
 
       {option === "INSTITUTION" ? (
         <div className="option-details">
           <fieldset className="option-styles">
-            <legend className="field-label">Kurum tarzı</legend>
+            <legend className="field-label">{tx("Kurum tarzı")}</legend>
             <div className="option-style-list">
               {INSTITUTION_STYLES.map((style) => {
                 const info = styleInfo.find((s) => s.code === style.value);
@@ -131,7 +132,7 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
           </fieldset>
           {styleInfo.length === 0 ? (
             <p className="text-xs text-muted">
-              Dağılım, kurumun kendi yayımladığı fon dağılımından alınır; kaynağı ve dönemi öneride yazar.
+              {tx("Dağılım, kurumun kendi yayımladığı fon dağılımından alınır; kaynağı ve dönemi öneride yazar.")}
             </p>
           ) : null}
         </div>
@@ -140,8 +141,8 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
       {option === "CUSTOM" ? (
         <div className="option-details">
           <AssetChecklist
-            legend="Odaklanmak istediğin alanlar"
-            hint="Birden fazla seçebilirsin; en az bir alan gerekli."
+            legend={tx("Odaklanmak istediğin alanlar")}
+            hint={tx("Birden fazla seçebilirsin; en az bir alan gerekli.")}
             assets={FOCUS_ASSETS}
             selected={preferences.focusAssets}
             onToggle={(asset) => onChange({ focusAssets: toggleAsset(preferences.focusAssets, asset) })}
@@ -152,8 +153,8 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
       {option === "STANDARD" ? (
         <div className="option-details">
           <AssetChecklist
-            legend="Sepette istemediğin varlıklar"
-            hint="İşaretlediğin varlıkların yerine Portföy servisi bir alternatif koyar (ör. Bitcoin yerine altın)."
+            legend={tx("Sepette istemediğin varlıklar")}
+            hint={tx("İşaretlediğin varlıkların yerine Portföy servisi bir alternatif koyar (ör. Bitcoin yerine altın).")}
             assets={STANDARD_BASKET}
             selected={preferences.excludedAssets}
             onToggle={(asset) => onChange({ excludedAssets: toggleAsset(preferences.excludedAssets, asset) })}
@@ -164,9 +165,8 @@ export default function OptionPicker({ preferences, onChange, unavailable = [], 
       {option === "AINVEST" && !unavailable.includes("AINVEST") ? (
         <div className="option-details">
           <p className="text-sm">
-            AInvest önerisi bir dağılım değil: kural tabanlı algoritmanın Bitcoin'de (Binance BTCUSDT perp) açtığı sanal işlemlerdir; gerçek
-            emir gönderilmez. Tek işlemde riske edilen para Finansal IQ'na göre kasanın %1–3'üdür. Sanal kasa, açık ve kapanan işlemler{" "}
-            <Link to={ROUTES.signals}>Piyasa (4.4)</Link> sayfasında.
+            {tx("AInvest önerisi bir dağılım değil: kural tabanlı algoritmanın Bitcoin'de (Binance BTCUSDT perp) açtığı sanal işlemlerdir; gerçek emir gönderilmez. Tek işlemde riske edilen para Finansal IQ'na göre kasanın %1–3'üdür. Sanal kasa, açık ve kapanan işlemler")}{" "}
+            <Link to={ROUTES.signals}>{tx("Piyasa (4.4)")}</Link> {tx("sayfasında.")}
           </p>
         </div>
       ) : null}

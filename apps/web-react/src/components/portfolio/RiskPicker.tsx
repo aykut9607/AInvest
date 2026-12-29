@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { RiskLevel } from "../../types/api";
 import { RISK_DESCRIPTIONS, RISK_LEVELS, RISK_TITLES, ceilingNote, isRiskAllowed } from "./risk";
+import { tx } from "../../lib/i18n";
 
 function LockIcon() {
   return (
@@ -29,7 +30,7 @@ export default function RiskPicker({ value, ceiling, onChange, note, reasons = [
 
   return (
     <fieldset className="risk-picker" aria-describedby={noteId}>
-      <legend className="field-label">Risk seviyesi</legend>
+      <legend className="field-label">{tx("Risk seviyesi")}</legend>
       <div className="risk-options">
         {RISK_LEVELS.map((level) => {
           const allowed = isRiskAllowed(level, ceiling);
@@ -42,14 +43,14 @@ export default function RiskPicker({ value, ceiling, onChange, note, reasons = [
                 checked={value === level}
                 disabled={!allowed}
                 onChange={() => onChange(level)}
-                aria-label={allowed ? `${RISK_TITLES[level]}: ${RISK_DESCRIPTIONS[level]}` : `${RISK_TITLES[level]} (kilitli)`}
+                aria-label={allowed ? `${RISK_TITLES[level]}: ${RISK_DESCRIPTIONS[level]}` : tx("{0} (kilitli)", RISK_TITLES[level])}
               />
               <span className="risk-option-body" aria-hidden="true">
                 <span className="risk-option-title">
                   {allowed ? null : <LockIcon />}
                   {RISK_TITLES[level]}
                 </span>
-                <span className="risk-option-text">{allowed ? RISK_DESCRIPTIONS[level] : "Kilitli"}</span>
+                <span className="risk-option-text">{allowed ? RISK_DESCRIPTIONS[level] : tx("Kilitli")}</span>
               </span>
             </label>
           );

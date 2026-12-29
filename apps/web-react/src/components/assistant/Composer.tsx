@@ -2,6 +2,7 @@ import { useId, type FormEvent, type KeyboardEvent, type Ref } from "react";
 import { ASSISTANT_QUESTION_MAX_LENGTH } from "../../api/aiApi";
 import Button from "../Button";
 import { normalizeQuestion } from "./transcript";
+import { tx } from "../../lib/i18n";
 
 export interface ComposerProps {
   value: string;
@@ -35,9 +36,9 @@ export default function Composer({ value, onChange, onSend, disabled, busy, text
   };
 
   return (
-    <form className="composer" onSubmit={submit} aria-label="Asistana soru sor">
+    <form className="composer" onSubmit={submit} aria-label={tx("Asistana soru sor")}>
       <label className="field-label" htmlFor={id}>
-        Sorun
+        {tx("Sorun")}
       </label>
       <textarea
         ref={textareaRef}
@@ -48,19 +49,19 @@ export default function Composer({ value, onChange, onSend, disabled, busy, text
         value={value}
         onChange={(event) => onChange(event.target.value.slice(0, ASSISTANT_QUESTION_MAX_LENGTH))}
         onKeyDown={handleKeyDown}
-        placeholder="Örneğin: Acil durum fonum kaç ay yeter?"
+        placeholder={tx("Örneğin: Acil durum fonum kaç ay yeter?")}
         disabled={disabled}
         aria-describedby={`${hintId} ${counterId}`}
       />
       <div className="composer-bar">
         <p id={hintId} className="field-hint">
-          Enter gönderir, Shift+Enter yeni satır.
+          {tx("Enter gönderir, Shift+Enter yeni satır.")}
         </p>
         <span id={counterId} className={`composer-counter${left <= 50 ? " is-near" : ""}`}>
           {value.length}/{ASSISTANT_QUESTION_MAX_LENGTH}
         </span>
-        <Button type="submit" variant="primary" disabled={disabled || !question} loading={busy} loadingLabel="Bekleniyor…">
-          Gönder
+        <Button type="submit" variant="primary" disabled={disabled || !question} loading={busy} loadingLabel={tx("Bekleniyor…")}>
+          {tx("Gönder")}
         </Button>
       </div>
     </form>

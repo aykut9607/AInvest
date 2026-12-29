@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { AuthSession } from "../types/api";
+import { tx } from "../lib/i18n";
 
 export interface AuthContextValue {
   // null when signed out; userId (JWT sub) and email for the UI
@@ -22,4 +23,4 @@ export function useAuth(): AuthContextValue {
   return value;
 }
 
-export const SESSION_EXPIRED_NOTICE = "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.";
+export const SESSION_EXPIRED_NOTICE = tx("Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.");

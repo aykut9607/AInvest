@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tx } from "../lib/i18n";
 
 export interface RateLimitNoticeProps {
   // from RateLimitError.retryAfterSeconds; give the component a new key (RateLimitError.retryAt) for a new error
@@ -9,7 +10,7 @@ export interface RateLimitNoticeProps {
   onDone?: () => void;
 }
 
-const defaultMessage = (s: number) => `Çok fazla istek gönderildi. ${s} saniye sonra tekrar deneyin.`;
+const defaultMessage = (s: number) => tx("Çok fazla istek gönderildi. {0} saniye sonra tekrar deneyin.", s);
 
 // the gateway's 429 (login: 5 a minute per IP, /ai: 10 a minute per user) with a live countdown
 export default function RateLimitNotice({ seconds, message = defaultMessage, onDone }: RateLimitNoticeProps) {
@@ -40,7 +41,7 @@ export default function RateLimitNotice({ seconds, message = defaultMessage, onD
         <path d="M12 7v5l3 2" strokeLinecap="round" />
       </svg>
       <div className="notice-body">
-        <p>{left > 0 ? message(left) : "Şimdi tekrar deneyebilirsiniz."}</p>
+        <p>{left > 0 ? message(left) : tx("Şimdi tekrar deneyebilirsiniz.")}</p>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import type { IqTrendPoint, Segment } from "../../types/api";
 import { labelIndices } from "./chartMath";
 import { describeTrendPoint, formatAverage, formatChange, trendAxisLabels, trendSummary } from "./dashboardData";
 import LineChart, { type ChartBand, type ChartTick } from "./LineChart";
+import { tx } from "../../lib/i18n";
 
 // band edges sit between the integer scores: 40 is still LOW, 41 already MEDIUM
 const BANDS: ChartBand[] = [
@@ -24,12 +25,12 @@ function TrendTooltip({ point }: { point: IqTrendPoint }) {
       <p className="chart-tooltip-value">
         <span className="chart-key-line" aria-hidden="true" />
         <strong>{point.score}</strong>
-        <span className="chart-tooltip-name">{`skor · ${SEGMENT_LABELS[point.segment] ?? point.segment}`}</span>
+        <span className="chart-tooltip-name">{tx("skor · {0}", SEGMENT_LABELS[point.segment] ?? point.segment)}</span>
       </p>
       <dl className="chart-tooltip-rows">
-        <dt>Değişim</dt>
+        <dt>{tx("Değişim")}</dt>
         <dd>{formatChange(point.scoreChange)}</dd>
-        <dt>3'lü ort.</dt>
+        <dt>{tx("3'lü ort.")}</dt>
         <dd>{formatAverage(point.movingAverage3)}</dd>
       </dl>
     </>
@@ -65,7 +66,7 @@ export default function TrendChart({ points }: { points: IqTrendPoint[] }) {
         markerTestId="trend-point"
       />
       <figcaption className="chart-caption">
-        <ul className="chart-band-key" aria-label="Segment aralıkları">
+        <ul className="chart-band-key" aria-label={tx("Segment aralıkları")}>
           {(Object.keys(SEGMENT_TONE) as Segment[]).map((segment) => (
             <li key={segment}>
               <span className={`chart-band-swatch chart-band-${SEGMENT_TONE[segment]}`} aria-hidden="true" />
@@ -73,7 +74,7 @@ export default function TrendChart({ points }: { points: IqTrendPoint[] }) {
             </li>
           ))}
         </ul>
-        <span>Her nokta bir hesaplama; noktalar hesaplama sırasına göre eşit aralıklı.</span>
+        <span>{tx("Her nokta bir hesaplama; noktalar hesaplama sırasına göre eşit aralıklı.")}</span>
       </figcaption>
     </figure>
   );

@@ -37,7 +37,7 @@ describe("AlertsCoach", () => {
     expect(html).toContain('data-testid="ai-answer"');
     expect(html).toContain("Kira ödemen 3 gün sonra.");
     expect(html).toContain("Bu ay limitinin 4.500 TL altındasın.");
-    expect(html).toContain("Model: <!-- -->gemma3:4b");
+    expect(html.replaceAll("<!-- -->", "")).toContain("Model: gemma3:4b");
     expect(html).toContain("Sayılar doğrulandı");
     expect(html).toContain("Yeniden açıklasın");
     expect(html).not.toContain("Eğitim amaçlıdır");

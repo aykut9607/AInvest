@@ -1,5 +1,6 @@
 // Client-side checks that mirror the Identity service (RegisterRequest / LoginRequest), to save a round trip.
 // The server stays the authority: its messages are shown when it disagrees.
+import { tx } from "./i18n";
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 72;
@@ -10,20 +11,20 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 
 export function validateEmail(email: string): string | null {
   const value = email.trim();
-  if (!value) return "E-posta adresi gerekli.";
-  if (value.length > EMAIL_MAX) return `E-posta adresi en fazla ${EMAIL_MAX} karakter olabilir.`;
-  if (!EMAIL_PATTERN.test(value)) return "Geçerli bir e-posta adresi girin.";
+  if (!value) return tx("E-posta adresi gerekli.");
+  if (value.length > EMAIL_MAX) return tx("E-posta adresi en fazla {0} karakter olabilir.", EMAIL_MAX);
+  if (!EMAIL_PATTERN.test(value)) return tx("Geçerli bir e-posta adresi girin.");
   return null;
 }
 
 export function validateLoginPassword(password: string): string | null {
-  return password ? null : "Şifre gerekli.";
+  return password ? null : tx("Şifre gerekli.");
 }
 
 export function validateNewPassword(password: string): string | null {
-  if (!password) return "Şifre gerekli.";
+  if (!password) return tx("Şifre gerekli.");
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
-    return `Şifre ${PASSWORD_MIN} ile ${PASSWORD_MAX} karakter arasında olmalı.`;
+    return tx("Şifre {0} ile {1} karakter arasında olmalı.", PASSWORD_MIN, PASSWORD_MAX);
   }
   return null;
 }

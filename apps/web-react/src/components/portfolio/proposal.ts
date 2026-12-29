@@ -3,6 +3,7 @@
 import { assetLabel, portfolioReasonLabel } from "../../lib/labels";
 import type { IqResult, PortfolioProposal } from "../../types/api";
 import type { PortfolioSource } from "../../config";
+import { tx } from "../../lib/i18n";
 
 function time(value: string | undefined | null): number | null {
   if (!value) return null;
@@ -42,13 +43,13 @@ export function reasonText(code: string): ReasonText {
 }
 
 const DISCLAIMERS: Record<string, string> = {
-  "This is not investment advice.": "Bu bir yatırım tavsiyesi değildir.",
-  "This is not investment advice": "Bu bir yatırım tavsiyesi değildir.",
+  "This is not investment advice.": tx("Bu bir yatırım tavsiyesi değildir."),
+  "This is not investment advice": tx("Bu bir yatırım tavsiyesi değildir."),
 };
 
 export function disclaimerText(disclaimer: string | null | undefined): string {
   const text = (disclaimer ?? "").trim();
-  if (!text) return "Bu bir yatırım tavsiyesi değildir.";
+  if (!text) return tx("Bu bir yatırım tavsiyesi değildir.");
   return DISCLAIMERS[text] ?? text;
 }
 
@@ -89,7 +90,7 @@ export function allocationParts(allocations: PortfolioProposal["allocations"]): 
   if (tail.length > 0) {
     parts.push({
       key: "__other",
-      label: "Diğer",
+      label: tx("Diğer"),
       percent: tail.reduce((sum, a) => sum + a.percent, 0),
       amount: tail.reduce((sum, a) => sum + a.amount, 0),
       color: "var(--color-border-strong)",

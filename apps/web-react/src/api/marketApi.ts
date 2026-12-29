@@ -14,6 +14,7 @@ import type {
 } from "../types/market";
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
+import { tx } from "../lib/i18n";
 
 // 4.4 (AInvest önerisi) from the Portfolio Service's market module, through the gateway.
 // GET /api/portfolio/market/** needs a valid token only (the same view for every user); the per-user sizing is
@@ -37,10 +38,10 @@ const itemsOf = <T>(data: { items?: T[] } | null): T[] => (Array.isArray(data?.i
 // everything the 4.4 page shows at once; empty lists (and a null account/performance) when nothing exists yet
 export async function getMarketOverview(options: CallOptions = {}): Promise<MarketOverview> {
   const [account, view, trades, performance] = await Promise.all([
-    getData<MarketAccount>(`${MARKET}/account`, "Sanal kasa yüklenemedi.", options),
-    getData<{ items: MarketViewItem[]; setups?: MarketSetup[] }>(`${MARKET}/view`, "Piyasa görüşü yüklenemedi.", options),
-    getData<{ items: MarketTrade[] }>(`${MARKET}/trades?limit=200`, "Sanal işlemler yüklenemedi.", options),
-    getData<MarketPerformance>(`${MARKET}/performance`, "İstatistik yüklenemedi.", options),
+    getData<MarketAccount>(`${MARKET}/account`, tx("Sanal kasa yüklenemedi."), options),
+    getData<{ items: MarketViewItem[]; setups?: MarketSetup[] }>(`${MARKET}/view`, tx("Piyasa görüşü yüklenemedi."), options),
+    getData<{ items: MarketTrade[] }>(`${MARKET}/trades?limit=200`, tx("Sanal işlemler yüklenemedi."), options),
+    getData<MarketPerformance>(`${MARKET}/performance`, tx("İstatistik yüklenemedi."), options),
   ]);
   const setups = Array.isArray(view?.setups) ? view.setups : [];
   return { account, view: itemsOf(view), setups, trades: itemsOf(trades), performance };
@@ -51,12 +52,12 @@ export type TradeSource = "live" | "backtest";
 // one trade with its confirmations and the two written analyses; backtest ids look like "year-12"
 export async function getMarketTrade(id: string, source: TradeSource, options: CallOptions = {}): Promise<MarketTradeDetail | null> {
   const base = source === "backtest" ? `${MARKET}/backtest` : `${MARKET}/trades`;
-  return getData<MarketTradeDetail>(`${base}/${encodeURIComponent(id)}`, "İşlem yüklenemedi.", options);
+  return getData<MarketTradeDetail>(`${base}/${encodeURIComponent(id)}`, tx("İşlem yüklenemedi."), options);
 }
 
 // the last year (or the last three years) replayed with the same rules; null when the service has no stored backtest (404)
 export async function getMarketBacktest(options: CallOptions = {}, years: 1 | 3 = 1): Promise<MarketBacktest | null> {
-  const data = await getData<MarketBacktest>(`${MARKET}/backtest?years=${years}`, "Geçmiş test yüklenemedi.", options);
+  const data = await getData<MarketBacktest>(`${MARKET}/backtest?years=${years}`, tx("Geçmiş test yüklenemedi."), options);
   return data ? { ...data, curve: data.curve ?? [], trades: data.trades ?? [] } : null;
 }
 
@@ -64,7 +65,7 @@ export async function getMarketBacktest(options: CallOptions = {}, years: 1 | 3 
 export async function getMarketPlan(options: CallOptions = {}): Promise<MarketPlan | null> {
   const data = await getData<MarketPlan>(
     `/api/portfolio/${encodeURIComponent(currentUserId())}/market-plan`,
-    "Kişisel plan yüklenemedi.",
+    tx("Kişisel plan yüklenemedi."),
     options
   );
   return data ? { iqScore: data.iqScore, maxRiskPercent: data.maxRiskPercent, setups: data.setups ?? [], items: data.items ?? [] } : null;
@@ -72,7 +73,7 @@ export async function getMarketPlan(options: CallOptions = {}): Promise<MarketPl
 
 // Aykut's news and fear study; fetched only when the user opens it. null when the service has no stored report (404)
 export async function getNewsResearch(options: CallOptions = {}): Promise<NewsResearch | null> {
-  const data = await getData<NewsResearch>(`${MARKET}/research/news`, "Araştırma yüklenemedi.", options);
+  const data = await getData<NewsResearch>(`${MARKET}/research/news`, tx("Araştırma yüklenemedi."), options);
   return data
     ? { ...data, method: data.method ?? [], assets: data.assets ?? [], limits: data.limits ?? [], longTerm: data.longTerm ?? null }
     : null;
@@ -83,5 +84,5 @@ export async function getNewsResearch(options: CallOptions = {}): Promise<NewsRe
 export async function getTrAssetReturns(years: number, assets: string[], options: CallOptions = {}): Promise<TrAssetReturns | null> {
   const query = new URLSearchParams({ years: String(years) });
   if (assets.length) query.set("assets", assets.join(","));
-  return getData<TrAssetReturns>(`${MARKET}/tr-assets?${query}`, "Varlık getirileri yüklenemedi.", options);
+  return getData<TrAssetReturns>(`${MARKET}/tr-assets?${query}`, tx("Varlık getirileri yüklenemedi."), options);
 }

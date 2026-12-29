@@ -11,6 +11,7 @@ import Spinner from "../components/Spinner";
 import { formatDate, formatMoney } from "../lib/format";
 import type { Segment } from "../types/api";
 import type { AdminStats, AdminUsersPage } from "../types/admin";
+import { tx } from "../lib/i18n";
 
 // one IQ cell: score + segment, date on hover; "—" when that calculation does not exist
 function IqCell({ score, segment, at }: { score: number | null; segment: Segment | null; at: string | null }) {
@@ -74,48 +75,48 @@ export default function AdminPage() {
   return (
     <>
       <PageHeader
-        title="Yönetim paneli"
-        description="Kullanıcıların finansal profili ve son Financial IQ skoru. Yalnız görüntüleme; e-posta adresleri saklanmadığı için kullanıcılar numarayla gösterilir."
+        title={tx("Yönetim paneli")}
+        description={tx("Kullanıcıların finansal profili ve son Financial IQ skoru. Yalnız görüntüleme; e-posta adresleri saklanmadığı için kullanıcılar numarayla gösterilir.")}
       />
 
-      <ErrorBox error={error} title="Veriler yüklenemedi" onRetry={retry} />
+      <ErrorBox error={error} title={tx("Veriler yüklenemedi")} onRetry={retry} />
 
       {stats ? (
         <div className="admin-stats" data-testid="admin-stats">
-          <Card tone="muted" as="div" title={String(stats.totalUsers)} subtitle="Toplam kullanıcı" />
-          <Card tone="muted" as="div" title={String(stats.verifiedUsers)} subtitle="E-postası doğrulanmış" />
-          <Card tone="muted" as="div" title={String(stats.registeredLast7Days)} subtitle="Son 7 günde kayıt" />
-          <Card tone="muted" as="div" title={String(stats.admins)} subtitle="Yönetici" />
+          <Card tone="muted" as="div" title={String(stats.totalUsers)} subtitle={tx("Toplam kullanıcı")} />
+          <Card tone="muted" as="div" title={String(stats.verifiedUsers)} subtitle={tx("E-postası doğrulanmış")} />
+          <Card tone="muted" as="div" title={String(stats.registeredLast7Days)} subtitle={tx("Son 7 günde kayıt")} />
+          <Card tone="muted" as="div" title={String(stats.admins)} subtitle={tx("Yönetici")} />
         </div>
       ) : null}
 
       {data && !data.financeAvailable ? (
-        <Notice tone="warning">Profil servisi yanıt vermiyor; finans ve IQ sütunları boş.</Notice>
+        <Notice tone="warning">{tx("Profil servisi yanıt vermiyor; finans ve IQ sütunları boş.")}</Notice>
       ) : null}
       {data && data.financeAvailable && !data.iqAvailable ? (
-        <Notice tone="warning">Financial IQ servisi yanıt vermiyor; IQ sütunu boş.</Notice>
+        <Notice tone="warning">{tx("Financial IQ servisi yanıt vermiyor; IQ sütunu boş.")}</Notice>
       ) : null}
 
-      {loading && !data ? <Spinner label="Kullanıcılar yükleniyor…" /> : null}
+      {loading && !data ? <Spinner label={tx("Kullanıcılar yükleniyor…")} /> : null}
 
       {data ? (
-        <Card title="Kullanıcılar" subtitle="En yeni kayıt en üstte">
+        <Card title={tx("Kullanıcılar")} subtitle={tx("En yeni kayıt en üstte")}>
           <div className="table-wrap">
             <table className="table admin-table" data-testid="admin-table">
               <thead>
                 <tr>
-                  <th scope="col">Kullanıcı</th>
-                  <th scope="col">Kayıt</th>
-                  <th scope="col">Doğrulandı</th>
-                  <th scope="col">Aylık gelir</th>
-                  <th scope="col">Aylık gider</th>
-                  <th scope="col">Borç taksidi</th>
-                  <th scope="col">Toplam borç</th>
-                  <th scope="col">Nakit</th>
-                  <th scope="col">Yatırım</th>
-                  <th scope="col">İlk IQ</th>
-                  <th scope="col">Önceki IQ</th>
-                  <th scope="col">Son IQ</th>
+                  <th scope="col">{tx("Kullanıcı")}</th>
+                  <th scope="col">{tx("Kayıt")}</th>
+                  <th scope="col">{tx("Doğrulandı")}</th>
+                  <th scope="col">{tx("Aylık gelir")}</th>
+                  <th scope="col">{tx("Aylık gider")}</th>
+                  <th scope="col">{tx("Borç taksidi")}</th>
+                  <th scope="col">{tx("Toplam borç")}</th>
+                  <th scope="col">{tx("Nakit")}</th>
+                  <th scope="col">{tx("Yatırım")}</th>
+                  <th scope="col">{tx("İlk IQ")}</th>
+                  <th scope="col">{tx("Önceki IQ")}</th>
+                  <th scope="col">{tx("Son IQ")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,10 +124,10 @@ export default function AdminPage() {
                   <tr key={user.userNo}>
                     <th scope="row">
                       {user.label}
-                      {user.role === "ADMIN" ? " (yönetici)" : ""}
+                      {user.role === "ADMIN" ? tx(" (yönetici)") : ""}
                     </th>
                     <td>{formatDate(user.createdAt)}</td>
-                    <td>{user.emailVerified ? "Evet" : "Hayır"}</td>
+                    <td>{user.emailVerified ? tx("Evet") : tx("Hayır")}</td>
                     {user.finance ? (
                       <>
                         <td>{formatMoney(user.finance.monthlyIncome)}</td>
@@ -138,7 +139,7 @@ export default function AdminPage() {
                       </>
                     ) : (
                       <td colSpan={6} className="muted">
-                        Profil yok
+                        {tx("Profil yok")}
                       </td>
                     )}
                     <td>
@@ -160,9 +161,9 @@ export default function AdminPage() {
                       {user.iq ? (
                         <>
                           <IqCell score={user.iq.score} segment={user.iq.segment} at={user.iq.calculatedAt} />
-                          {change(user.iq.score, user.iq.firstScore, "ilkten")}
-                          {user.iq.calculations > 2 ? change(user.iq.score, user.iq.previousScore, "öncekinden") : null}
-                          <div className="muted admin-change">{user.iq.calculations} hesaplama</div>
+                          {change(user.iq.score, user.iq.firstScore, tx("ilkten"))}
+                          {user.iq.calculations > 2 ? change(user.iq.score, user.iq.previousScore, tx("öncekinden")) : null}
+                          <div className="muted admin-change">{user.iq.calculations} {tx("hesaplama")}</div>
                         </>
                       ) : (
                         <span className="muted">—</span>
@@ -176,10 +177,10 @@ export default function AdminPage() {
           {lastPage > 0 ? (
             <div className="admin-pager">
               <Button variant="secondary" size="sm" disabled={page === 0 || loading} onClick={() => load(page - 1)}>
-                Önceki
+                {tx("Önceki")}
               </Button>
               <span>
-                Sayfa {page + 1} / {lastPage + 1}
+                {tx("Sayfa")} {page + 1} / {lastPage + 1}
               </span>
               <Button
                 variant="secondary"
@@ -187,7 +188,7 @@ export default function AdminPage() {
                 disabled={page >= lastPage || loading}
                 onClick={() => load(page + 1)}
               >
-                Sonraki
+                {tx("Sonraki")}
               </Button>
             </div>
           ) : null}

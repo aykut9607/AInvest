@@ -7,6 +7,7 @@ import Badge from "../Badge";
 import Button from "../Button";
 import ErrorBox from "../ErrorBox";
 import Notice from "../Notice";
+import { tx } from "../../lib/i18n";
 
 // "Öneriyi açıkla": the Coach explains the proposal (GET /ai/explain-portfolio). The AI service reads the proposal
 // itself from the Portfolio Service (or its own sample, PORTFOLIO_SOURCE=sample), so nothing is sent from here.
@@ -37,21 +38,21 @@ export default function ExplainPortfolio() {
   return (
     <div className="stack">
       <div className="cluster">
-        <Button variant="primary" onClick={run} loading={loading} loadingLabel="Açıklanıyor…" disabled={loading}>
-          {result ? "Yeniden açıkla" : "Öneriyi açıkla"}
+        <Button variant="primary" onClick={run} loading={loading} loadingLabel={tx("Açıklanıyor…")} disabled={loading}>
+          {result ? tx("Yeniden açıkla") : tx("Öneriyi açıkla")}
         </Button>
         {loading ? (
           <span className="text-sm text-muted" role="status">
-            Koç açıklıyor… yerel model 5–20 saniye sürebilir.
+            {tx("Koç açıklıyor… yerel model 5–20 saniye sürebilir.")}
           </span>
         ) : null}
       </div>
 
       <ErrorBox
         error={error}
-        title="Açıklama alınamadı"
+        title={tx("Açıklama alınamadı")}
         onRetry={run}
-        rateLimitMessage={(s) => `Dakikada en fazla 10 AI isteği gönderilebilir. ${s} saniye sonra tekrar dene.`}
+        rateLimitMessage={(s) => tx("Dakikada en fazla 10 AI isteği gönderilebilir. {0} saniye sonra tekrar dene.", s)}
         onRateLimitDone={() => setError(null)}
       />
 
@@ -59,12 +60,12 @@ export default function ExplainPortfolio() {
         <div className={`stack-sm${loading ? " is-refreshing" : ""}`}>
           {result.source === "sample" ? null : (
             <div className="cluster">
-              <Badge tone="info">Portföy servisindeki önerin açıklandı</Badge>
+              <Badge tone="info">{tx("Portföy servisindeki önerin açıklandı")}</Badge>
             </div>
           )}
           {result.stale ? (
-            <Notice tone="warning" title="Önerin eski bir skora dayanıyor">
-              Öneri, son Finansal IQ'ndan önceki bir skorla hesaplandığı için açıklanmadı; aşağıda nedeni yazıyor.
+            <Notice tone="warning" title={tx("Önerin eski bir skora dayanıyor")}>
+              {tx("Öneri, son Finansal IQ'ndan önceki bir skorla hesaplandığı için açıklanmadı; aşağıda nedeni yazıyor.")}
             </Notice>
           ) : null}
           <AiAnswer text={result.explanation} meta={result} collapsible />

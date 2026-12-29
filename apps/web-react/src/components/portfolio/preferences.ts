@@ -3,6 +3,7 @@
 import type { InstitutionStyle, PortfolioOption, RiskLevel } from "../../types/api";
 import { readJson, writeJson } from "../signals/safeStorage";
 import { RISK_LEVELS } from "./risk";
+import { tx } from "../../lib/i18n";
 
 export const PREFERENCES_STORAGE_KEY = "ainvest.portfolio.preferences.v1";
 
@@ -36,29 +37,29 @@ export const OPTIONS: OptionInfo[] = [
   {
     value: "INSTITUTION",
     code: "4.1",
-    description: "Üç kurumun kendi yayımladığı dağılımlardan biri; kaynağı ve dönemiyle.",
+    description: tx("Üç kurumun kendi yayımladığı dağılımlardan biri; kaynağı ve dönemiyle."),
   },
   {
     value: "CUSTOM",
     code: "4.2",
-    description: "İlgilendiğin alanları seç; dağılım o alanlara ağırlık verir.",
+    description: tx("İlgilendiğin alanları seç; dağılım o alanlara ağırlık verir."),
   },
   {
     value: "STANDARD",
     code: "4.3",
-    description: "Farklı varlıklardan oluşan standart sepet; istemediğin varlıkların yerine alternatif konur.",
+    description: tx("Farklı varlıklardan oluşan standart sepet; istemediğin varlıkların yerine alternatif konur."),
   },
   {
     value: "AINVEST",
     code: "4.4",
-    description: "Geçmiş verilerle test edilen kural tabanlı algoritmanın Bitcoin'deki sanal işlemleri; işlem başı risk Finansal IQ'na göre.",
+    description: tx("Geçmiş verilerle test edilen kural tabanlı algoritmanın Bitcoin'deki sanal işlemleri; işlem başı risk Finansal IQ'na göre."),
   },
 ];
 
 export const INSTITUTION_STYLES: { value: InstitutionStyle; description: string }[] = [
-  { value: "YAPIKREDI", description: "Paranın bir kısmı vadeli mevduatta durur, kalanı fon sepetine gider; risk arttıkça fon payı artar." },
-  { value: "ISBANK", description: "TL borçlanma, TL hisse, yabancı hisse, altın ve eurobond fonlarından oluşan sepet." },
-  { value: "ZIRAAT", description: "Yöneticinin piyasaya göre ağırlık değiştirdiği değişken fonların dağılımı." },
+  { value: "YAPIKREDI", description: tx("Paranın bir kısmı vadeli mevduatta durur, kalanı fon sepetine gider; risk arttıkça fon payı artar.") },
+  { value: "ISBANK", description: tx("TL borçlanma, TL hisse, yabancı hisse, altın ve eurobond fonlarından oluşan sepet.") },
+  { value: "ZIRAAT", description: tx("Yöneticinin piyasaya göre ağırlık değiştirdiği değişken fonların dağılımı.") },
 ];
 
 // 4.2 focus areas and the 4.3 basket: the Portfolio Service's assets (services/baskets.py ASSETS = safe + risky)
@@ -102,9 +103,9 @@ export function toggleAsset(list: string[], asset: string): string[] {
 // what is still missing before the choice is complete (Turkish, for the summary); [] when complete
 export function missingChoices(preferences: PortfolioPreferences): string[] {
   const missing: string[] = [];
-  if (!preferences.option) missing.push("portföy türü");
-  if (preferences.option === "INSTITUTION" && !preferences.institutionStyle) missing.push("kurum tarzı");
-  if (preferences.option === "CUSTOM" && preferences.focusAssets.length === 0) missing.push("en az bir odak alanı");
-  if (!preferences.riskLevel) missing.push("risk seviyesi");
+  if (!preferences.option) missing.push(tx("portföy türü"));
+  if (preferences.option === "INSTITUTION" && !preferences.institutionStyle) missing.push(tx("kurum tarzı"));
+  if (preferences.option === "CUSTOM" && preferences.focusAssets.length === 0) missing.push(tx("en az bir odak alanı"));
+  if (!preferences.riskLevel) missing.push(tx("risk seviyesi"));
   return missing;
 }

@@ -1,6 +1,7 @@
 import { formatMoney, formatPercent } from "../../lib/format";
 import type { ServiceInvestable } from "../../types/portfolioService";
 import { reasonText } from "./proposal";
+import { tx } from "../../lib/i18n";
 
 export interface InvestableStepsProps {
   iqScore: number;
@@ -19,15 +20,15 @@ export default function InvestableSteps({ iqScore, investable }: InvestableSteps
     <div className="stack">
       <div className="stat-row">
         <div className="stat-tile">
-          <span className="stat-label">Yatırılabilir pay</span>
+          <span className="stat-label">{tx("Yatırılabilir pay")}</span>
           <span className="stat-value">{share}</span>
         </div>
         <div className="stat-tile">
-          <span className="stat-label">Her ay</span>
+          <span className="stat-label">{tx("Her ay")}</span>
           <span className="stat-value">{formatMoney(monthlyAmount)}</span>
         </div>
         <div className="stat-tile">
-          <span className="stat-label">Tek seferlik</span>
+          <span className="stat-label">{tx("Tek seferlik")}</span>
           <span className="stat-value">{formatMoney(oneTimeAmount)}</span>
         </div>
       </div>
@@ -35,25 +36,23 @@ export default function InvestableSteps({ iqScore, investable }: InvestableSteps
       {basis ? (
         <ol className="investable-steps text-sm">
           <li>
-            <span className="investable-step-title">Yatırılabilir pay</span>
-            Finansal IQ'n {iqScore}; pay IQ − 30 kuralıyla belirlenir (en az %0, en çok %70)
-            {reserveFirst ? ", ama acil durum fonun tamamlanana kadar 0'dır" : ""} → <strong>{share}</strong>.
+            <span className="investable-step-title">{tx("Yatırılabilir pay")}</span>
+            {tx("Finansal IQ'n")} {iqScore}{tx("; pay IQ − 30 kuralıyla belirlenir (en az %0, en çok %70)")}
+            {reserveFirst ? tx(", ama acil durum fonun tamamlanana kadar 0'dır") : ""} → <strong>{share}</strong>.
           </li>
           <li>
-            <span className="investable-step-title">Aylık artı</span>
-            Gelir {formatMoney(basis.monthlyIncome)} − gider {formatMoney(basis.monthlyExpenses)} − taksit{" "}
-            {formatMoney(basis.monthlyDebtPayment)} = <strong>{formatMoney(basis.monthlySurplus)}</strong>. Pay ({share}) uygulanınca →{" "}
-            <strong>her ay {formatMoney(monthlyAmount)}</strong>.
+            <span className="investable-step-title">{tx("Aylık artı")}</span>
+            {tx("Gelir")} {formatMoney(basis.monthlyIncome)} {tx("− gider")} {formatMoney(basis.monthlyExpenses)} {tx("− taksit")}{" "}
+            {formatMoney(basis.monthlyDebtPayment)} = <strong>{formatMoney(basis.monthlySurplus)}</strong>{tx(". Pay (")}{share}{tx(") uygulanınca →")}{" "}
+            <strong>{tx("her ay")} {formatMoney(monthlyAmount)}</strong>.
           </li>
           <li>
-            <span className="investable-step-title">Acil durum fonu</span>
-            {basis.reserveMonths} aylık gider = <strong>{formatMoney(basis.emergencyFund)}</strong>. Acil fon kontrolünde nakdin tamamı
-            ve yatırımlarının yarısı sayılır: {formatMoney(basis.reserve)}.
+            <span className="investable-step-title">{tx("Acil durum fonu")}</span>
+            {basis.reserveMonths} {tx("aylık gider =")} <strong>{formatMoney(basis.emergencyFund)}</strong>{tx(". Acil fon kontrolünde nakdin tamamı ve yatırımlarının yarısı sayılır:")} {formatMoney(basis.reserve)}.
           </li>
           <li>
-            <span className="investable-step-title">Serbest nakit</span>
-            Nakdin {formatMoney(basis.cashReserve)}; acil durum fonunun üstünde kalan <strong>{formatMoney(basis.freeCash)}</strong>.
-            Pay ({share}) uygulanınca → <strong>tek seferlik {formatMoney(oneTimeAmount)}</strong>.
+            <span className="investable-step-title">{tx("Serbest nakit")}</span>
+            {tx("Nakdin")} {formatMoney(basis.cashReserve)}{tx("; acil durum fonunun üstünde kalan")} <strong>{formatMoney(basis.freeCash)}</strong>{tx(". Pay (")}{share}{tx(") uygulanınca →")} <strong>{tx("tek seferlik")} {formatMoney(oneTimeAmount)}</strong>.
           </li>
         </ol>
       ) : null}

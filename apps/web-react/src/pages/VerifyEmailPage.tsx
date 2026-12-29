@@ -10,6 +10,7 @@ import Field from "../components/Field";
 import Notice from "../components/Notice";
 import PageHeader from "../components/PageHeader";
 import { ROUTES } from "../lib/routes";
+import { tx } from "../lib/i18n";
 
 // navigation state from the reminder on the other pages: the code mailed at registration has expired by then
 export interface VerifyEmailState {
@@ -35,7 +36,7 @@ export default function VerifyEmailPage() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const invalid = /^\d{6}$/.test(code.trim()) ? null : "Kod 6 haneli olmalı.";
+    const invalid = /^\d{6}$/.test(code.trim()) ? null : tx("Kod 6 haneli olmalı.");
     setFieldError(invalid);
     if (invalid) return;
     setSubmitting(true);
@@ -74,13 +75,13 @@ export default function VerifyEmailPage() {
   return (
     <>
       <PageHeader
-        title="E-postanı doğrula"
-        description={`${email} adresine 6 haneli bir kod ${sendCode && !resent ? "gönderiyoruz" : "gönderdik"} (15 dakika geçerli).`}
+        title={tx("E-postanı doğrula")}
+        description={tx("{0} adresine 6 haneli bir kod {1} (15 dakika geçerli).", email, sendCode && !resent ? tx("gönderiyoruz") : tx("gönderdik"))}
       />
       <Card>
-        <form className="form" onSubmit={submit} noValidate aria-label="E-posta doğrulama">
+        <form className="form" onSubmit={submit} noValidate aria-label={tx("E-posta doğrulama")}>
           <Field
-            label="Kod"
+            label={tx("Kod")}
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -91,17 +92,17 @@ export default function VerifyEmailPage() {
             required
             autoFocus
           />
-          {resent ? <Notice tone="good">Yeni kod gönderildi.</Notice> : null}
+          {resent ? <Notice tone="good">{tx("Yeni kod gönderildi.")}</Notice> : null}
           <ErrorBox error={error} onRateLimitDone={() => setError(null)} />
-          <Button type="submit" variant="primary" loading={submitting} loadingLabel="Doğrulanıyor…">
-            Doğrula
+          <Button type="submit" variant="primary" loading={submitting} loadingLabel={tx("Doğrulanıyor…")}>
+            {tx("Doğrula")}
           </Button>{" "}
           <Button type="button" variant="ghost" disabled={submitting} onClick={() => void resend()}>
-            Kodu tekrar gönder
+            {tx("Kodu tekrar gönder")}
           </Button>
         </form>
         <p className="muted">
-          Kod gelmediyse spam klasörüne bak. <Link to={ROUTES.profile}>Şimdilik geç</Link>
+          {tx("Kod gelmediyse spam klasörüne bak.")} <Link to={ROUTES.profile}>{tx("Şimdilik geç")}</Link>
         </p>
       </Card>
     </>

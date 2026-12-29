@@ -3,6 +3,7 @@ import { assetLabel } from "../../lib/labels";
 import { formatMoney, formatPercent } from "../../lib/format";
 import type { PortfolioProposal } from "../../types/api";
 import { allocationParts, labelFits, swatchFor, type AllocationPart } from "./proposal";
+import { tx } from "../../lib/i18n";
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -38,7 +39,7 @@ export default function AllocationChart({
   const activePart = parts.find((p) => p.key === active) ?? null;
 
   if (allocations.length === 0) {
-    return <p className="text-sm text-muted">Öneride dağılım yok.</p>;
+    return <p className="text-sm text-muted">{tx("Öneride dağılım yok.")}</p>;
   }
 
   return (
@@ -47,7 +48,7 @@ export default function AllocationChart({
         ref={ref}
         className="alloc-bar"
         role="list"
-        aria-label="Varlık dağılımı çubuğu"
+        aria-label={tx("Varlık dağılımı çubuğu")}
         onPointerLeave={() => setActive(null)}
       >
         {parts.map((part) => {
@@ -77,21 +78,21 @@ export default function AllocationChart({
             <span className="text-secondary">{activePart.label}</span>
           </>
         ) : (
-          <span className="text-muted">Bir parçanın üzerine gel ya da sekme tuşuyla seç.</span>
+          <span className="text-muted">{tx("Bir parçanın üzerine gel ya da sekme tuşuyla seç.")}</span>
         )}
       </p>
-      <figcaption className="visually-hidden">Varlık dağılımı; ayrıntılar aşağıdaki tabloda.</figcaption>
+      <figcaption className="visually-hidden">{tx("Varlık dağılımı; ayrıntılar aşağıdaki tabloda.")}</figcaption>
       <div className="table-wrap">
         <table className="table">
-          <caption className="visually-hidden">Varlık dağılımı tablosu</caption>
+          <caption className="visually-hidden">{tx("Varlık dağılımı tablosu")}</caption>
           <thead>
             <tr>
-              <th scope="col">Varlık</th>
+              <th scope="col">{tx("Varlık")}</th>
               <th scope="col" className="num">
-                Pay
+                {tx("Pay")}
               </th>
               <th scope="col" className="num">
-                Aylık tutar
+                {tx("Aylık tutar")}
               </th>
             </tr>
           </thead>
@@ -112,7 +113,7 @@ export default function AllocationChart({
         </table>
       </div>
       <p className="text-xs text-muted">
-        Tutarlar aylık yatırılabilir {formatMoney(monthlyAmount)} içindeki paylardır; Portföy servisi hesaplar.
+        {tx("Tutarlar aylık yatırılabilir")} {formatMoney(monthlyAmount)} {tx("içindeki paylardır; Portföy servisi hesaplar.")}
       </p>
     </figure>
   );

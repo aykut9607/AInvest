@@ -8,25 +8,20 @@ import Card from "../Card";
 import EmptyState from "../EmptyState";
 import ErrorBox from "../ErrorBox";
 import Spinner from "../Spinner";
-import { plain, pValue, signed } from "./text";
+import { RESEARCH_INTRO, RESEARCH_TITLE, plain, pValue, signed } from "./text";
+import { tx, withPercent } from "../../lib/i18n";
 
 // Aykut's news and fear (VIX / Fear & Greed) study. Only the short intro is on the page; the study itself is
 // fetched and shown after the user asks for it (Aykut: "do not show it directly").
 
-export const RESEARCH_TITLE = "Araştırma: haberler ve korku";
-export const RESEARCH_INTRO =
-  "Bitcoin ve S&P 500'ün günlük tepe ve diplerinde haberlerin tonu ve piyasadaki korku (Bitcoin'de Korku-Açgözlülük endeksi, " +
-  "S&P 500'de VIX) sıradan günlerle karşılaştırıldı. Kısaca: diplerde korku belirgin biçimde yüksekti, Bitcoin diplerinde haberler de " +
-  "daha olumsuzdu; ama \"kötü haber geldi, al\" bir sinyal olarak işe yaramadı. Veri az: birkaç aylık haber, tek haber kanalı.";
-
 const SIGNIFICANT = 0.05;
-const ZONE: Record<ResearchZone, string> = { DIP: "Dipler", TOP: "Tepeler", ALL: "Bütün günler" };
+const ZONE: Record<ResearchZone, string> = { DIP: tx("Dipler"), TOP: tx("Tepeler"), ALL: tx("Bütün günler") };
 const STRENGTH: Record<string, { label: string; tone: BadgeTone }> = {
-  STRONG: { label: "güçlü", tone: "good" },
-  MEDIUM: { label: "orta", tone: "info" },
-  WEAK: { label: "zayıf", tone: "warning" },
-  NONE: { label: "fark yok", tone: "neutral" },
-  DESCRIPTIVE: { label: "betimleyici", tone: "neutral" },
+  STRONG: { label: tx("güçlü"), tone: "good" },
+  MEDIUM: { label: tx("orta"), tone: "info" },
+  WEAK: { label: tx("zayıf"), tone: "warning" },
+  NONE: { label: tx("fark yok"), tone: "neutral" },
+  DESCRIPTIVE: { label: tx("betimleyici"), tone: "neutral" },
 };
 
 const dash = "–";
@@ -44,7 +39,7 @@ function P({ p }: { p: number | null }) {
 export function NewsResearchCard({ load = getNewsResearch }: { load?: typeof getNewsResearch }) {
   const [open, setOpen] = useState(false);
   return (
-    <Card title={RESEARCH_TITLE} subtitle="Haber tonu ve piyasa korkusu, fiyatın tepe ve diplerinde">
+    <Card title={RESEARCH_TITLE} subtitle={tx("Haber tonu ve piyasa korkusu, fiyatın tepe ve diplerinde")}>
       <div className="stack">
         <p className="market-answer">{RESEARCH_INTRO}</p>
         {open ? (
@@ -52,7 +47,7 @@ export function NewsResearchCard({ load = getNewsResearch }: { load?: typeof get
         ) : (
           <div>
             <Button variant="primary" onClick={() => setOpen(true)}>
-              Çalışmayı aç
+              {tx("Çalışmayı aç")}
             </Button>
           </div>
         )}
@@ -64,9 +59,9 @@ export function NewsResearchCard({ load = getNewsResearch }: { load?: typeof get
 // mounted only after the click, so the study is requested only then
 function StudyLoader({ load }: { load: typeof getNewsResearch }) {
   const study = useAsync(useCallback((signal: AbortSignal) => load({ signal }), [load]));
-  if (study.loading && study.data === undefined) return <Spinner layout="block" label="Çalışma yükleniyor…" />;
-  if (study.error) return <ErrorBox title="Çalışma yüklenemedi" error={study.error} onRetry={study.reload} />;
-  if (!study.data) return <EmptyState title="Çalışma henüz yok" description="Portföy servisinde kayıtlı bir araştırma raporu bulunamadı." />;
+  if (study.loading && study.data === undefined) return <Spinner layout="block" label={tx("Çalışma yükleniyor…")} />;
+  if (study.error) return <ErrorBox title={tx("Çalışma yüklenemedi")} error={study.error} onRetry={study.reload} />;
+  if (!study.data) return <EmptyState title={tx("Çalışma henüz yok")} description={tx("Portföy servisinde kayıtlı bir araştırma raporu bulunamadı.")} />;
   return <NewsResearchBody study={study.data} />;
 }
 
@@ -77,8 +72,7 @@ export function NewsResearchBody({ study }: { study: NewsResearch }) {
         <h3 className="market-h3">{study.title}</h3>
         <p className="market-answer">{study.summary}</p>
         <p className="text-secondary text-sm">
-          Veri: {dayOf(study.from)} – {dayOf(study.to)}. Tablolarda kalın p değeri 0,05'ten küçüktür: rastgele günlerle bu kadar uç bir sonuç
-          çıkması zordur.
+          {tx("Veri:")} {dayOf(study.from)} – {dayOf(study.to)}{tx(". Tablolarda kalın p değeri 0,05'ten küçüktür: rastgele günlerle bu kadar uç bir sonuç çıkması zordur.")}
         </p>
       </div>
 
@@ -90,7 +84,7 @@ export function NewsResearchBody({ study }: { study: NewsResearch }) {
         <h3 className="market-h3">
           {study.signal.title}{" "}
           <Badge tone={study.signal.worked ? "info" : "warning"} dot>
-            {study.signal.worked ? "kısmen" : "tutmadı"}
+            {study.signal.worked ? tx("kısmen") : tx("tutmadı")}
           </Badge>
         </h3>
         <p>
@@ -106,7 +100,7 @@ export function NewsResearchBody({ study }: { study: NewsResearch }) {
 
       {study.longTerm ? (
         <section className="stack-sm">
-          <h3 className="market-h3">Uzun dönem: haftalık tepe ve dip bölgeleri</h3>
+          <h3 className="market-h3">{tx("Uzun dönem: haftalık tepe ve dip bölgeleri")}</h3>
           <p className="text-secondary text-sm">{study.longTerm.intro}</p>
           <ul className="stack-sm">
             {study.longTerm.statements.map((s) => {
@@ -122,7 +116,7 @@ export function NewsResearchBody({ study }: { study: NewsResearch }) {
       ) : null}
 
       <section className="stack-sm">
-        <h3 className="market-h3">Yöntem</h3>
+        <h3 className="market-h3">{tx("Yöntem")}</h3>
         <ul className="stack-sm">
           {study.method.map((m) => (
             <li key={m}>{m}</li>
@@ -131,7 +125,7 @@ export function NewsResearchBody({ study }: { study: NewsResearch }) {
       </section>
 
       <section className="stack-sm">
-        <h3 className="market-h3">Sınırlar</h3>
+        <h3 className="market-h3">{tx("Sınırlar")}</h3>
         <ul className="stack-sm">
           {study.limits.map((l) => (
             <li key={l}>{l}</li>
@@ -147,21 +141,21 @@ function AssetSection({ a }: { a: ResearchAsset }) {
     <section className="stack-sm">
       <h3 className="market-h3">{a.name}</h3>
       <p className="text-secondary text-sm">
-        Haberler: {a.news} · Korku: {a.gauge} ({a.gaugeNote}) · Tepe/dip: %{plain(a.zigzagPercent, 0)} zigzag · {a.coveredDays} gün (
+        {tx("Haberler:")} {a.news} {tx("· Korku:")} {a.gauge} ({a.gaugeNote}{tx(") · Tepe/dip:")} {withPercent(plain(a.zigzagPercent, 0))} {tx("zigzag ·")} {a.coveredDays} {tx("gün (")}
         {dayOf(a.from)} – {dayOf(a.to)})
       </p>
       <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
-              <th scope="col">Günler</th>
-              <th scope="col">Sayı</th>
-              <th scope="col">Haber skoru</th>
-              <th scope="col">p</th>
-              <th scope="col">Haber skoru (fiyat haberi hariç)</th>
-              <th scope="col">p</th>
+              <th scope="col">{tx("Günler")}</th>
+              <th scope="col">{tx("Sayı")}</th>
+              <th scope="col">{tx("Haber skoru")}</th>
+              <th scope="col">{tx("p")}</th>
+              <th scope="col">{tx("Haber skoru (fiyat haberi hariç)")}</th>
+              <th scope="col">{tx("p")}</th>
               <th scope="col">{a.gauge}</th>
-              <th scope="col">p</th>
+              <th scope="col">{tx("p")}</th>
             </tr>
           </thead>
           <tbody>
@@ -191,25 +185,25 @@ function AssetSection({ a }: { a: ResearchAsset }) {
       ))}
       {a.pivots.length ? (
         <details className="market-details">
-          <summary>Tepe ve dipler tek tek ({a.pivots.length})</summary>
+          <summary>{tx("Tepe ve dipler tek tek (")}{a.pivots.length})</summary>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th scope="col">Tarih</th>
-                  <th scope="col">Tür</th>
-                  <th scope="col">Fiyat</th>
-                  <th scope="col">Haber skoru</th>
-                  <th scope="col">Fiyat haberi hariç</th>
+                  <th scope="col">{tx("Tarih")}</th>
+                  <th scope="col">{tx("Tür")}</th>
+                  <th scope="col">{tx("Fiyat")}</th>
+                  <th scope="col">{tx("Haber skoru")}</th>
+                  <th scope="col">{tx("Fiyat haberi hariç")}</th>
                   <th scope="col">{a.gauge}</th>
-                  <th scope="col">Sonraki hareket</th>
+                  <th scope="col">{tx("Sonraki hareket")}</th>
                 </tr>
               </thead>
               <tbody>
                 {a.pivots.map((p) => (
                   <tr key={p.date}>
                     <td>{dayOf(p.date)}</td>
-                    <td>{p.zone === "DIP" ? "Dip" : "Tepe"}</td>
+                    <td>{p.zone === "DIP" ? tx("Dip") : tx("Tepe")}</td>
                     <td>{plain(p.price, 0)}</td>
                     <td>{score(p.newsScore)}</td>
                     <td>{score(p.newsScoreExPrice)}</td>
@@ -233,14 +227,14 @@ function ForwardTable({ assets }: { assets: ResearchAsset[] }) {
       <table className="table">
         <thead>
           <tr>
-            <th scope="col">Piyasa</th>
-            <th scope="col">Sonraki</th>
-            <th scope="col">Haber–getiri ilişkisi</th>
-            <th scope="col">En kötü haberli %20 gün →</th>
-            <th scope="col">En iyi haberli %20 gün →</th>
-            <th scope="col">En korkulu %20 gün →</th>
-            <th scope="col">En sakin %20 gün →</th>
-            <th scope="col">Bütün günler</th>
+            <th scope="col">{tx("Piyasa")}</th>
+            <th scope="col">{tx("Sonraki")}</th>
+            <th scope="col">{tx("Haber–getiri ilişkisi")}</th>
+            <th scope="col">{tx("En kötü haberli %20 gün →")}</th>
+            <th scope="col">{tx("En iyi haberli %20 gün →")}</th>
+            <th scope="col">{tx("En korkulu %20 gün →")}</th>
+            <th scope="col">{tx("En sakin %20 gün →")}</th>
+            <th scope="col">{tx("Bütün günler")}</th>
           </tr>
         </thead>
         <tbody>
@@ -248,7 +242,7 @@ function ForwardTable({ assets }: { assets: ResearchAsset[] }) {
             a.forward.map((f) => (
               <tr key={`${a.asset}-${f.horizonDays}`}>
                 <th scope="row">{a.name}</th>
-                <td>{f.horizonDays} gün</td>
+                <td>{f.horizonDays} {tx("gün")}</td>
                 <td>{score(f.newsCorrelation)}</td>
                 <td>{ret(f.worstNewsReturnPercent)}</td>
                 <td>{ret(f.bestNewsReturnPercent)}</td>
@@ -261,7 +255,7 @@ function ForwardTable({ assets }: { assets: ResearchAsset[] }) {
         </tbody>
       </table>
       <p className="text-secondary text-sm">
-        "Kötü haber → al" işe yarasaydı haber–getiri ilişkisi eksi, en kötü haberli günlerden sonraki getiri de bütün günlerden yüksek olurdu.
+        {tx("\"Kötü haber → al\" işe yarasaydı haber–getiri ilişkisi eksi, en kötü haberli günlerden sonraki getiri de bütün günlerden yüksek olurdu.")}
       </p>
     </div>
   );
