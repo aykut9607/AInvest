@@ -52,7 +52,7 @@ export function ScoreBars({ categories, total }: { categories: Record<string, Ma
       {Object.entries(categories).map(([name, c]) => (
         <div key={name}>
           <span>
-            {name}
+            {tx(name)}
             <small>
               {rule(c.rule)} · {c.frame}
               {c.also?.length ? tx(" · {0} de destekliyor", c.also.join(", ")) : ""}

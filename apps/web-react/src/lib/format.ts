@@ -85,7 +85,11 @@ export function wholeAmountDigits(value: number): string {
   return Number.isFinite(value) && value > 0 ? String(Math.round(value)) : "";
 }
 
-// today as a Turkish calendar date, "2026-12-07" (the Notification Service counts days in Turkish time too)
+// a moment as a Turkish calendar date, "2026-12-07" (the Notification Service counts days in Turkish time too)
+export function formatDayInTurkey(value: string | Date): string {
+  return toDate(value)?.toLocaleDateString("sv-SE", { timeZone: TIME_ZONE }) ?? "";
+}
+
 export function todayInTurkey(): string {
-  return new Date().toLocaleDateString("sv-SE", { timeZone: TIME_ZONE });
+  return formatDayInTurkey(new Date());
 }

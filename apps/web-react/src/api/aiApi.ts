@@ -11,6 +11,7 @@ import type {
 import { authorizedRequest } from "./authorizedRequest";
 import { errorFrom, type ApiResponse, type CallOptions } from "./http";
 import { tx } from "../lib/i18n";
+import { warningInEnglish } from "../lib/serviceText";
 
 // AI / RAG through the gateway (/ai/**, any valid token). 10 requests a minute per user -> RateLimitError.
 // Timeout 70 s (the local model may take up to 60 s). The AI service reads the user's data from the gateway itself,
@@ -43,7 +44,8 @@ export async function askAssistant(question: string, mode?: AssistantMode, optio
 // rule-based alerts (no model): monthly deficit, emergency fund, installments, total debt, impatience, score drop
 export async function getWarnings(options: CallOptions = {}): Promise<WarningsResponse> {
   const response = await authorizedRequest<WarningsResponse>("/ai/insights/warnings", options);
-  return expectOk(response, tx("Uyarılar yüklenemedi."));
+  const body = expectOk(response, tx("Uyarılar yüklenemedi."));
+  return { ...body, alerts: body.alerts.map((alert) => ({ ...alert, message: warningInEnglish(alert.message) })) };
 }
 
 // explanation of the score history (/history + latest result)

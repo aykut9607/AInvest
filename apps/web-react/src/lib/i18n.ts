@@ -1,6 +1,8 @@
 // Interface language: Turkish is the source text in the code, English comes from en.ts (the mobile app has the same
-// TR | EN choice). Texts written by the services (coach, assistant, notifications, trade stories) stay Turkish.
+// TR | EN choice). Texts the services write in Turkish: enServices.ts and serviceText.ts; only the language model's
+// answers (coach, assistant) stay Turkish.
 import { EN } from "./en";
+import { EN_SERVICES } from "./enServices";
 
 export type Lang = "tr" | "en";
 
@@ -31,7 +33,7 @@ export const NUMBER_LOCALE = lang === "en" ? "en-US" : "tr-TR";
 export const DATE_LOCALE = lang === "en" ? "en-GB" : "tr-TR";
 
 export function translate(language: Lang, text: string, values: readonly (string | number | null | undefined)[] = []): string {
-  const found = language === "en" ? (EN[text] ?? text) : text;
+  const found = language === "en" ? (EN[text] ?? EN_SERVICES[text] ?? text) : text;
   return values.length === 0 ? found : found.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)]));
 }
 

@@ -67,7 +67,7 @@ export const targetName = (kind: string) => (kind.startsWith("TP_") ? decimalTex
 // "Kaynak|M1 Pazartesi aralığı|sapma" -> "Pazartesi aralığı (sapma)"
 export function rule(tag: string): string {
   const [, raw = "", variant = ""] = tag.split("|");
-  const name = raw.replace(/^M\d+\s+/, "");
+  const name = tx(raw.replace(/^M\d+\s+/, ""));
   return variant ? `${name} (${variant})` : name || tag;
 }
 
