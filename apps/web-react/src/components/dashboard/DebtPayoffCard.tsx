@@ -20,31 +20,32 @@ import {
   percentToRate,
   percentToText,
 } from "./dashboardData";
+import { tx } from "../../lib/i18n";
 
 export function DebtScheduleTable({ payoff }: { payoff: DebtPayoff }) {
   return (
     <div className="table-wrap debt-table-wrap">
       <table className="table dash-table" data-testid="debt-table">
-        <caption className="visually-hidden">Aylık borç ödeme tablosu</caption>
+        <caption className="visually-hidden">{tx("Aylık borç ödeme tablosu")}</caption>
         <thead>
           <tr>
             <th scope="col" className="num">
-              Ay
+              {tx("Ay")}
             </th>
             <th scope="col" className="num">
-              Ay başı borç
+              {tx("Ay başı borç")}
             </th>
             <th scope="col" className="num">
-              Faiz
+              {tx("Faiz")}
             </th>
             <th scope="col" className="num">
-              Taksit
+              {tx("Taksit")}
             </th>
             <th scope="col" className="num">
-              Anapara
+              {tx("Anapara")}
             </th>
             <th scope="col" className="num">
-              Ay sonu borç
+              {tx("Ay sonu borç")}
             </th>
           </tr>
         </thead>
@@ -68,11 +69,11 @@ export function DebtScheduleTable({ payoff }: { payoff: DebtPayoff }) {
 function Inputs({ payoff }: { payoff: DebtPayoff }) {
   return (
     <dl className="kv">
-      <dt>Toplam borç</dt>
+      <dt>{tx("Toplam borç")}</dt>
       <dd>{formatMoney(payoff.totalDebt)}</dd>
-      <dt>Aylık taksit</dt>
+      <dt>{tx("Aylık taksit")}</dt>
       <dd>{formatMoney(payoff.monthlyPayment)}</dd>
-      <dt>Aylık faiz oranı</dt>
+      <dt>{tx("Aylık faiz oranı")}</dt>
       <dd>{formatPercent(payoff.monthlyInterestRate, { ratio: true, fractionDigits: 2 })}</dd>
     </dl>
   );
@@ -86,8 +87,8 @@ function NoDebt() {
         <path d="M8 12.5l2.5 2.5L16 9.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <div>
-        <p className="dash-calm-title">Borcun yok</p>
-        <p className="text-sm text-secondary">Kayıtlı profilinde ödenecek bir borç görünmüyor.</p>
+        <p className="dash-calm-title">{tx("Borcun yok")}</p>
+        <p className="text-sm text-secondary">{tx("Kayıtlı profilinde ödenecek bir borç görünmüyor.")}</p>
       </div>
     </div>
   );
@@ -108,9 +109,8 @@ export function DebtPayoffBody({ result, showTable }: { result: DebtPayoffResult
   if (state === "not-paid-off") {
     return (
       <div className="stack">
-        <Notice tone="warning" title="Bu taksitle borç kapanmıyor">
-          {result.message || "Bu taksitle borç kapanmıyor."} Taksidi artırmak ya da faiz oranını değiştirip yeniden
-          hesaplamak sonucu değiştirir.
+        <Notice tone="warning" title={tx("Bu taksitle borç kapanmıyor")}>
+          {result.message || tx("Bu taksitle borç kapanmıyor.")} {tx("Taksidi artırmak ya da faiz oranını değiştirip yeniden hesaplamak sonucu değiştirir.")}
         </Notice>
         <Inputs payoff={payoff} />
         {visual}
@@ -122,17 +122,17 @@ export function DebtPayoffBody({ result, showTable }: { result: DebtPayoffResult
     <div className="stack">
       <div className="stat-row">
         <div className="stat">
-          <p className="stat-label">Borcun kapanma süresi</p>
+          <p className="stat-label">{tx("Borcun kapanma süresi")}</p>
           <p className="stat-value" data-testid="debt-months">
             {payoff.months !== null ? formatMonths(payoff.months) : "–"}
           </p>
         </div>
         <div className="stat">
-          <p className="stat-label">Toplam faiz</p>
+          <p className="stat-label">{tx("Toplam faiz")}</p>
           <p className="stat-value">{formatMoney(payoff.totalInterest)}</p>
         </div>
         <div className="stat">
-          <p className="stat-label">Toplam ödeme</p>
+          <p className="stat-label">{tx("Toplam ödeme")}</p>
           <p className="stat-value">{formatMoney(payoff.totalPaid)}</p>
         </div>
       </div>
@@ -170,16 +170,16 @@ export default function DebtPayoffCard({ className }: { className?: string }) {
 
   let body;
   if (data === undefined && payoff.loading) {
-    body = <Spinner label="Borç ödeme planı hesaplanıyor…" />;
+    body = <Spinner label={tx("Borç ödeme planı hesaplanıyor…")} />;
   } else if (data === undefined) {
-    body = <ErrorBox title="Borç ödeme planı hesaplanamadı" error={payoff.error} onRetry={payoff.reload} />;
+    body = <ErrorBox title={tx("Borç ödeme planı hesaplanamadı")} error={payoff.error} onRetry={payoff.reload} />;
   } else if (data === null) {
     body = (
       <div className="stack-sm">
-        <p className="text-secondary">Kayıtlı finansal profilin bulunamadı.</p>
+        <p className="text-secondary">{tx("Kayıtlı finansal profilin bulunamadı.")}</p>
         <div>
           <Link className="btn btn-secondary btn-sm" to={ROUTES.profile}>
-            Profilini gir
+            {tx("Profilini gir")}
           </Link>
         </div>
       </div>
@@ -189,9 +189,9 @@ export default function DebtPayoffCard({ className }: { className?: string }) {
   } else {
     body = (
       <div className="stack">
-        <form className="debt-rate-form" onSubmit={handleSubmit} noValidate aria-label="Faiz oranı">
+        <form className="debt-rate-form" onSubmit={handleSubmit} noValidate aria-label={tx("Faiz oranı")}>
           <Field
-            label="Aylık faiz oranı"
+            label={tx("Aylık faiz oranı")}
             name="monthlyInterestPercent"
             inputMode="decimal"
             autoComplete="off"
@@ -202,13 +202,13 @@ export default function DebtPayoffCard({ className }: { className?: string }) {
               setRateError(null);
             }}
             error={rateError}
-            hint="Varsayılan %3,5; faizsiz taksit için 0 yaz."
+            hint={tx("Varsayılan %3,5; faizsiz taksit için 0 yaz.")}
           />
-          <Button type="submit" loading={payoff.loading} loadingLabel="Hesaplanıyor…">
-            Yeniden hesapla
+          <Button type="submit" loading={payoff.loading} loadingLabel={tx("Hesaplanıyor…")}>
+            {tx("Yeniden hesapla")}
           </Button>
         </form>
-        <ErrorBox error={payoff.error} title="Yeni oranla hesaplanamadı" onRetry={payoff.reload} />
+        <ErrorBox error={payoff.error} title={tx("Yeni oranla hesaplanamadı")} onRetry={payoff.reload} />
         <div className={payoff.loading ? "is-refreshing" : undefined}>
           <DebtPayoffBody result={data} showTable={showTable} />
         </div>
@@ -218,13 +218,13 @@ export default function DebtPayoffCard({ className }: { className?: string }) {
 
   return (
     <Card
-      title="Borç ödeme planı"
-      subtitle="Kayıtlı toplam borcun ve aylık taksitinle borcun ne zaman biter?"
+      title={tx("Borç ödeme planı")}
+      subtitle={tx("Kayıtlı toplam borcun ve aylık taksitinle borcun ne zaman biter?")}
       className={className}
       actions={
         hasSchedule ? (
           <Button size="sm" className="dash-toggle" aria-pressed={showTable} onClick={() => setShowTable((value) => !value)}>
-            Tablo
+            {tx("Tablo")}
           </Button>
         ) : null
       }

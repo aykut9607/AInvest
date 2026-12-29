@@ -5,8 +5,9 @@ import type { RiskLevel, Segment } from "../../types/api";
 import type { PortfolioOptions } from "../../types/portfolioService";
 import { reasonText } from "./proposal";
 import { maxRiskForSegment } from "./risk";
+import { tx } from "../../lib/i18n";
 
-const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const MONTHS = [tx("Ocak"), tx("Şubat"), tx("Mart"), tx("Nisan"), tx("Mayıs"), tx("Haziran"), tx("Temmuz"), tx("Ağustos"), tx("Eylül"), tx("Ekim"), tx("Kasım"), tx("Aralık")];
 
 // "2026-10" -> "Ekim 2026"; anything else is shown as it came
 export function formatPeriod(period: string | null | undefined): string {
@@ -23,11 +24,11 @@ export function safeUrl(url: string | null | undefined): string | null {
 
 // the note under the risk levels when the service's ceiling is below the IQ segment
 export function serviceCeilingNote(segment: Segment, maxRisk: RiskLevel): string {
-  return `IQ segmentin ${LEVEL_LABELS[segment] ?? segment}, ama risk tavanın şu an ${LEVEL_LABELS[maxRisk] ?? maxRisk}: aşağıdaki nedenler tavanı düşürüyor.`;
+  return tx("IQ segmentin {0}, ama risk tavanın şu an {1}: aşağıdaki nedenler tavanı düşürüyor.", LEVEL_LABELS[segment] ?? segment, LEVEL_LABELS[maxRisk] ?? maxRisk);
 }
 
-export const UNAVAILABLE_OPTION_NOTE = "Henüz seçilemiyor.";
-export const AINVEST_UNAVAILABLE_NOTE = "AInvest önerisi henüz bir portföy türü olarak seçilemiyor; koşullu piyasa planları";
+export const UNAVAILABLE_OPTION_NOTE = tx("Henüz seçilemiyor.");
+export const AINVEST_UNAVAILABLE_NOTE = tx("AInvest önerisi henüz bir portföy türü olarak seçilemiyor; koşullu piyasa planları");
 
 // The risk ceiling: the Portfolio Service's own (it can be below the IQ segment and PUT /preferences refuses a level
 // above it); the segment only when the service's options are not there (mock mode, or the call failed).

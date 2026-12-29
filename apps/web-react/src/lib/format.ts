@@ -1,11 +1,12 @@
-// tr-TR formatting, the same conventions as the AI service (services/ai-rag-service/core/fmt.py):
+// Number and date formats. Turkish (tr-TR) uses the same conventions as the AI service (services/ai-rag-service/core/fmt.py):
 // 12500 -> "12.500", 4.25 -> "4,25", whole lira with "TL" after the number, the percent sign first ("%18").
+// In the English interface: "12,500 TL", "4.25", "18%".
+import { DATE_LOCALE, NUMBER_LOCALE, lang, withPercent } from "./i18n";
 
-const LOCALE = "tr-TR";
 const TIME_ZONE = "Europe/Istanbul";
 
 export function formatNumber(value: number, maximumFractionDigits = 0): string {
-  return value.toLocaleString(LOCALE, { maximumFractionDigits, minimumFractionDigits: 0 });
+  return value.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits, minimumFractionDigits: 0 });
 }
 
 // whole lira by default: 12500.4 -> "12.500 TL"
@@ -21,7 +22,7 @@ export function formatPrice(value: number, currency = "USD", maximumFractionDigi
 // 18 -> "%18"; ratio=true takes 0.184 -> "%18,4" (with one fraction digit)
 export function formatPercent(value: number, { ratio = false, fractionDigits = 0 } = {}): string {
   const percent = ratio ? value * 100 : value;
-  return `%${formatNumber(percent, fractionDigits)}`;
+  return withPercent(formatNumber(percent, fractionDigits));
 }
 
 function toDate(value: string | Date): Date | null {
@@ -32,20 +33,20 @@ function toDate(value: string | Date): Date | null {
 // "24 Kasım 2026"
 export function formatDate(value: string | Date): string {
   const date = toDate(value);
-  return date ? date.toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }) : "";
+  return date ? date.toLocaleDateString(DATE_LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }) : "";
 }
 
 // "24.11.2026" (compact, chart axes and tables)
 export function formatShortDate(value: string | Date): string {
   const date = toDate(value);
-  return date ? date.toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: TIME_ZONE }) : "";
+  return date ? date.toLocaleDateString(DATE_LOCALE, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: TIME_ZONE }) : "";
 }
 
 // "24 Kasım 2026 14:05"
 export function formatDateTime(value: string | Date): string {
   const date = toDate(value);
   return date
-    ? date.toLocaleString(LOCALE, {
+    ? date.toLocaleString(DATE_LOCALE, {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -76,7 +77,7 @@ export function toDigits(text: string, maxDigits = AMOUNT_MAX_DIGITS): string {
 
 // "1234567" -> "1.234.567" (string based, exact for 15 digits)
 export function groupDigits(digits: string): string {
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, lang === "en" ? "," : ".");
 }
 
 // a saved 1250.50 (possible from the API) is shown as "1251": the form keeps whole numbers only

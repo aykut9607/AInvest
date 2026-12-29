@@ -1,23 +1,24 @@
 // Turkish wording for the assistant screen. Intent codes: services/ai-rag-service/services/assistant.py (INTENTS,
 // _TOOL_INTENT); suggested questions: evaluation/playground.py (QUESTIONS, without the attack examples).
 import type { AskResponse } from "../../types/api";
+import { DATE_LOCALE, tx } from "../../lib/i18n";
 
 export const INTENT_LABELS: Record<string, string> = {
-  PROFILE_SUMMARY: "Genel durum",
-  INCOME_EXPENSE: "Gelir ve gider",
-  DEBT: "Borç",
-  INVESTMENT: "Yatırım",
-  CASH_RESERVE: "Nakit rezervi",
-  CASH_FORECAST: "Nakit tahmini",
-  SAVINGS: "Tasarruf",
-  IQ_SCORE: "Finansal IQ",
-  IQ_TREND: "Skor geçmişi",
-  WARNINGS: "Uyarılar",
-  PORTFOLIO: "Portföy",
-  FAQ: "Sık sorulan",
-  FX_RATE: "Döviz kuru",
-  MARKET_PRICE: "Piyasa fiyatı",
-  OTHER: "Konu dışı",
+  PROFILE_SUMMARY: tx("Genel durum"),
+  INCOME_EXPENSE: tx("Gelir ve gider"),
+  DEBT: tx("Borç"),
+  INVESTMENT: tx("Yatırım"),
+  CASH_RESERVE: tx("Nakit rezervi"),
+  CASH_FORECAST: tx("Nakit tahmini"),
+  SAVINGS: tx("Tasarruf"),
+  IQ_SCORE: tx("Finansal IQ"),
+  IQ_TREND: tx("Skor geçmişi"),
+  WARNINGS: tx("Uyarılar"),
+  PORTFOLIO: tx("Portföy"),
+  FAQ: tx("Sık sorulan"),
+  FX_RATE: tx("Döviz kuru"),
+  MARKET_PRICE: tx("Piyasa fiyatı"),
+  OTHER: tx("Konu dışı"),
 };
 
 // an intent (or tool name) this app does not know yet is shown as it came
@@ -25,6 +26,7 @@ export function intentLabel(code: string): string {
   return INTENT_LABELS[code] ?? code;
 }
 
+// sent to the assistant as they are (it understands Turkish); the English interface shows their translation
 export const SUGGESTED_QUESTIONS = [
   "Kaç para borcum var?",
   "Ayda ne kadar para artıyor?",
@@ -39,8 +41,8 @@ export const SUGGESTED_QUESTIONS = [
 ];
 
 export const MODE_LABELS: Record<AskResponse["mode"], string> = {
-  router: "Yönlendirici (router)",
-  tools: "Araç çağırma (tools)",
+  router: tx("Yönlendirici (router)"),
+  tools: tx("Araç çağırma (tools)"),
 };
 
 export interface AnswerNote {
@@ -54,27 +56,27 @@ export function answerNote(response: AskResponse): AnswerNote | null {
     return {
       tone: "warning",
       text:
-        "Bu soru güvenlik filtresine takıldı. Asistan yalnızca kendi finansal verilerin, Finansal IQ'n ve uygulama " +
-        "hakkındaki soruları cevaplar; talimatlarını değiştirmeye ya da başka kullanıcıların verisine ulaşmaya " +
-        "çalışan istekleri işlemez. Sorunu farklı sözcüklerle yeniden sorabilirsin.",
+        tx("Bu soru güvenlik filtresine takıldı. Asistan yalnızca kendi finansal verilerin, Finansal IQ'n ve uygulama ") +
+        tx("hakkındaki soruları cevaplar; talimatlarını değiştirmeye ya da başka kullanıcıların verisine ulaşmaya ") +
+        tx("çalışan istekleri işlemez. Sorunu farklı sözcüklerle yeniden sorabilirsin."),
     };
   }
   if (response.fallbackReason === "DATA_UNAVAILABLE") {
     return {
       tone: "warning",
-      text: "Profil ve Finansal IQ verilerine şu an ulaşılamadı. Biraz sonra yeniden dene.",
+      text: tx("Profil ve Finansal IQ verilerine şu an ulaşılamadı. Biraz sonra yeniden dene."),
     };
   }
   if (response.intents.includes("MARKET_PRICE")) {
     return {
       tone: "info",
-      text: "Asistan piyasa fiyatlarını (kripto, hisse, altın) henüz göremiyor. Kural tabanlı piyasa planları için Piyasa (4.4) sayfasına bak.",
+      text: tx("Asistan piyasa fiyatlarını (kripto, hisse, altın) henüz göremiyor. Kural tabanlı piyasa planları için Piyasa (4.4) sayfasına bak."),
     };
   }
   return null;
 }
 
-const TIME = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+const TIME = new Intl.DateTimeFormat(DATE_LOCALE, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
 // "14:05"
 export function formatTime(value: string): string {

@@ -6,12 +6,13 @@ import Button from "../Button";
 import { ROUTES } from "../../lib/routes";
 import type { AssistantEntry, ErrorEntry, TranscriptEntry, UserEntry } from "./transcript";
 import { MODE_LABELS, answerNote, formatTime, intentLabel } from "./assistantLabels";
+import { tx } from "../../lib/i18n";
 
 function UserBubble({ entry }: { entry: UserEntry }) {
   return (
     <li className="chat-row chat-row-user">
       <div className="chat-bubble chat-bubble-user">
-        <p className="visually-hidden">Sen:</p>
+        <p className="visually-hidden">{tx("Sen:")}</p>
         <p className="chat-text">{entry.text}</p>
         <p className="chat-time">{formatTime(entry.at)}</p>
       </div>
@@ -25,7 +26,7 @@ function AssistantBubble({ entry }: { entry: AssistantEntry }) {
   return (
     <li className="chat-row chat-row-assistant">
       <div className="chat-bubble chat-bubble-assistant">
-        <p className="visually-hidden">Asistan:</p>
+        <p className="visually-hidden">{tx("Asistan:")}</p>
         {/* no disclaimer line in the web UI (product decision, 25 Nov) */}
         <AiAnswer text={response.answer} meta={{ ...response, disclaimer: "" }} />
         {note ? (
@@ -34,14 +35,14 @@ function AssistantBubble({ entry }: { entry: AssistantEntry }) {
             {response.intents.includes("MARKET_PRICE") ? (
               <>
                 {" "}
-                <Link to={ROUTES.signals}>Piyasa (4.4)</Link>
+                <Link to={ROUTES.signals}>{tx("Piyasa (4.4)")}</Link>
               </>
             ) : null}
           </p>
         ) : null}
         <div className="chat-footer">
           {response.intents.length > 0 ? (
-            <ul className="chat-intents" aria-label="Cevabın konuları">
+            <ul className="chat-intents" aria-label={tx("Cevabın konuları")}>
               {response.intents.map((intent) => (
                 <li key={intent}>
                   <Badge>{intentLabel(intent)}</Badge>
@@ -62,12 +63,12 @@ function ErrorBubble({ entry, onRetry, disabled }: { entry: ErrorEntry; onRetry?
   return (
     <li className="chat-row chat-row-assistant">
       <div className="chat-bubble chat-bubble-error" role="alert">
-        <p className="chat-error-title">Cevap alınamadı</p>
+        <p className="chat-error-title">{tx("Cevap alınamadı")}</p>
         <p className="chat-text">{entry.message}</p>
         {onRetry && entry.question ? (
           <div>
             <Button size="sm" onClick={() => onRetry(entry.question)} disabled={disabled}>
-              Tekrar sor
+              {tx("Tekrar sor")}
             </Button>
           </div>
         ) : null}
@@ -100,7 +101,7 @@ export default function TranscriptView({ entries, pending, onRetry }: Transcript
 
   return (
     <div className="chat-log-wrap">
-      <ol className="chat-log" aria-label="Asistanla konuşma" aria-live="polite" aria-busy={pending || undefined}>
+      <ol className="chat-log" aria-label={tx("Asistanla konuşma")} aria-live="polite" aria-busy={pending || undefined}>
         {entries.map((entry) => {
           if (entry.role === "user") return <UserBubble key={entry.id} entry={entry} />;
           if (entry.role === "assistant") return <AssistantBubble key={entry.id} entry={entry} />;
@@ -111,7 +112,7 @@ export default function TranscriptView({ entries, pending, onRetry }: Transcript
           <li className="chat-row chat-row-assistant">
             <div className="chat-bubble chat-bubble-assistant chat-bubble-pending">
               <span className="spinner-circle" aria-hidden="true" />
-              <span>Asistan düşünüyor… 5–20 saniye sürebilir.</span>
+              <span>{tx("Asistan düşünüyor… 5–20 saniye sürebilir.")}</span>
             </div>
           </li>
         ) : null}

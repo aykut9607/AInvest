@@ -7,6 +7,7 @@ import ErrorBox from "../ErrorBox";
 import Spinner from "../Spinner";
 import { MODEL_WAIT_LABEL, aiRateLimitMessage } from "../dashboard/dashboardData";
 import { useOnDemand, useRateLimitGate } from "../dashboard/hooks";
+import { tx } from "../../lib/i18n";
 
 export interface AlertsCoachViewProps {
   data: AlertsExplanationResponse | undefined;
@@ -24,15 +25,15 @@ export function AlertsCoachView({ data, loading, error, blocked, onStart, onRate
   return (
     <div className="stack" aria-busy={loading || undefined} data-testid="alerts-coach">
       <div className="cluster">
-        <Button variant="secondary" onClick={onStart} loading={loading} loadingLabel="Açıklanıyor…" disabled={blocked}>
-          {data ? "Yeniden açıklasın" : "Koç bu uyarıları açıklasın"}
+        <Button variant="secondary" onClick={onStart} loading={loading} loadingLabel={tx("Açıklanıyor…")} disabled={blocked}>
+          {data ? tx("Yeniden açıklasın") : tx("Koç bu uyarıları açıklasın")}
         </Button>
         {loading ? <Spinner size="sm" label={MODEL_WAIT_LABEL} /> : null}
       </div>
-      <ErrorBox error={error} title="Açıklama alınamadı" rateLimitMessage={aiRateLimitMessage} onRateLimitDone={onRateLimitDone} />
+      <ErrorBox error={error} title={tx("Açıklama alınamadı")} rateLimitMessage={aiRateLimitMessage} onRateLimitDone={onRateLimitDone} />
       {data ? (
         <div className={loading ? "is-refreshing" : undefined}>
-          <AiAnswer title="Koç" text={data.explanation} meta={data} collapsible />
+          <AiAnswer title={tx("Koç")} text={data.explanation} meta={data} collapsible />
         </div>
       ) : null}
     </div>

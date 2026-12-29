@@ -1,5 +1,6 @@
 import { AI_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "../config";
 import { translateServerMessage } from "../lib/messages";
+import { tx } from "../lib/i18n";
 
 // Errors the API layer throws. HTTP errors with a body are NOT thrown by request(): the caller sees the status and
 // the body and decides (404 is often "nothing yet", not an error).
@@ -20,7 +21,7 @@ export class RateLimitError extends ApiError {
   // epoch ms when a new attempt makes sense (also a handy React key: a new error restarts a countdown)
   readonly retryAt: number;
 
-  constructor(retryAfterSeconds: number, message = `Çok fazla istek gönderildi. ${retryAfterSeconds} saniye sonra tekrar deneyin.`) {
+  constructor(retryAfterSeconds: number, message = tx("Çok fazla istek gönderildi. {0} saniye sonra tekrar deneyin.", retryAfterSeconds)) {
     super(message, 429);
     this.name = "RateLimitError";
     this.retryAfterSeconds = retryAfterSeconds;
@@ -30,7 +31,7 @@ export class RateLimitError extends ApiError {
 
 // the refresh token was refused (or there is no session): the user has to sign in again
 export class SessionExpiredError extends ApiError {
-  constructor(message = "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.") {
+  constructor(message = tx("Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.")) {
     super(message, 401);
     this.name = "SessionExpiredError";
   }
@@ -97,10 +98,10 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     if (options.signal?.aborted && !timedOut) throw err;
     const origin = url.match(/^https?:\/\/[^/]+/)?.[0] ?? url;
     if (timedOut) {
-      throw new ApiError(`İstek zaman aşımına uğradı (${Math.round(timeoutMs / 1000)} sn). ${origin} yanıt vermedi.`);
+      throw new ApiError(tx("İstek zaman aşımına uğradı ({0} sn). {1} yanıt vermedi.", Math.round(timeoutMs / 1000), origin));
     }
     // network error: most likely the gateway is not running
-    throw new ApiError(`${origin} adresine ulaşılamadı. Ağ geçidi (gateway) çalışıyor mu?`);
+    throw new ApiError(tx("{0} adresine ulaşılamadı. Ağ geçidi (gateway) çalışıyor mu?", origin));
   } finally {
     clearTimeout(timer);
     options.signal?.removeEventListener("abort", onCallerAbort);
@@ -120,7 +121,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
   // (a service's own 502, e.g. Finance when IQ fails, has a body with a message and is passed on as usual)
   if (body === null && [502, 503, 504].includes(response.status)) {
     const path = url.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
-    throw new ApiError(`${path} arkasındaki servis yanıt vermiyor (${response.status}). Servis çalışıyor mu?`, response.status);
+    throw new ApiError(tx("{0} arkasındaki servis yanıt vermiyor ({1}). Servis çalışıyor mu?", path, response.status), response.status);
   }
 
   const retryAfter = Number(response.headers.get("Retry-After"));

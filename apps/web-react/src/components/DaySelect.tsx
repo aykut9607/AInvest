@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { tx } from "../lib/i18n";
 
 export interface DaySelectProps {
   label: string;
@@ -13,7 +14,7 @@ export interface DaySelectProps {
 const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1));
 
 // day of the month (1-31) with an empty choice; 31 means the last day in shorter months
-export default function DaySelect({ label, value, onChange, emptyLabel = "Günü yok", hint, name }: DaySelectProps) {
+export default function DaySelect({ label, value, onChange, emptyLabel = tx("Günü yok"), hint, name }: DaySelectProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   return (
@@ -25,7 +26,7 @@ export default function DaySelect({ label, value, onChange, emptyLabel = "Günü
         <option value="">{emptyLabel}</option>
         {DAYS.map((day) => (
           <option key={day} value={day}>
-            Ayın {day}. günü
+            {tx("Ayın")} {day}{tx(". günü")}
           </option>
         ))}
       </select>

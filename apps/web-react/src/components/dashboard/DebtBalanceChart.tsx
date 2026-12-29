@@ -3,33 +3,34 @@ import type { DebtPayoff } from "../../types/api";
 import { axisAmountLabel, ticksWithin, zeroBasedTicks } from "./chartMath";
 import { balanceSeries, type BalancePoint } from "./dashboardData";
 import LineChart, { type ChartTick } from "./LineChart";
+import { tx } from "../../lib/i18n";
 
 function monthLabel(month: number): string {
-  return month === 0 ? "Bugün" : `${month}. ay`;
+  return month === 0 ? tx("Bugün") : tx("{0}. ay", month);
 }
 
 function describeBalance(point: BalancePoint): string {
-  if (point.month === 0) return `Bugün borç ${formatMoney(point.balance)}.`;
-  const parts = [`${point.month}. ay sonunda kalan borç ${formatMoney(point.balance)}`];
-  if (point.interest !== null) parts.push(`bu ay faiz ${formatMoney(point.interest)}`);
-  if (point.principal !== null) parts.push(`anapara ${formatMoney(point.principal)}`);
+  if (point.month === 0) return tx("Bugün borç {0}.", formatMoney(point.balance));
+  const parts = [tx("{0}. ay sonunda kalan borç {1}", point.month, formatMoney(point.balance))];
+  if (point.interest !== null) parts.push(tx("bu ay faiz {0}", formatMoney(point.interest)));
+  if (point.principal !== null) parts.push(tx("anapara {0}", formatMoney(point.principal)));
   return `${parts.join(", ")}.`;
 }
 
 function BalanceTooltip({ point }: { point: BalancePoint }) {
   return (
     <>
-      <p className="chart-tooltip-title">{point.month === 0 ? "Bugün" : `${point.month}. ay sonunda`}</p>
+      <p className="chart-tooltip-title">{point.month === 0 ? tx("Bugün") : tx("{0}. ay sonunda", point.month)}</p>
       <p className="chart-tooltip-value">
         <span className="chart-key-line" aria-hidden="true" />
         <strong>{formatMoney(point.balance)}</strong>
-        <span className="chart-tooltip-name">{point.month === 0 ? "borç" : "kalan borç"}</span>
+        <span className="chart-tooltip-name">{point.month === 0 ? tx("borç") : tx("kalan borç")}</span>
       </p>
       {point.interest !== null && point.principal !== null ? (
         <dl className="chart-tooltip-rows">
-          <dt>Faiz</dt>
+          <dt>{tx("Faiz")}</dt>
           <dd>{formatMoney(point.interest)}</dd>
-          <dt>Anapara</dt>
+          <dt>{tx("Anapara")}</dt>
           <dd>{formatMoney(point.principal)}</dd>
         </dl>
       ) : null}
@@ -53,8 +54,8 @@ export default function DebtBalanceChart({ payoff }: { payoff: DebtPayoff }) {
     ticksWithin(lastMonth, Math.max(2, Math.floor(plotWidth / 90)), true).map((month) => ({ value: month, label: monthLabel(month) }));
 
   const label = payoff.paidOff
-    ? `Kalan borç grafiği: ${formatMoney(payoff.totalDebt)} borç ${lastMonth} ayda sıfıra iniyor.`
-    : `Kalan borç grafiği: ${formatMoney(payoff.totalDebt)} borç ${lastMonth} ay sonunda hâlâ ${formatMoney(series[series.length - 1].balance)}.`;
+    ? tx("Kalan borç grafiği: {0} borç {1} ayda sıfıra iniyor.", formatMoney(payoff.totalDebt), lastMonth)
+    : tx("Kalan borç grafiği: {0} borç {1} ay sonunda hâlâ {2}.", formatMoney(payoff.totalDebt), lastMonth, formatMoney(series[series.length - 1].balance));
 
   return (
     <figure className="chart-figure">
@@ -72,7 +73,7 @@ export default function DebtBalanceChart({ payoff }: { payoff: DebtPayoff }) {
         tooltip={(index) => <BalanceTooltip point={series[index]} />}
       />
       <figcaption className="chart-caption">
-        <span>Yatay eksen ay, dikey eksen kalan borç (TL).</span>
+        <span>{tx("Yatay eksen ay, dikey eksen kalan borç (TL).")}</span>
       </figcaption>
     </figure>
   );

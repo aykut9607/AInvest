@@ -6,6 +6,7 @@ import AmountField from "./AmountField";
 import Button from "./Button";
 import DaySelect from "./DaySelect";
 import Field from "./Field";
+import { tx } from "../lib/i18n";
 
 export interface MonthlyPaymentsEditorProps {
   rows: PaymentRow[];
@@ -41,19 +42,19 @@ export default function MonthlyPaymentsEditor({ rows, onChange }: MonthlyPayment
               const label = ofCategory.length > 1 ? `${info.label} ${index + 1}` : info.label;
               return (
                 <div key={row.key} className="payment-row">
-                  <AmountField name={`${category}-amount-${index}`} label={`${label} tutarı`} value={row.amount} onChange={(amount) => update(row.key, { amount })} />
+                  <AmountField name={`${category}-amount-${index}`} label={tx("{0} tutarı", label)} value={row.amount} onChange={(amount) => update(row.key, { amount })} />
                   <Field
                     name={`${category}-name-${index}`}
-                    label={`${label} açıklaması`}
+                    label={tx("{0} açıklaması", label)}
                     placeholder={info.namePlaceholder}
                     maxLength={60}
                     value={row.name}
                     onChange={(event) => update(row.key, { name: event.target.value })}
                   />
-                  <DaySelect name={`${category}-day-${index}`} label={`${label} ödeme günü`} value={row.dueDay} onChange={(dueDay) => update(row.key, { dueDay })} />
+                  <DaySelect name={`${category}-day-${index}`} label={tx("{0} ödeme günü", label)} value={row.dueDay} onChange={(dueDay) => update(row.key, { dueDay })} />
                   {ofCategory.length > 1 ? (
-                    <Button variant="ghost" size="sm" className="payment-remove" onClick={() => remove(row.key)} aria-label={`${label} kalemini kaldır`}>
-                      Kaldır
+                    <Button variant="ghost" size="sm" className="payment-remove" onClick={() => remove(row.key)} aria-label={tx("{0} kalemini kaldır", label)}>
+                      {tx("Kaldır")}
                     </Button>
                   ) : null}
                 </div>
@@ -61,7 +62,7 @@ export default function MonthlyPaymentsEditor({ rows, onChange }: MonthlyPayment
             })}
             <div>
               <Button variant="ghost" size="sm" onClick={() => add(category)}>
-                + {info.label} kalemi ekle
+                + {info.label} {tx("kalemi ekle")}
               </Button>
             </div>
           </fieldset>
@@ -69,8 +70,7 @@ export default function MonthlyPaymentsEditor({ rows, onChange }: MonthlyPayment
       })}
 
       <p className="payment-totals" data-testid="payment-totals">
-        Aylık gider (kredi hariç): <strong>{formatMoney(totals.expenses)}</strong> · Aylık taksit: <strong>{formatMoney(totals.credit)}</strong> ·
-        Toplam: <strong>{formatMoney(totals.expenses + totals.credit)}</strong>
+        {tx("Aylık gider (kredi hariç):")} <strong>{formatMoney(totals.expenses)}</strong> {tx("· Aylık taksit:")} <strong>{formatMoney(totals.credit)}</strong> {tx("· Toplam:")} <strong>{formatMoney(totals.expenses + totals.credit)}</strong>
       </p>
     </div>
   );

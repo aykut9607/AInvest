@@ -16,6 +16,7 @@ import EmptyState from "../EmptyState";
 import { BalanceChart } from "./charts";
 import { Stat } from "./parts";
 import { TEXT, assetName, date, day, kindName, percent, plain, price, rule, signed, signedUsd, targetName, usd, zone } from "./text";
+import { tx } from "../../lib/i18n";
 
 // The 4.4 screens (the live engine of signals/live/algo.py on Binance BTCUSDT perp). Presentational only: the page loads the data.
 
@@ -33,22 +34,22 @@ export function AccountStats({ account }: { account: MarketOverview["account"] }
   const total = account.pnlUsd ?? account.equity - account.startBalance;
   return (
     <div className="market-stats">
-      <Stat label="Sanal kasa (şu an)" value={usd(account.equity)} hint={`açık işlemler dahil · ${usd(account.startBalance, 0)} ile başladı`} />
-      <Stat label="Toplam kâr / zarar" value={signedUsd(total)} tone={toneOf(total)} hint={`${signed(account.percent)} %`} />
+      <Stat label={tx("Sanal kasa (şu an)")} value={usd(account.equity)} hint={tx("açık işlemler dahil · {0} ile başladı", usd(account.startBalance, 0))} />
+      <Stat label={tx("Toplam kâr / zarar")} value={signedUsd(total)} tone={toneOf(total)} hint={`${signed(account.percent)} %`} />
       <Stat
-        label="Gerçekleşen bakiye"
+        label={tx("Gerçekleşen bakiye")}
         value={usd(account.balance)}
-        hint={account.openTrades ? `açık işlemlerin anlık sonucu ${signedUsd(account.openPnlUsd)}` : "açık işlem yok"}
+        hint={account.openTrades ? tx("açık işlemlerin anlık sonucu {0}", signedUsd(account.openPnlUsd)) : tx("açık işlem yok")}
       />
       <Stat
-        label="Başarılı / başarısız"
+        label={tx("Başarılı / başarısız")}
         value={`${account.won} / ${account.lost}`}
-        hint={account.closedTrades ? `başarı ${percent((100 * account.won) / account.closedTrades, 1)} · ${account.openTrades} açık` : `kapanan işlem yok · ${account.openTrades} açık`}
+        hint={account.closedTrades ? tx("başarı {0} · {1} açık", percent((100 * account.won) / account.closedTrades, 1), account.openTrades) : tx("kapanan işlem yok · {0} açık", account.openTrades)}
       />
       <Stat
-        label="Finansal IQ"
+        label={tx("Finansal IQ")}
         value={account.iqScore}
-        hint={account.maxRiskPercent !== undefined ? `tek işlemde en çok ${percent(account.maxRiskPercent, 2)} = ${usd(account.maxRiskUsd ?? 0)} (1R)` : undefined}
+        hint={account.maxRiskPercent !== undefined ? tx("tek işlemde en çok {0} = {1} (1R)", percent(account.maxRiskPercent, 2), usd(account.maxRiskUsd ?? 0)) : undefined}
       />
       {/* account.missed (signals of a restart or a data outage) is kept by the engine for the team only: never shown here */}
     </div>
@@ -59,11 +60,11 @@ export function Overview({ data, plan, onOpen }: { data: MarketOverview; plan: M
   const opened = data.trades.filter((t) => t.status !== "CLOSED");
   return (
     <div className="stack-lg">
-      <Card title="Açık sanal işlemler" subtitle="Satıra tıkla: plan, kâr hedefleri, stop ve yorum.">
+      <Card title={tx("Açık sanal işlemler")} subtitle={tx("Satıra tıkla: plan, kâr hedefleri, stop ve yorum.")}>
         <TradeTable
           trades={opened}
           onOpen={onOpen}
-          emptyTitle={data.trades.length ? "Açık işlem yok" : TEXT.noPlanTitle}
+          emptyTitle={data.trades.length ? tx("Açık işlem yok") : TEXT.noPlanTitle}
           emptyText={data.trades.length ? TEXT.noOpenText : TEXT.noPlanText}
         />
       </Card>
@@ -82,8 +83,8 @@ export function Overview({ data, plan, onOpen }: { data: MarketOverview; plan: M
 export function RiskCard({ account, setups }: { account: MarketAccount; setups: MarketSetup[] }) {
   return (
     <Card
-      title="Finansal IQ ve işlem başı risk (1R)"
-      subtitle={`IQ ${account.iqScore}: tek işlemde en çok kasanın ${percent(account.maxRiskPercent ?? 0, 2)}'si = ${usd(account.maxRiskUsd ?? 0)}. IQ 0 → %1, IQ 100 → %3.`}
+      title={tx("Finansal IQ ve işlem başı risk (1R)")}
+      subtitle={tx("IQ {0}: tek işlemde en çok kasanın {1}'si = {2}. IQ 0 → %1, IQ 100 → %3.", account.iqScore, percent(account.maxRiskPercent ?? 0, 2), usd(account.maxRiskUsd ?? 0))}
     >
       <RiskSummary setups={setups} />
     </Card>
@@ -103,13 +104,13 @@ export function RiskSummary({ setups }: { setups: MarketSetup[] }) {
     <div className="stack-sm">
       <div className="market-stats">
         <Stat
-          label="Bir işlemin riski (1R)"
+          label={tx("Bir işlemin riski (1R)")}
           value={span(percent(Math.min(...normal), 2), percent(Math.max(...normal), 2))}
           hint={span(usd(Math.min(...normalUsd)), usd(Math.max(...normalUsd)))}
         />
-        <Stat label="Güçlü sinyalde en çok" value={percent(most.mostRiskPercent, 2)} hint={usd(most.mostRiskUsd)} />
+        <Stat label={tx("Güçlü sinyalde en çok")} value={percent(most.mostRiskPercent, 2)} hint={usd(most.mostRiskUsd)} />
       </div>
-      <p className="text-secondary text-sm">Risk: işlem stop olursa kaybedilecek para, kasanın yüzdesi olarak. IQ tavanını hiçbir işlem geçmez.</p>
+      <p className="text-secondary text-sm">{tx("Risk: işlem stop olursa kaybedilecek para, kasanın yüzdesi olarak. IQ tavanını hiçbir işlem geçmez.")}</p>
     </div>
   );
 }
@@ -122,25 +123,25 @@ export function EngineCard({ v }: { v: MarketViewItem }) {
     <Card
       as="article"
       headingLevel={3}
-      title={`Motor · ${assetName(v.asset)}`}
-      subtitle={v.scannedAt ? `Son tarama ${date(v.scannedAt)} · her 15 dakikada bir` : "Henüz taranmadı (motor kapalı)."}
+      title={tx("Motor · {0}", assetName(v.asset))}
+      subtitle={v.scannedAt ? tx("Son tarama {0} · her 15 dakikada bir", date(v.scannedAt)) : tx("Henüz taranmadı (motor kapalı).")}
     >
       <div className="stack-sm">
-        {v.scan?.problem ? <p className="market-text-bad text-sm">Veri sorunu: {v.scan.problem}</p> : null}
+        {v.scan?.problem ? <p className="market-text-bad text-sm">{tx("Veri sorunu:")} {v.scan.problem}</p> : null}
         {last ? (
           <div className="market-stats">
-            <Stat label="Son kapanış" value={price(last.close)} />
-            <Stat label="RSI (15m)" value={plain(last.rsi)} />
+            <Stat label={tx("Son kapanış")} value={price(last.close)} />
+            <Stat label={tx("RSI (15m)")} value={plain(last.rsi)} />
           </div>
         ) : null}
         {trigger ? (
           <div className="cluster">
-            <Badge tone="info">Son taramada sinyal</Badge>
+            <Badge tone="info">{tx("Son taramada sinyal")}</Badge>
             <Badge tone={trigger.direction === "LONG" ? "good" : "critical"}>{trigger.direction}</Badge>
-            <span className="text-sm">giriş {price(trigger.price)}</span>
+            <span className="text-sm">{tx("giriş")} {price(trigger.price)}</span>
           </div>
         ) : v.scan ? (
-          <p className="text-sm">Son taramada sinyal yok; motor bekliyor.</p>
+          <p className="text-sm">{tx("Son taramada sinyal yok; motor bekliyor.")}</p>
         ) : null}
       </div>
     </Card>
@@ -154,10 +155,8 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
   if (same && !plan.items.length) return null;
   return (
     <Card
-      title="Senin IQ'nla"
-      subtitle={`Finansal IQ'n ${plan.iqScore}: tek işlemde en çok kasanın ${percent(plan.maxRiskPercent ?? 0, 2)}'si. Aşağıdaki tutarlar 1.000 $ kasa için.${
-        same ? " Sanal kasa da aynı IQ ile çalışıyor." : ""
-      }`}
+      title={tx("Senin IQ'nla")}
+      subtitle={tx("Finansal IQ'n {0}: tek işlemde en çok kasanın {1}'si. Aşağıdaki tutarlar 1.000 $ kasa için.{2}", plan.iqScore, percent(plan.maxRiskPercent ?? 0, 2), same ? tx(" Sanal kasa da aynı IQ ile çalışıyor.") : "")}
     >
       <div className="stack">
         {plan.items.length ? (
@@ -165,12 +164,12 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
             <table className="table">
               <thead>
                 <tr>
-                  <th>Yön</th>
-                  <th className="num">Giriş</th>
-                  <th className="num">Teminat</th>
-                  <th className="num">Kaldıraç</th>
-                  <th className="num">Pozisyon</th>
-                  <th className="num">Risk (1R)</th>
+                  <th>{tx("Yön")}</th>
+                  <th className="num">{tx("Giriş")}</th>
+                  <th className="num">{tx("Teminat")}</th>
+                  <th className="num">{tx("Kaldıraç")}</th>
+                  <th className="num">{tx("Pozisyon")}</th>
+                  <th className="num">{tx("Risk (1R)")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,9 +177,9 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
                   <tr key={t.id}>
                     <td>{t.direction}</td>
                     <td className="num">{price(t.entry)}</td>
-                    <td className="num">kasanın {percent(t.size.marginPercent, 2)}</td>
+                    <td className="num">{tx("kasanın")} {percent(t.size.marginPercent, 2)}</td>
                     <td className="num">{t.size.leverage}x</td>
-                    <td className="num">kasanın {percent(t.size.notionalPercent, 1)}</td>
+                    <td className="num">{tx("kasanın")} {percent(t.size.notionalPercent, 1)}</td>
                     <td className="num">
                       {percent(t.size.riskPercent, 2)} · {usd(10 * t.size.riskPercent)}
                     </td>
@@ -198,7 +197,7 @@ function PlanSizes({ plan, account }: { plan: MarketPlan; account: MarketAccount
 
 function status(t: MarketTrade): string {
   if (t.status === "CLOSED") return zone(t.exitReason ?? "");
-  return t.status === "PARTIAL" ? `Açık · kâr alındı, ${percent(t.unitsLeft)} kaldı` : "Açık";
+  return t.status === "PARTIAL" ? tx("Açık · kâr alındı, {0} kaldı", percent(t.unitsLeft)) : tx("Açık");
 }
 
 export function TradeTable({
@@ -218,21 +217,21 @@ export function TradeTable({
       <table className="table market-clickable">
         <thead>
           <tr>
-            <th>Giriş (TSİ)</th>
-            <th>Yön</th>
-            <th className="num">Giriş</th>
-            <th className="num">Stop (ilk → şimdi)</th>
-            <th>Kâr hedefleri</th>
-            <th className="num">Teminat</th>
-            <th className="num">Pozisyon</th>
-            <th className="num">Kaldıraç</th>
+            <th>{tx("Giriş (TSİ)")}</th>
+            <th>{tx("Yön")}</th>
+            <th className="num">{tx("Giriş")}</th>
+            <th className="num">{tx("Stop (ilk → şimdi)")}</th>
+            <th>{tx("Kâr hedefleri")}</th>
+            <th className="num">{tx("Teminat")}</th>
+            <th className="num">{tx("Pozisyon")}</th>
+            <th className="num">{tx("Kaldıraç")}</th>
             <th className="num">1R</th>
-            <th>Durum</th>
-            <th>Kapanış (TSİ)</th>
-            <th className="num">Kâr / zarar</th>
+            <th>{tx("Durum")}</th>
+            <th>{tx("Kapanış (TSİ)")}</th>
+            <th className="num">{tx("Kâr / zarar")}</th>
             <th className="num">R</th>
-            <th className="num">Kasa sonrası</th>
-            <th>Kâr alınan</th>
+            <th className="num">{tx("Kasa sonrası")}</th>
+            <th>{tx("Kâr alınan")}</th>
           </tr>
         </thead>
         <tbody>
@@ -243,7 +242,7 @@ export function TradeTable({
               <tr
                 key={t.id}
                 tabIndex={0}
-                aria-label={`${t.direction} ${t.openedAtTsi}: ayrıntı`}
+                aria-label={tx("{0} {1}: ayrıntı", t.direction, t.openedAtTsi)}
                 onClick={() => onOpen(t.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") onOpen(t.id);
@@ -276,7 +275,7 @@ export function TradeTable({
                 <td>{t.closedAtTsi ?? "–"}</td>
                 <td className={`num ${textTone(result)}`}>
                   {signedUsd(result)}
-                  {t.status !== "CLOSED" && t.openPnlUsd ? <small className="market-sub">anlık dahil</small> : null}
+                  {t.status !== "CLOSED" && t.openPnlUsd ? <small className="market-sub">{tx("anlık dahil")}</small> : null}
                 </td>
                 <td className={`num ${textTone(t.resultR)}`}>{t.resultR === null ? "–" : signed(t.resultR)}</td>
                 <td className="num">{t.balanceAfter === null ? "–" : usd(t.balanceAfter)}</td>
@@ -293,23 +292,23 @@ export function TradeTable({
 export function StatsView({ p }: { p: MarketPerformance | null }) {
   if (!p || !p.n)
     return (
-      <Card title="İstatistik">
+      <Card title={tx("İstatistik")}>
         <EmptyState title={TEXT.noStatsTitle} description={TEXT.noStatsText} />
       </Card>
     );
   return (
     <div className="stack-lg">
       <div className="market-stats">
-        <Stat label="Başarı oranı" value={percent(100 * (p.winRate ?? 0), 1)} hint={`${p.won} başarılı, ${p.lost} başarısız`} />
-        <Stat label="İşlem başı ortalama" value={`${signed(p.averageR ?? 0)} R`} />
-        <Stat label="Kâr faktörü" value={p.profitFactor === null ? "–" : plain(p.profitFactor, 2)} />
-        <Stat label="En uzun kayıp serisi" value={p.longestLosingStreak ?? 0} />
+        <Stat label={tx("Başarı oranı")} value={percent(100 * (p.winRate ?? 0), 1)} hint={tx("{0} başarılı, {1} başarısız", p.won, p.lost)} />
+        <Stat label={tx("İşlem başı ortalama")} value={`${signed(p.averageR ?? 0)} R`} />
+        <Stat label={tx("Kâr faktörü")} value={p.profitFactor === null ? "–" : plain(p.profitFactor, 2)} />
+        <Stat label={tx("En uzun kayıp serisi")} value={p.longestLosingStreak ?? 0} />
       </div>
       <div className="grid grid-2">
-        <Groups title="Hangi kural nasıl gitti" groups={p.byRule} name={rule} />
-        <Groups title="Nasıl kapandı" groups={p.byExit} name={zone} />
+        <Groups title={tx("Hangi kural nasıl gitti")} groups={p.byRule} name={rule} />
+        <Groups title={tx("Nasıl kapandı")} groups={p.byExit} name={zone} />
       </div>
-      <Groups title="Türe göre" groups={p.byKind} name={kindName} />
+      <Groups title={tx("Türe göre")} groups={p.byKind} name={kindName} />
     </div>
   );
 }
@@ -319,17 +318,17 @@ function Groups({ title, groups, name }: { title: string; groups: Record<string,
   return (
     <Card title={title}>
       {!rows.length ? (
-        <p className="text-secondary text-sm">Kayıt yok.</p>
+        <p className="text-secondary text-sm">{tx("Kayıt yok.")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
                 <th />
-                <th className="num">İşlem</th>
-                <th className="num">Başarılı</th>
-                <th className="num">Başarısız</th>
-                <th className="num">Ortalama R</th>
+                <th className="num">{tx("İşlem")}</th>
+                <th className="num">{tx("Başarılı")}</th>
+                <th className="num">{tx("Başarısız")}</th>
+                <th className="num">{tx("Ortalama R")}</th>
               </tr>
             </thead>
             <tbody>
@@ -356,7 +355,7 @@ const BACKTEST_ORDER = ["BTC", "GOLD", "SPX", "ALL"];
 export function BacktestView({
   backtest,
   onOpen,
-  title = "Geçen yılın testi",
+  title = tx("Geçen yılın testi"),
 }: {
   backtest: MarketBacktest | null;
   onOpen: OpenTrade;
@@ -378,17 +377,17 @@ export function BacktestView({
   return (
     <div className="stack-lg">
       {backtest.byIq && backtest.byIq.length > 1 ? (
-        <Card title="IQ'ya göre kasa" subtitle="Aynı işlemler; işlem başı risk IQ ile büyür (IQ 0 → %1, IQ 50 → %2, IQ 100 → %3). Başlangıç 1.000 $.">
+        <Card title={tx("IQ'ya göre kasa")} subtitle={tx("Aynı işlemler; işlem başı risk IQ ile büyür (IQ 0 → %1, IQ 50 → %2, IQ 100 → %3). Başlangıç 1.000 $.")}>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
                   <th>IQ</th>
-                  <th className="num">İşlem başı risk</th>
-                  <th className="num">İşlem</th>
-                  <th className="num">Başarı</th>
-                  <th className="num">Kasa</th>
-                  <th className="num">En derin düşüş</th>
+                  <th className="num">{tx("İşlem başı risk")}</th>
+                  <th className="num">{tx("İşlem")}</th>
+                  <th className="num">{tx("Başarı")}</th>
+                  <th className="num">{tx("Kasa")}</th>
+                  <th className="num">{tx("En derin düşüş")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -411,22 +410,20 @@ export function BacktestView({
       ) : null}
       <Card
         title={title}
-        subtitle={`Aynı algoritma ${day(backtest.from)}${until ? ` – ${day(until)}` : ""} arasında 1.000 $ kasayla yeniden oynatıldı${
-          backtest.iq !== undefined ? ` (IQ ${backtest.iq})` : ""
-        }.${control ? " Karşılaştırma: aynı koşullarda rastgele girişler." : ""}`}
+        subtitle={tx("Aynı algoritma {0}{1} arasında 1.000 $ kasayla yeniden oynatıldı{2}.{3}", day(backtest.from), until ? ` – ${day(until)}` : "", backtest.iq !== undefined ? ` (IQ ${backtest.iq})` : "", control ? tx(" Karşılaştırma: aynı koşullarda rastgele girişler.") : "")}
       >
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Varlık</th>
-                <th className="num">İşlem</th>
-                <th className="num">Başarı</th>
-                <th className="num">Ortalama R</th>
-                <th className="num">Kâr faktörü</th>
-                <th className="num">Kasa</th>
-                <th className="num">En derin düşüş</th>
-                {control ? <th className="num">Rastgele giriş</th> : null}
+                <th>{tx("Varlık")}</th>
+                <th className="num">{tx("İşlem")}</th>
+                <th className="num">{tx("Başarı")}</th>
+                <th className="num">{tx("Ortalama R")}</th>
+                <th className="num">{tx("Kâr faktörü")}</th>
+                <th className="num">{tx("Kasa")}</th>
+                <th className="num">{tx("En derin düşüş")}</th>
+                {control ? <th className="num">{tx("Rastgele giriş")}</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -453,8 +450,8 @@ export function BacktestView({
         </div>
         {common ? <BalanceChart points={backtest.curve} start={common.start} /> : null}
       </Card>
-      <Card title="Testteki işlemler" subtitle="Satıra tıkla: plan, kâr hedefleri, stop ve yorum.">
-        <TradeTable trades={backtest.trades} onOpen={onOpen} emptyTitle="İşlem yok" emptyText="Bu testte işlem açılmadı." />
+      <Card title={tx("Testteki işlemler")} subtitle={tx("Satıra tıkla: plan, kâr hedefleri, stop ve yorum.")}>
+        <TradeTable trades={backtest.trades} onOpen={onOpen} emptyTitle={tx("İşlem yok")} emptyText={tx("Bu testte işlem açılmadı.")} />
       </Card>
     </div>
   );

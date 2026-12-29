@@ -19,6 +19,7 @@ import PageHeader from "../components/PageHeader";
 import Spinner from "../components/Spinner";
 import { ROUTES } from "../lib/routes";
 import { useAsync } from "../lib/useAsync";
+import { tx } from "../lib/i18n";
 
 interface DashboardContentProps {
   result: DashboardResult;
@@ -34,12 +35,12 @@ function DashboardContent({ result, justCalculated, latestError }: DashboardCont
   return (
     <>
       {justCalculated ? (
-        <Notice tone="good" title="Skorun güncellendi">
-          Profilin kaydedildi ve Finansal IQ skorun yeniden hesaplandı.
+        <Notice tone="good" title={tx("Skorun güncellendi")}>
+          {tx("Profilin kaydedildi ve Finansal IQ skorun yeniden hesaplandı.")}
         </Notice>
       ) : null}
       {latestError && !result.calculatedAt ? (
-        <Notice tone="warning">Son kayıtlı sonuç alınamadı; az önce hesaplanan skorun gösteriliyor.</Notice>
+        <Notice tone="warning">{tx("Son kayıtlı sonuç alınamadı; az önce hesaplanan skorun gösteriliyor.")}</Notice>
       ) : null}
       <div className="dash-grid">
         <div className="stack">
@@ -69,18 +70,18 @@ export default function DashboardPage() {
   if (result) {
     content = <DashboardContent result={result} justCalculated={fresh !== undefined} latestError={latest.error} />;
   } else if (latest.loading) {
-    content = <Spinner layout="block" label="Hazırlanıyor: Finansal IQ skorun yükleniyor…" />;
+    content = <Spinner layout="block" label={tx("Hazırlanıyor: Finansal IQ skorun yükleniyor…")} />;
   } else if (latest.error) {
-    content = <ErrorBox title="Skorun yüklenemedi" error={latest.error} onRetry={latest.reload} />;
+    content = <ErrorBox title={tx("Skorun yüklenemedi")} error={latest.error} onRetry={latest.reload} />;
   } else {
     content = (
       <Card>
         <EmptyState
-          title="Henüz Finansal IQ skorun yok"
-          description="Gelir, gider, borç ve birikim bilgilerini gir; skorun hesaplanınca faktör dökümü, uyarılar ve gelişimin burada görünür."
+          title={tx("Henüz Finansal IQ skorun yok")}
+          description={tx("Gelir, gider, borç ve birikim bilgilerini gir; skorun hesaplanınca faktör dökümü, uyarılar ve gelişimin burada görünür.")}
           action={
             <Link className="btn btn-primary" to={ROUTES.profile}>
-              Önce finansal profilini gir
+              {tx("Önce finansal profilini gir")}
             </Link>
           }
         />
@@ -90,7 +91,7 @@ export default function DashboardPage() {
 
   return (
     <div className="page dashboard">
-      <PageHeader title="Panel" description="Finansal IQ skorun, faktör dökümü, uyarılar ve skor geçmişin bir arada." />
+      <PageHeader title={tx("Panel")} description={tx("Finansal IQ skorun, faktör dökümü, uyarılar ve skor geçmişin bir arada.")} />
       {content}
     </div>
   );

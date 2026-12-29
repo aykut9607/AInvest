@@ -1,5 +1,6 @@
 // Pure helpers behind the dashboard's SVG charts: scales, ticks, nearest point, label thinning. No DOM, unit tested.
 import { formatNumber } from "../../lib/format";
+import { NUMBER_LOCALE } from "../../lib/i18n";
 
 export type Domain = readonly [number, number];
 
@@ -94,7 +95,7 @@ function round1(value: number): string {
   return String(Math.round(value * 10) / 10);
 }
 
-const COMPACT = new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 });
+const COMPACT = new Intl.NumberFormat(NUMBER_LOCALE, { notation: "compact", maximumFractionDigits: 1 });
 
 // amount axis tick: in full while the axis stays under 10.000 ("2.500"), compact once it reaches it ("30 B", "1,5 Mn")
 export function axisAmountLabel(value: number, axisMax: number): string {

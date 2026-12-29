@@ -13,6 +13,7 @@ import Notice from "../Notice";
 import NotificationAlertList from "./NotificationAlertList";
 import SpendingCashPrompt from "./SpendingCashPrompt";
 import "./notifications.css";
+import { tx } from "../../lib/i18n";
 
 const CATEGORIES = Object.keys(SPENDING_CATEGORY_LABELS) as SpendingCategory[];
 
@@ -41,7 +42,7 @@ export default function SpendingQuickAdd({ onRecorded, onCashUpdated }: { onReco
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!(Number(amount) > 0)) {
-      setAmountError("Harcama tutarı sıfırdan büyük olmalı.");
+      setAmountError(tx("Harcama tutarı sıfırdan büyük olmalı."));
       return;
     }
     setBusy(true);
@@ -68,11 +69,11 @@ export default function SpendingQuickAdd({ onRecorded, onCashUpdated }: { onReco
 
   return (
     <div className="stack">
-      <form className="stack" onSubmit={handleSubmit} noValidate aria-label="Harcama ekle">
+      <form className="stack" onSubmit={handleSubmit} noValidate aria-label={tx("Harcama ekle")}>
         <div className="form-grid">
           <AmountField
             name="spendingAmount"
-            label="Harcama tutarı"
+            label={tx("Harcama tutarı")}
             value={amount}
             onChange={(digits) => {
               setAmount(digits);
@@ -83,7 +84,7 @@ export default function SpendingQuickAdd({ onRecorded, onCashUpdated }: { onReco
           />
           <div className="field">
             <label className="field-label" htmlFor={categoryId}>
-              Ne için?
+              {tx("Ne için?")}
             </label>
             <select id={categoryId} name="spendingCategory" className="select" value={category} onChange={(event) => setCategory(event.target.value as SpendingCategory)}>
               {CATEGORIES.map((value) => (
@@ -93,22 +94,22 @@ export default function SpendingQuickAdd({ onRecorded, onCashUpdated }: { onReco
               ))}
             </select>
           </div>
-          <Field name="spendingNote" label="Not (isteğe bağlı)" placeholder="Telefon, tatil…" maxLength={120} value={note} onChange={(event) => setNote(event.target.value)} />
+          <Field name="spendingNote" label={tx("Not (isteğe bağlı)")} placeholder={tx("Telefon, tatil…")} maxLength={120} value={note} onChange={(event) => setNote(event.target.value)} />
           <div className="field">
             <label className="field-label" htmlFor={dateId}>
-              Tarih
+              {tx("Tarih")}
             </label>
             <input id={dateId} name="spendingDate" type="date" className="input" value={spentOn} max={todayInTurkey()} onChange={(event) => setSpentOn(event.target.value)} />
           </div>
         </div>
         <div className="form-actions">
-          <Button type="submit" variant="primary" loading={busy} loadingLabel="Kontrol ediliyor…">
-            Harcamayı ekle ve kontrol et
+          <Button type="submit" variant="primary" loading={busy} loadingLabel={tx("Kontrol ediliyor…")}>
+            {tx("Harcamayı ekle ve kontrol et")}
           </Button>
         </div>
       </form>
 
-      <ErrorBox error={error} title="Harcama kaydedilemedi" />
+      <ErrorBox error={error} title={tx("Harcama kaydedilemedi")} />
 
       {result ? <SpendingResult result={result} /> : null}
       {result?.summary ? (
@@ -125,25 +126,25 @@ export default function SpendingQuickAdd({ onRecorded, onCashUpdated }: { onReco
 
 function SpendingResult({ result }: { result: Result }) {
   const { recorded, summary } = result;
-  const saved = `${formatMoney(recorded.spending.amount)} harcama kaydedildi.`;
+  const saved = tx("{0} harcama kaydedildi.", formatMoney(recorded.spending.amount));
 
   if (!recorded.alertsAvailable) {
     return (
       <Notice tone="warning" title={saved}>
-        Şu an kontrol edilemedi (profil kayıtlı değil ya da profil servisine ulaşılamıyor). Uyarılar daha sonra{" "}
-        <Link to={ROUTES.notifications}>Bildirimler</Link> sayfasına düşer.
+        {tx("Şu an kontrol edilemedi (profil kayıtlı değil ya da profil servisine ulaşılamıyor). Uyarılar daha sonra")}{" "}
+        <Link to={ROUTES.notifications}>{tx("Bildirimler")}</Link> {tx("sayfasına düşer.")}
       </Notice>
     );
   }
 
   const status = summary ? (
     <p className="text-sm" data-testid="spending-status">
-      Tahmini nakdin şimdi <strong>{formatMoney(summary.cashNow)}</strong>. Bu ay kaydettiğin harcama{" "}
+      {tx("Tahmini nakdin şimdi")} <strong>{formatMoney(summary.cashNow)}</strong>{tx(". Bu ay kaydettiğin harcama")}{" "}
       <strong>{formatMoney(summary.monthSpent)}</strong>
       {summary.monthlyLimit !== null ? (
         <>
           {" "}
-          (aylık limit {formatMoney(summary.monthlyLimit)})
+          {tx("(aylık limit")} {formatMoney(summary.monthlyLimit)})
         </>
       ) : null}
       .
@@ -154,7 +155,7 @@ function SpendingResult({ result }: { result: Result }) {
     return (
       <Notice tone="good" title={saved}>
         <div className="stack-sm">
-          <p>Bu harcamadan sonra yeni bir uyarı yok.</p>
+          <p>{tx("Bu harcamadan sonra yeni bir uyarı yok.")}</p>
           {status}
         </div>
       </Notice>
@@ -163,15 +164,15 @@ function SpendingResult({ result }: { result: Result }) {
 
   return (
     <div className="stack-sm" role="status" aria-live="polite" data-testid="spending-alerts">
-      <Notice tone="warning" title={`${saved} Bu harcamadan sonra ${recorded.newAlerts.length} yeni bildirimin var:`}>
+      <Notice tone="warning" title={tx("{0} Bu harcamadan sonra {1} yeni bildirimin var:", saved, recorded.newAlerts.length)}>
         {status}
       </Notice>
       <NotificationAlertList
-        label="Bu harcamadan sonraki bildirimler"
+        label={tx("Bu harcamadan sonraki bildirimler")}
         alerts={recorded.newAlerts.map((alert) => ({ key: alert.dedupeKey, severity: alert.severity, title: alert.title, message: alert.message }))}
       />
       <p className="text-sm">
-        Hepsi <Link to={ROUTES.notifications}>Bildirimler</Link> sayfasında da duruyor.
+        {tx("Hepsi")} <Link to={ROUTES.notifications}>{tx("Bildirimler")}</Link> {tx("sayfasında da duruyor.")}
       </p>
     </div>
   );

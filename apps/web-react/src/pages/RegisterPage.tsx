@@ -7,6 +7,7 @@ import ErrorBox from "../components/ErrorBox";
 import Field from "../components/Field";
 import { ROUTES } from "../lib/routes";
 import { PASSWORD_MAX, PASSWORD_MIN, validateEmail, validateNewPassword } from "../lib/validation";
+import { tx } from "../lib/i18n";
 
 interface FieldErrors {
   email?: string | null;
@@ -33,7 +34,7 @@ export default function RegisterPage() {
     const errors: FieldErrors = {
       email: validateEmail(email),
       password: validateNewPassword(password),
-      confirm: confirm === password ? null : "Şifreler aynı değil.",
+      confirm: confirm === password ? null : tx("Şifreler aynı değil."),
     };
     setFieldErrors(errors);
     if (errors.email || errors.password || errors.confirm) return;
@@ -52,40 +53,40 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Hesap oluştur"
+      title={tx("Hesap oluştur")}
       footer={
         <>
-          Zaten hesabın var mı? <Link to={ROUTES.login}>Giriş yap</Link>
+          {tx("Zaten hesabın var mı?")} <Link to={ROUTES.login}>{tx("Giriş yap")}</Link>
         </>
       }
     >
-      <form className="form" onSubmit={handleSubmit} noValidate aria-label="Kayıt formu">
+      <form className="form" onSubmit={handleSubmit} noValidate aria-label={tx("Kayıt formu")}>
         <Field
-          label="E-posta"
+          label={tx("E-posta")}
           type="email"
           name="email"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={fieldErrors.email}
-          placeholder="ornek@eposta.com"
+          placeholder={tx("ornek@eposta.com")}
           required
           autoFocus
         />
         <Field
-          label="Şifre"
+          label={tx("Şifre")}
           type="password"
           name="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={fieldErrors.password}
-          hint={`${PASSWORD_MIN}–${PASSWORD_MAX} karakter`}
+          hint={tx("{0}–{1} karakter", PASSWORD_MIN, PASSWORD_MAX)}
           maxLength={PASSWORD_MAX}
           required
         />
         <Field
-          label="Şifre (tekrar)"
+          label={tx("Şifre (tekrar)")}
           type="password"
           name="confirmPassword"
           autoComplete="new-password"
@@ -96,8 +97,8 @@ export default function RegisterPage() {
           required
         />
         <ErrorBox error={error} onRateLimitDone={() => setError(null)} />
-        <Button type="submit" variant="primary" block loading={submitting} loadingLabel="Hesap oluşturuluyor…">
-          Kayıt ol
+        <Button type="submit" variant="primary" block loading={submitting} loadingLabel={tx("Hesap oluşturuluyor…")}>
+          {tx("Kayıt ol")}
         </Button>
       </form>
     </AuthLayout>

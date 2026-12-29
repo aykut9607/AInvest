@@ -9,8 +9,9 @@ import Field from "../components/Field";
 import Notice from "../components/Notice";
 import { ROUTES, type AuthRedirectState } from "../lib/routes";
 import { validateEmail, validateLoginPassword } from "../lib/validation";
+import { tx } from "../lib/i18n";
 
-const loginRateLimitMessage = (seconds: number) => `Çok fazla deneme. ${seconds} saniye sonra tekrar deneyin.`;
+const loginRateLimitMessage = (seconds: number) => tx("Çok fazla deneme. {0} saniye sonra tekrar deneyin.", seconds);
 
 // a "from" that is not an app path (or is an auth page) is ignored
 function safeFrom(state: unknown): string | null {
@@ -62,38 +63,38 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Giriş yap"
+      title={tx("Giriş yap")}
       footer={
         <>
-          Hesabın yok mu? <Link to={ROUTES.register}>Kayıt ol</Link>
+          {tx("Hesabın yok mu?")} <Link to={ROUTES.register}>{tx("Kayıt ol")}</Link>
           <br />
-          <Link to={ROUTES.forgotPassword}>Şifremi unuttum</Link>
+          <Link to={ROUTES.forgotPassword}>{tx("Şifremi unuttum")}</Link>
         </>
       }
     >
-      <form className="form" onSubmit={handleSubmit} noValidate aria-label="Giriş formu">
+      <form className="form" onSubmit={handleSubmit} noValidate aria-label={tx("Giriş formu")}>
         {notice ? (
           <Notice tone="warning">
             {notice}{" "}
             <button type="button" className="btn btn-ghost btn-sm" onClick={clearNotice}>
-              Kapat
+              {tx("Kapat")}
             </button>
           </Notice>
         ) : null}
         <Field
-          label="E-posta"
+          label={tx("E-posta")}
           type="email"
           name="email"
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={fieldErrors.email}
-          placeholder="ornek@eposta.com"
+          placeholder={tx("ornek@eposta.com")}
           required
           autoFocus
         />
         <Field
-          label="Şifre"
+          label={tx("Şifre")}
           type="password"
           name="password"
           autoComplete="current-password"
@@ -103,8 +104,8 @@ export default function LoginPage() {
           required
         />
         <ErrorBox error={error} rateLimitMessage={loginRateLimitMessage} onRateLimitDone={() => setError(null)} />
-        <Button type="submit" variant="primary" block loading={submitting} loadingLabel="Giriş yapılıyor…">
-          Giriş yap
+        <Button type="submit" variant="primary" block loading={submitting} loadingLabel={tx("Giriş yapılıyor…")}>
+          {tx("Giriş yap")}
         </Button>
       </form>
     </AuthLayout>

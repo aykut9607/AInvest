@@ -10,20 +10,22 @@ import Notice from "./Notice";
 import SegmentBadge from "./SegmentBadge";
 import type { Segment } from "../types/api";
 import "./notifications/notifications.css";
+import { tx } from "../lib/i18n";
+import LanguageToggle from "./LanguageToggle";
 
 const NAV_ITEMS = [
-  { to: ROUTES.dashboard, label: "Panel" },
-  { to: ROUTES.profile, label: "Profil" },
-  { to: ROUTES.assistant, label: "Asistan" },
-  { to: ROUTES.portfolio, label: "Portföy" },
-  { to: ROUTES.signals, label: "Piyasa (4.4)" },
-  { to: ROUTES.notifications, label: "Bildirimler" },
+  { to: ROUTES.dashboard, label: tx("Panel") },
+  { to: ROUTES.profile, label: tx("Profil") },
+  { to: ROUTES.assistant, label: tx("Asistan") },
+  { to: ROUTES.portfolio, label: tx("Portföy") },
+  { to: ROUTES.signals, label: tx("Piyasa (4.4)") },
+  { to: ROUTES.notifications, label: tx("Bildirimler") },
 ];
 
 // the admin account has no profile, score or warnings of its own: it sees the user table and the 4.4 page only
 const ADMIN_NAV_ITEMS = [
-  { to: ROUTES.admin, label: "Panel" },
-  { to: ROUTES.signals, label: "Piyasa (4.4)" },
+  { to: ROUTES.admin, label: tx("Panel") },
+  { to: ROUTES.signals, label: tx("Piyasa (4.4)") },
 ];
 const ADMIN_PATHS: string[] = [...ADMIN_NAV_ITEMS.map((item) => item.to), ROUTES.verifyEmail];
 
@@ -72,12 +74,12 @@ function IqChip({ iq }: { iq: { score: number; segment: Segment } | null | undef
   if (iq === null) {
     return (
       <Link to={ROUTES.profile} className="iq-chip" data-testid="iq-chip">
-        IQ: hesapla
+        {tx("IQ: hesapla")}
       </Link>
     );
   }
   return (
-    <Link to={ROUTES.dashboard} className="iq-chip" data-testid="iq-chip" aria-label={`Finansal IQ ${iq.score}`}>
+    <Link to={ROUTES.dashboard} className="iq-chip" data-testid="iq-chip" aria-label={tx("Finansal IQ {0}", iq.score)}>
       IQ <strong>{iq.score}</strong> <SegmentBadge segment={iq.segment} />
     </Link>
   );
@@ -93,7 +95,7 @@ function NavItems({ onNavigate, unread, admin }: { onNavigate?: () => void; unre
             {item.to === ROUTES.notifications && unread > 0 ? (
               <span className="nav-count" data-testid="nav-unread">
                 {unread > 99 ? "99+" : unread}
-                <span className="visually-hidden"> okunmamış</span>
+                <span className="visually-hidden"> {tx("okunmamış")}</span>
               </span>
             ) : null}
           </NavLink>
@@ -129,13 +131,13 @@ function VerifyReminder() {
   };
   return (
     <div className="verify-reminder" data-testid="verify-reminder">
-      <Notice tone="warning" title="E-posta adresin doğrulanmadı">
-        Doğrularsan şifreni unuttuğunda sıfırlama kodu sana ulaşır.{" "}
+      <Notice tone="warning" title={tx("E-posta adresin doğrulanmadı")}>
+        {tx("Doğrularsan şifreni unuttuğunda sıfırlama kodu sana ulaşır.")}{" "}
         <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.verifyEmail, { state: { sendCode: true } })}>
-          Doğrula
+          {tx("Doğrula")}
         </Button>{" "}
         <Button variant="ghost" size="sm" onClick={dismiss}>
-          Sonra
+          {tx("Sonra")}
         </Button>
       </Notice>
     </div>
@@ -173,17 +175,17 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
-        İçeriğe geç
+        {tx("İçeriğe geç")}
       </a>
       <header className="app-header">
         <div className="app-header-inner">
-          <Link to={admin ? ROUTES.admin : ROUTES.dashboard} className="brand" aria-label="AInvest ana sayfa">
+          <Link to={admin ? ROUTES.admin : ROUTES.dashboard} className="brand" aria-label={tx("AInvest ana sayfa")}>
             <span className="brand-mark" aria-hidden="true">
               AI
             </span>
             AInvest
           </Link>
-          <nav className="app-nav" aria-label="Ana menü">
+          <nav className="app-nav" aria-label={tx("Ana menü")}>
             <NavItems unread={unread} admin={admin} />
           </nav>
           <div className="app-user">
@@ -191,8 +193,9 @@ export default function Layout() {
             <span className="app-user-email" title={session?.email}>
               {session?.email}
             </span>
+            <LanguageToggle className="app-user-language" />
             <Button variant="ghost" size="sm" onClick={handleLogout}>
-              Çıkış
+              {tx("Çıkış")}
             </Button>
             <Button
               variant="secondary"
@@ -202,14 +205,17 @@ export default function Layout() {
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
             >
-              {menuOpen ? "Kapat" : "Menü"}
+              {menuOpen ? tx("Kapat") : tx("Menü")}
             </Button>
           </div>
         </div>
         {menuOpen ? (
-          <nav id="mobile-menu" className="app-nav-mobile" aria-label="Ana menü (mobil)">
+          <nav id="mobile-menu" className="app-nav-mobile" aria-label={tx("Ana menü (mobil)")}>
             <NavItems unread={unread} admin={admin} onNavigate={() => setMenuOpen(false)} />
-            {session?.email ? <p className="app-nav-mobile-email">{session.email}</p> : null}
+            <div className="app-nav-mobile-foot">
+              {session?.email ? <p className="app-nav-mobile-email">{session.email}</p> : null}
+              <LanguageToggle />
+            </div>
           </nav>
         ) : null}
       </header>

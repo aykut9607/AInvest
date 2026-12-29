@@ -2,6 +2,7 @@
 // the interest input. No React, no fetch; unit tested in dashboardData.test.ts.
 import { formatDateTime, formatNumber, formatShortDate, formatSigned } from "../../lib/format";
 import type { AiStatus, Alert, DebtPayoff, FactorBreakdown, IqCalculation, IqResult, IqTrendPoint, Segment, Severity } from "../../types/api";
+import { DATE_LOCALE, tx } from "../../lib/i18n";
 
 // ---- the result on screen ------------------------------------------------------------------------------------------
 
@@ -82,11 +83,11 @@ export interface AiStatusLine {
 export function aiStatusLine(status: AiStatus | null): AiStatusLine | null {
   switch (status) {
     case "PENDING_AI":
-      return { tone: "info", label: "Açıklama hazırlanıyor", text: "Koç bu sonucu kendiliğinden açıklıyor; birazdan hazır olur." };
+      return { tone: "info", label: tx("Açıklama hazırlanıyor"), text: tx("Koç bu sonucu kendiliğinden açıklıyor; birazdan hazır olur.") };
     case "COMPLETE":
-      return { tone: "good", label: "Açıklama hazır", text: "Koç bu sonucu kendiliğinden açıkladı." };
+      return { tone: "good", label: tx("Açıklama hazır"), text: tx("Koç bu sonucu kendiliğinden açıkladı.") };
     case "INVALIDATED":
-      return { tone: "warning", label: "Açıklama geçersiz, yeniden hesapla", text: "Bu sonuç için açıklama yazılamadı." };
+      return { tone: "warning", label: tx("Açıklama geçersiz, yeniden hesapla"), text: tx("Bu sonuç için açıklama yazılamadı.") };
     default:
       return null;
   }
@@ -96,7 +97,7 @@ export function aiStatusLine(status: AiStatus | null): AiStatusLine | null {
 
 export type FactorTone = "good" | "warning" | "critical";
 
-export const FACTOR_TONE_LABELS: Record<FactorTone, string> = { good: "güçlü", warning: "orta", critical: "zayıf" };
+export const FACTOR_TONE_LABELS: Record<FactorTone, string> = { good: tx("güçlü"), warning: tx("orta"), critical: tx("zayıf") };
 
 // share of the maximum, clamped to 0..1
 export function factorRatio(points: number, max: number): number {
@@ -126,16 +127,16 @@ export function sortAlerts(alerts: readonly Alert[]): Alert[] {
 }
 
 // shown while the local model writes an explanation (about 5–20 seconds on the live server)
-export const MODEL_WAIT_LABEL = "Model düşünüyor, bu 5–20 saniye sürebilir";
+export const MODEL_WAIT_LABEL = tx("Model düşünüyor, bu 5–20 saniye sürebilir");
 
 // the countdown text for a 429 on /ai/* (10 requests a minute per user)
 export function aiRateLimitMessage(seconds: number): string {
-  return `Yapay zekâ için dakikalık istek sınırına ulaşıldı. ${seconds} saniye sonra tekrar deneyebilirsin.`;
+  return tx("Yapay zekâ için dakikalık istek sınırına ulaşıldı. {0} saniye sonra tekrar deneyebilirsin.", seconds);
 }
 
 // ---- trend ---------------------------------------------------------------------------------------------------------
 
-const TIME = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+const TIME = new Intl.DateTimeFormat(DATE_LOCALE, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
 // "01.11.2026 12:00" (table rows: short enough for a phone)
 export function formatShortDateTime(value: string): string {
@@ -175,16 +176,16 @@ export function trendRows(points: readonly IqTrendPoint[]): TrendRow[] {
 
 // read by screen readers for the point the keyboard / pointer is on
 export function describeTrendPoint(point: IqTrendPoint): string {
-  return `${formatDateTime(point.calculatedAt)}: skor ${point.score}, değişim ${formatChange(point.scoreChange)}, 3'lü ortalama ${formatAverage(point.movingAverage3)}.`;
+  return tx("{0}: skor {1}, değişim {2}, 3'lü ortalama {3}.", formatDateTime(point.calculatedAt), point.score, formatChange(point.scoreChange), formatAverage(point.movingAverage3));
 }
 
 // accessible name of the trend chart (the table view carries every value)
 export function trendSummary(points: readonly IqTrendPoint[]): string {
-  if (points.length === 0) return "Skor geçmişi yok.";
+  if (points.length === 0) return tx("Skor geçmişi yok.");
   const scores = points.map((p) => p.score);
   const first = points[0].score;
   const last = points[points.length - 1].score;
-  return `Skor geçmişi grafiği, ${points.length} hesaplama: ilk skor ${first}, son skor ${last}, en düşük ${Math.min(...scores)}, en yüksek ${Math.max(...scores)}.`;
+  return tx("Skor geçmişi grafiği, {0} hesaplama: ilk skor {1}, son skor {2}, en düşük {3}, en yüksek {4}.", points.length, first, last, Math.min(...scores), Math.max(...scores));
 }
 
 
@@ -209,11 +210,11 @@ export type PercentParse = { ok: true; value: number } | { ok: false; error: str
 export function parsePercentInput(text: string): PercentParse {
   const trimmed = text.trim().replace(/^%/, "").trim();
   if (!/^\d{1,3}([.,]\d{1,4})?$/.test(trimmed)) {
-    return { ok: false, error: "Aylık faiz oranını 0 ile 100 arasında bir sayı olarak yaz (ör. 3,5)." };
+    return { ok: false, error: tx("Aylık faiz oranını 0 ile 100 arasında bir sayı olarak yaz (ör. 3,5).") };
   }
   const value = Number(trimmed.replace(",", "."));
   if (!(value >= 0 && value <= 100)) {
-    return { ok: false, error: "Aylık faiz oranı 0 ile 100 arasında olmalı." };
+    return { ok: false, error: tx("Aylık faiz oranı 0 ile 100 arasında olmalı.") };
   }
   return { ok: true, value };
 }
@@ -230,10 +231,10 @@ export function percentToText(percent: number): string {
 
 // 13 -> "13 ay (1 yıl 1 ay)", 24 -> "24 ay (2 yıl)", 7 -> "7 ay"
 export function formatMonths(months: number): string {
-  if (months < 12) return `${months} ay`;
+  if (months < 12) return tx("{0} ay", months);
   const years = Math.floor(months / 12);
   const rest = months % 12;
-  return `${months} ay (${years} yıl${rest > 0 ? ` ${rest} ay` : ""})`;
+  return tx("{0} ay ({1} yıl{2})", months, years, rest > 0 ? tx(" {0} ay", rest) : "");
 }
 
 export interface BalancePoint {

@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import Card from "./Card";
+import LanguageToggle from "./LanguageToggle";
+import { tx } from "../lib/i18n";
 
 export interface AuthLayoutProps {
   title: string;
@@ -23,12 +25,13 @@ export default function AuthLayout({ title, children, footer }: AuthLayoutProps)
           </span>
           AInvest
         </span>
-        <p className="text-secondary">Finansal IQ skorunu öğren, AI koçundan açıklamasını dinle.</p>
+        <p className="text-secondary">{tx("Finansal IQ skorunu öğren, AI koçundan açıklamasını dinle.")}</p>
       </div>
       <Card className="auth-card" title={title} headingLevel={1}>
         {children}
       </Card>
       {footer ? <p className="auth-switch">{footer}</p> : null}
+      <LanguageToggle />
     </main>
   );
 }

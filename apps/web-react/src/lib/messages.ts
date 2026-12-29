@@ -1,5 +1,7 @@
 // The services answer in English (Identity, Finance Profile and Financial IQ Messages.cs, the AI service's own
 // errors); the UI is Turkish. Known messages are translated here, anything unknown is shown as it came.
+// In the English interface the services' own messages are shown.
+import { lang } from "./i18n";
 
 const EXACT: Record<string, string> = {
   // Identity (RegisterRequest/LoginRequest validation, GlobalExceptionHandler, AuthService)
@@ -62,17 +64,23 @@ const EXACT: Record<string, string> = {
   "Notification not found.": "Bildirim bulunamadı.",
 };
 
-const PREFIX: [string, string][] = [
+// messages that need other words in the English interface
+const ENGLISH: Record<string, string> = {
+  "spentOn cannot be in the future.": "The spending date cannot be in the future.",
+  "spentOn can be at most 366 days ago.": "The spending date can be at most one year ago.",
+};
+
+const PREFIX: [string, string, string][] = [
   // "Email already registered: someone@example.com"
-  ["Email already registered", "Bu e-posta adresiyle kayıtlı bir hesap zaten var."],
+  ["Email already registered", "Bu e-posta adresiyle kayıtlı bir hesap zaten var.", "There is already an account with this e-mail address."],
 ];
 
 function translateOne(message: string): string {
   const trimmed = message.trim();
-  const exact = EXACT[trimmed] ?? EXACT[trimmed.replace(/\.$/, "")] ?? EXACT[`${trimmed}.`];
-  if (exact) return exact;
   const prefix = PREFIX.find(([start]) => trimmed.startsWith(start));
-  return prefix ? prefix[1] : trimmed;
+  if (lang === "en") return prefix?.[2] ?? ENGLISH[trimmed] ?? trimmed;
+  const exact = EXACT[trimmed] ?? EXACT[trimmed.replace(/\.$/, "")] ?? EXACT[`${trimmed}.`];
+  return exact ?? prefix?.[1] ?? trimmed;
 }
 
 // Identity joins several validation messages with "; " (sorted), so each part is translated on its own

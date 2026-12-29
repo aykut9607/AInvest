@@ -1,6 +1,7 @@
 import { fallbackReasonLabel } from "../lib/labels";
 import type { AiTextMeta, FallbackReason } from "../types/api";
 import Badge, { type BadgeTone } from "./Badge";
+import { tx } from "../lib/i18n";
 
 export interface AiAnswerProps {
   // explanation / answer text from the AI response
@@ -33,14 +34,14 @@ export default function AiAnswer({ text, meta, title, collapsible = false }: AiA
       {title ? <h3>{title}</h3> : null}
       <div className="ai-answer-meta">
         {meta.fallbackUsed ? (
-          <Badge tone={fallbackTone} dot title="Modelin cevabı yerine kodun ürettiği sabit cevap gösterildi.">
-            Şablon cevap{reason ? `: ${fallbackReasonLabel(reason)}` : ""}
+          <Badge tone={fallbackTone} dot title={tx("Modelin cevabı yerine kodun ürettiği sabit cevap gösterildi.")}>
+            {tx("Şablon cevap")}{reason ? `: ${fallbackReasonLabel(reason)}` : ""}
           </Badge>
         ) : null}
-        {meta.model ? <Badge title="Cevabı yazan model">Model: {meta.model}</Badge> : null}
+        {meta.model ? <Badge title={tx("Cevabı yazan model")}>{tx("Model:")} {meta.model}</Badge> : null}
         {meta.numbersVerified ? (
-          <Badge tone="good" dot title="Metindeki her sayı hesaplanan veride de var.">
-            Sayılar doğrulandı
+          <Badge tone="good" dot title={tx("Metindeki her sayı hesaplanan veride de var.")}>
+            {tx("Sayılar doğrulandı")}
           </Badge>
         ) : null}
       </div>
@@ -52,8 +53,8 @@ export default function AiAnswer({ text, meta, title, collapsible = false }: AiA
         {collapsible && paragraphs.length > 1 ? (
           <details className="ai-answer-more">
             <summary>
-              <span className="ai-answer-more-open">Devamını oku ({paragraphs.length - 1} paragraf)</span>
-              <span className="ai-answer-more-close">Kısalt</span>
+              <span className="ai-answer-more-open">{tx("Devamını oku (")}{paragraphs.length - 1} {tx("paragraf)")}</span>
+              <span className="ai-answer-more-close">{tx("Kısalt")}</span>
             </summary>
             {paragraphs.slice(1).map((paragraph, index) => (
               <p key={index}>{paragraph}</p>

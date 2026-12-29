@@ -6,6 +6,7 @@ import AmountField from "../AmountField";
 import Button from "../Button";
 import ErrorBox from "../ErrorBox";
 import Notice from "../Notice";
+import { tx } from "../../lib/i18n";
 
 export interface SpendingCashPromptProps {
   // the Notification Service's cash estimate for today, this spending already taken off
@@ -58,30 +59,29 @@ export default function SpendingCashPrompt({ cashNow, cashAsOf, onUpdated }: Spe
   };
 
   if (updated) return <SpendingCashUpdated {...updated} />;
-  if (skipped) return <p className="text-sm text-muted">Nakit birikimin ve skorun değişmedi.</p>;
+  if (skipped) return <p className="text-sm text-muted">{tx("Nakit birikimin ve skorun değişmedi.")}</p>;
 
   return (
-    <form className="notif-cash" onSubmit={handleSubmit} noValidate aria-label="Nakit birikimini güncelle" data-testid="spending-cash-prompt">
-      <p className="notif-title">Finansal IQ skorun da güncellensin mi?</p>
+    <form className="notif-cash" onSubmit={handleSubmit} noValidate aria-label={tx("Nakit birikimini güncelle")} data-testid="spending-cash-prompt">
+      <p className="notif-title">{tx("Finansal IQ skorun da güncellensin mi?")}</p>
       <p className="text-sm">
-        Bu harcamayı birikiminden yaptıysan nakit birikimini güncelleyelim, skorun yeniden hesaplansın. Kredi kartıyla
-        ödediysen değiştirmene gerek yok.
+        {tx("Bu harcamayı birikiminden yaptıysan nakit birikimini güncelleyelim, skorun yeniden hesaplansın. Kredi kartıyla ödediysen değiştirmene gerek yok.")}
       </p>
       <AmountField
         name="cashAfterSpending"
-        label="Şu anki nakit birikimin"
-        hint={`${formatShortDate(cashAsOf)} tarihli profilinden bugüne tahmin ettik, bu harcama düşüldü. Farklıysa düzelt.`}
+        label={tx("Şu anki nakit birikimin")}
+        hint={tx("{0} tarihli profilinden bugüne tahmin ettik, bu harcama düşüldü. Farklıysa düzelt.", formatShortDate(cashAsOf))}
         value={cash}
         onChange={setCash}
       />
-      <ErrorBox error={error} title={cashSaved ? "Nakit birikimin güncellendi, ancak skor hesaplanamadı" : "Nakit birikimin güncellenemedi"} />
+      <ErrorBox error={error} title={cashSaved ? tx("Nakit birikimin güncellendi, ancak skor hesaplanamadı") : tx("Nakit birikimin güncellenemedi")} />
       <div className="form-actions">
-        <Button type="submit" variant="primary" loading={busy} loadingLabel="Hesaplanıyor…">
-          Güncelle ve skoru hesapla
+        <Button type="submit" variant="primary" loading={busy} loadingLabel={tx("Hesaplanıyor…")}>
+          {tx("Güncelle ve skoru hesapla")}
         </Button>
         {!cashSaved ? (
           <Button type="button" variant="ghost" disabled={busy} onClick={() => setSkipped(true)}>
-            Hayır, aynı kalsın
+            {tx("Hayır, aynı kalsın")}
           </Button>
         ) : null}
       </div>
@@ -91,16 +91,16 @@ export default function SpendingCashPrompt({ cashNow, cashAsOf, onUpdated }: Spe
 
 export function SpendingCashUpdated({ cash, before, after }: Updated) {
   return (
-    <Notice tone="good" title={`Nakit birikimin ${formatMoney(cash)} olarak güncellendi.`}>
+    <Notice tone="good" title={tx("Nakit birikimin {0} olarak güncellendi.", formatMoney(cash))}>
       <p data-testid="spending-iq-change">
         {before === null || before === after ? (
           <>
-            Finansal IQ skorun <strong>{after}</strong>
-            {before === after ? ", değişmedi." : "."}
+            {tx("Finansal IQ skorun")} <strong>{after}</strong>
+            {before === after ? tx(", değişmedi.") : "."}
           </>
         ) : (
           <>
-            Finansal IQ skorun <strong>{before}</strong> → <strong>{after}</strong>.
+            {tx("Finansal IQ skorun")} <strong>{before}</strong> → <strong>{after}</strong>.
           </>
         )}
       </p>

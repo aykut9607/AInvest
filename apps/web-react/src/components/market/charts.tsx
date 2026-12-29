@@ -1,6 +1,7 @@
 import { useState, type PointerEvent } from "react";
 import type { MarketTrade } from "../../types/market";
 import { day, percent, price, usd, zone } from "./text";
+import { tx } from "../../lib/i18n";
 
 // Ported from Aykut's src/portfolio/charts.tsx; colours come from tokens.css (market.css).
 
@@ -34,7 +35,7 @@ export function BalanceChart({ points, start }: { points: { time: number; balanc
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Kasa ${usd(start)} ile başladı, ${usd(values[values.length - 1])} ile bitti`}
+        aria-label={tx("Kasa {0} ile başladı, {1} ile bitti", usd(start), usd(values[values.length - 1]))}
         onPointerMove={move}
         onPointerLeave={() => setAt(null)}
       >
@@ -59,7 +60,7 @@ export function BalanceChart({ points, start }: { points: { time: number; balanc
           </>
         )}
       </svg>
-      <figcaption>{point ? `${day(point.time)} · kasa ${usd(point.balance)}` : "Her nokta kapanan bir işlem. Üzerine gel."}</figcaption>
+      <figcaption>{point ? tx("{0} · kasa {1}", day(point.time), usd(point.balance)) : tx("Her nokta kapanan bir işlem. Üzerine gel.")}</figcaption>
     </figure>
   );
 }
@@ -97,7 +98,7 @@ export function PlanLine({ trade: raw }: { trade: MarketTrade }) {
     rows[marks.indexOf(m)] = row;
   }
   return (
-    <svg viewBox={`0 0 ${W} 190`} className="market-plan" role="img" aria-label="İşlem planı">
+    <svg viewBox={`0 0 ${W} 190`} className="market-plan" role="img" aria-label={tx("İşlem planı")}>
       <line x1={x(trade.stop)} x2={x(trade.entry)} y1="50" y2="50" className="market-plan-risk" />
       <line x1={x(trade.entry)} x2={x(trade.steps[trade.steps.length - 1].price)} y1="50" y2="50" className="market-plan-reward" />
       <line x1={x(trade.entry)} x2={x(bestInside)} y1="50" y2="50" className="market-plan-best" />
@@ -121,7 +122,7 @@ export function PlanLine({ trade: raw }: { trade: MarketTrade }) {
         );
       })}
       <text x={x(bestInside)} y="28" textAnchor={anchorOf(x(bestInside))} className="market-plan-top">
-        en iyi {percent(trade.maxProfit.roiPercent)}
+        {tx("en iyi")} {percent(trade.maxProfit.roiPercent)}
       </text>
     </svg>
   );

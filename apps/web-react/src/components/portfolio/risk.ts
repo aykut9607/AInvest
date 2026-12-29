@@ -3,6 +3,7 @@
 // rejected by the Portfolio Service. The wording stays neutral: no "you said HIGH but..." messages.
 import { LEVEL_LABELS } from "../../lib/labels";
 import type { RiskLevel, Segment } from "../../types/api";
+import { tx } from "../../lib/i18n";
 
 export const RISK_LEVELS: RiskLevel[] = ["LOW", "MEDIUM", "HIGH"];
 
@@ -25,16 +26,16 @@ export function clampRisk(level: RiskLevel | null, ceiling: RiskLevel): RiskLeve
   return isRiskAllowed(level, ceiling) ? level : ceiling;
 }
 
-export const RISK_TITLES: Record<RiskLevel, string> = { LOW: "Düşük", MEDIUM: "Orta", HIGH: "Yüksek" };
+export const RISK_TITLES: Record<RiskLevel, string> = { LOW: tx("Düşük"), MEDIUM: tx("Orta"), HIGH: tx("Yüksek") };
 
 export const RISK_DESCRIPTIONS: Record<RiskLevel, string> = {
-  LOW: "Daha az dalgalanma; korunaklı varlıklara ağırlık.",
-  MEDIUM: "Korunaklı ve dalgalı varlıklar arasında denge.",
-  HIGH: "Daha çok dalgalanma; getiri beklentisi de kayıp riski de daha yüksek.",
+  LOW: tx("Daha az dalgalanma; korunaklı varlıklara ağırlık."),
+  MEDIUM: tx("Korunaklı ve dalgalı varlıklar arasında denge."),
+  HIGH: tx("Daha çok dalgalanma; getiri beklentisi de kayıp riski de daha yüksek."),
 };
 
 // neutral note under the levels
 export function ceilingNote(ceiling: RiskLevel): string {
-  if (ceiling === "HIGH") return "Finansal IQ segmentin üç risk seviyesinin hepsine izin veriyor.";
-  return `IQ segmentin şu an en fazla ${LEVEL_LABELS[ceiling]} seviyesine izin veriyor; skorun yükseldikçe açılır.`;
+  if (ceiling === "HIGH") return tx("Finansal IQ segmentin üç risk seviyesinin hepsine izin veriyor.");
+  return tx("IQ segmentin şu an en fazla {0} seviyesine izin veriyor; skorun yükseldikçe açılır.", LEVEL_LABELS[ceiling]);
 }

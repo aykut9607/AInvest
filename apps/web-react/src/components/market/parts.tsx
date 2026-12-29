@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { MarketCategory } from "../../types/market";
 import { plain, rule } from "./text";
+import { tx } from "../../lib/i18n";
 
 // small building blocks of the 4.4 screens (Ahmet's shared Card/Badge/EmptyState cover the rest)
 
@@ -54,7 +55,7 @@ export function ScoreBars({ categories, total }: { categories: Record<string, Ma
             {name}
             <small>
               {rule(c.rule)} · {c.frame}
-              {c.also?.length ? ` · ${c.also.join(", ")} de destekliyor` : ""}
+              {c.also?.length ? tx(" · {0} de destekliyor", c.also.join(", ")) : ""}
             </small>
           </span>
           <i>
@@ -64,7 +65,7 @@ export function ScoreBars({ categories, total }: { categories: Record<string, Ma
         </div>
       ))}
       <div className="market-bars-total">
-        <span>Toplam puan</span>
+        <span>{tx("Toplam puan")}</span>
         <i />
         <em>{plain(total)}</em>
       </div>

@@ -2,6 +2,7 @@ import type { ApiResult, IqResult, IqTrendPoint, ScoringRules } from "../types/a
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { parseFactorBreakdown } from "./financeApi";
 import { errorFrom, type CallOptions } from "./http";
+import { tx } from "../lib/i18n";
 
 // Financial IQ through the gateway: only GET {userId}/latest, {userId}/history (own user only) and scoring-rules.
 // Calculating goes through Finance Profile (financeApi.calculateIq).
@@ -23,7 +24,7 @@ export async function getLatestIq(options: CallOptions = {}): Promise<IqResult |
   const response = await authorizedRequest<ApiResult<IqResult>>(`${iqPath()}/latest`, options);
   if (response.status === 404) return null;
   const data = response.body?.data;
-  if (response.status !== 200 || !data) throw errorFrom(response, "Son Finansal IQ sonucu yüklenemedi.");
+  if (response.status !== 200 || !data) throw errorFrom(response, tx("Son Finansal IQ sonucu yüklenemedi."));
   return { ...data, factorBreakdown: parseFactorBreakdown(data.factorBreakdown) };
 }
 
@@ -33,7 +34,7 @@ export async function getIqHistory(take = 12, options: CallOptions = {}): Promis
   const response = await authorizedRequest<ApiResult<IqTrendPoint[]>>(`${iqPath()}/history?take=${count}`, options);
   if (response.status === 404) return [];
   if (response.status !== 200 || !Array.isArray(response.body?.data)) {
-    throw errorFrom(response, "Skor geçmişi yüklenemedi.");
+    throw errorFrom(response, tx("Skor geçmişi yüklenemedi."));
   }
   return response.body.data;
 }
@@ -41,6 +42,6 @@ export async function getIqHistory(take = 12, options: CallOptions = {}): Promis
 // the active scoring version with its full rule set (segments, factor tiers, special rules)
 export async function getScoringRules(options: CallOptions = {}): Promise<ScoringRules> {
   const response = await authorizedRequest<ApiResult<ScoringRules>>("/api/financial-iq/scoring-rules/current", options);
-  if (response.status !== 200 || !response.body?.data) throw errorFrom(response, "Skor kuralları yüklenemedi.");
+  if (response.status !== 200 || !response.body?.data) throw errorFrom(response, tx("Skor kuralları yüklenemedi."));
   return response.body.data;
 }

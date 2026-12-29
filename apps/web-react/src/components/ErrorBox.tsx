@@ -3,6 +3,7 @@ import { RateLimitError } from "../api/http";
 import { errorMessage } from "../lib/errors";
 import Button from "./Button";
 import RateLimitNotice from "./RateLimitNotice";
+import { tx } from "../lib/i18n";
 
 export interface ErrorBoxProps {
   // anything a call threw (ApiError, RateLimitError, SessionExpiredError, string); null/undefined renders nothing
@@ -22,7 +23,7 @@ export default function ErrorBox({
   error,
   title,
   onRetry,
-  retryLabel = "Tekrar dene",
+  retryLabel = tx("Tekrar dene"),
   rateLimitMessage,
   onRateLimitDone,
   children,

@@ -1,7 +1,8 @@
 import { renderToString as renderRaw } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { NewsResearch } from "../../types/market";
-import { NewsResearchBody, NewsResearchCard, RESEARCH_INTRO } from "./NewsResearch";
+import { NewsResearchBody, NewsResearchCard } from "./NewsResearch";
+import { RESEARCH_INTRO } from "./text";
 import { pValue } from "./text";
 
 // server render without the <!-- --> markers React puts between adjacent text nodes

@@ -8,6 +8,7 @@ import type {
 } from "../types/notification";
 import { authorizedRequest, currentUserId } from "./authorizedRequest";
 import { errorFrom, type CallOptions } from "./http";
+import { tx } from "../lib/i18n";
 
 // Notification Service through the gateway: /api/notifications/{userId}/** only for the token's own user (403).
 // Plain JSON answers (no { data, success } envelope), errors as { message }.
@@ -28,7 +29,7 @@ export function notifyInboxChanged() {
 export async function getAlerts(options: CallOptions = {}): Promise<AlertsSummary | null> {
   const response = await authorizedRequest<AlertsSummary>(`${base()}/alerts`, options);
   if (response.status === 404) return null;
-  if (response.status !== 200 || !response.body) throw errorFrom(response, "Uyarılar yüklenemedi.");
+  if (response.status !== 200 || !response.body) throw errorFrom(response, tx("Uyarılar yüklenemedi."));
   // new warnings were written to the inbox by this call
   if (response.body.newCount > 0) notifyInboxChanged();
   return response.body;
@@ -45,7 +46,7 @@ export async function recordSpending(input: SpendingInput, options: CallOptions 
       ...(input.spentOn ? { spentOn: input.spentOn } : {}),
     },
   });
-  if (response.status !== 201 || !response.body) throw errorFrom(response, "Harcama kaydedilemedi.");
+  if (response.status !== 201 || !response.body) throw errorFrom(response, tx("Harcama kaydedilemedi."));
   notifyInboxChanged();
   return response.body;
 }
@@ -53,37 +54,37 @@ export async function recordSpending(input: SpendingInput, options: CallOptions 
 // this month by default
 export async function listSpending(options: CallOptions = {}): Promise<SpendingEntry[]> {
   const response = await authorizedRequest<SpendingEntry[]>(`${base()}/spending`, options);
-  if (response.status !== 200 || !response.body) throw errorFrom(response, "Harcamalar yüklenemedi.");
+  if (response.status !== 200 || !response.body) throw errorFrom(response, tx("Harcamalar yüklenemedi."));
   return response.body;
 }
 
 export async function deleteSpending(id: number, options: CallOptions = {}): Promise<void> {
   const response = await authorizedRequest<null>(`${base()}/spending/${id}`, { ...options, method: "DELETE" });
-  if (response.status !== 204) throw errorFrom(response, "Harcama silinemedi.");
+  if (response.status !== 204) throw errorFrom(response, tx("Harcama silinemedi."));
 }
 
 export async function getInbox(unreadOnly = false, limit = 50, options: CallOptions = {}): Promise<Inbox> {
   const response = await authorizedRequest<Inbox>(`${base()}/inbox?unreadOnly=${unreadOnly}&limit=${limit}`, options);
-  if (response.status !== 200 || !response.body) throw errorFrom(response, "Bildirimler yüklenemedi.");
+  if (response.status !== 200 || !response.body) throw errorFrom(response, tx("Bildirimler yüklenemedi."));
   return response.body;
 }
 
 export async function markRead(id: number, options: CallOptions = {}): Promise<void> {
   const response = await authorizedRequest<null>(`${base()}/inbox/${id}/read`, { ...options, method: "POST" });
-  if (response.status !== 204) throw errorFrom(response, "Bildirim güncellenemedi.");
+  if (response.status !== 204) throw errorFrom(response, tx("Bildirim güncellenemedi."));
   notifyInboxChanged();
 }
 
 export async function markAllRead(options: CallOptions = {}): Promise<number> {
   const response = await authorizedRequest<{ updated: number }>(`${base()}/inbox/read-all`, { ...options, method: "POST" });
-  if (response.status !== 200 || !response.body) throw errorFrom(response, "Bildirimler güncellenemedi.");
+  if (response.status !== 200 || !response.body) throw errorFrom(response, tx("Bildirimler güncellenemedi."));
   notifyInboxChanged();
   return response.body.updated;
 }
 
 export async function getSettings(options: CallOptions = {}): Promise<NotificationSettings> {
   const response = await authorizedRequest<NotificationSettings>(`${base()}/settings`, options);
-  if (response.status !== 200 || !response.body) throw errorFrom(response, "Ayarlar yüklenemedi.");
+  if (response.status !== 200 || !response.body) throw errorFrom(response, tx("Ayarlar yüklenemedi."));
   return response.body;
 }
 
@@ -93,6 +94,6 @@ export async function saveSettings(settings: NotificationSettings, options: Call
     method: "PUT",
     body: settings,
   });
-  if (response.status !== 200 || !response.body) throw errorFrom(response, "Ayarlar kaydedilemedi.");
+  if (response.status !== 200 || !response.body) throw errorFrom(response, tx("Ayarlar kaydedilemedi."));
   return response.body;
 }
